@@ -1,85 +1,128 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, Users, Award, Globe } from "lucide-react";
+import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
 import { courses, categories } from "@/data/mockData";
 
 const stats = [
-  { icon: BookOpen, label: "Courses", value: "200+" },
-  { icon: Users, label: "Students", value: "50K+" },
-  { icon: Award, label: "Certificates", value: "12K+" },
-  { icon: Globe, label: "Countries", value: "30+" },
+  { icon: GraduationCap, label: "Year of Experience", value: "25+" },
+  { icon: BookOpen, label: "Class Completed", value: "6,500+" },
+  { icon: Users, label: "Expert Instructors", value: "100+" },
+  { icon: Award, label: "Students Enrolled", value: "6,561+" },
+];
+
+const categoryIcons: Record<string, React.ReactNode> = {
+  dev: <BookOpen className="h-6 w-6" />,
+  design: <Palette className="h-6 w-6" />,
+  data: <BarChart3 className="h-6 w-6" />,
+  finance: <Briefcase className="h-6 w-6" />,
+};
+
+const faqs = [
+  {
+    q: "How do I enroll in a course?",
+    a: "Simply browse our course catalog, select the course you'd like to take, and click the 'Enroll' button. You'll need to create an account or sign in first.",
+  },
+  {
+    q: "Can I access courses on mobile devices?",
+    a: "Yes! LearnHub is fully optimized for mobile devices. You can learn on the go with our responsive design that works on any screen size, even on low bandwidth.",
+  },
+  {
+    q: "Do I get a certificate after completing a course?",
+    a: "Absolutely. Upon completing all lessons and passing the required quizzes, you'll receive a downloadable certificate of completion.",
+  },
+  {
+    q: "How do instructors create courses?",
+    a: "Instructors can sign up, access the instructor dashboard, and create courses with modules, video lessons, text content, downloadable files, and quizzes.",
+  },
 ];
 
 const Index = () => {
   const featuredCourses = courses.filter((c) => c.featured);
+  const topCategories = categories.slice(0, 4);
 
   return (
     <div>
       {/* Hero */}
-      <section className="gradient-hero py-16 md:py-24">
-        <div className="container">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-bold text-primary-foreground md:text-5xl leading-tight animate-fade-in">
-              Learn Without Limits
-            </h1>
-            <p className="mt-4 text-base text-primary-foreground/80 md:text-lg animate-fade-in" style={{ animationDelay: "0.1s" }}>
-              Access quality courses from expert instructors. Learn at your own pace, anywhere, anytime — even on low bandwidth.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 animate-fade-in" style={{ animationDelay: "0.2s" }}>
-              <Button size="lg" variant="accent" asChild>
-                <Link to="/courses">
-                  Browse Courses <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" asChild>
-                <Link to="/signup">Start Teaching</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="border-b bg-card py-8">
-        <div className="container grid grid-cols-2 gap-6 md:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <stat.icon className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xl font-bold">{stat.value}</p>
-                <p className="text-xs text-muted-foreground">{stat.label}</p>
-              </div>
-            </div>
+      <section className="relative overflow-hidden bg-background py-16 md:py-24">
+        {/* Decorative dots */}
+        <div className="absolute left-8 top-16 grid grid-cols-5 gap-1.5 opacity-20">
+          {Array.from({ length: 25 }).map((_, i) => (
+            <div key={i} className="h-1.5 w-1.5 rounded-full bg-accent" />
           ))}
         </div>
+
+        <div className="container">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <div className="animate-fade-in">
+              <p className="section-label mb-4">Online Learning Course</p>
+              <h1 className="text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
+                Explore Your Skills With{" "}
+                <span className="relative inline-block">
+                  <span className="relative z-10 text-primary">Online</span>
+                  <span className="absolute bottom-1 left-0 h-3 w-full bg-accent/30 -z-0 rounded" />
+                </span>{" "}
+                Class
+              </h1>
+              <p className="mt-5 max-w-lg text-muted-foreground">
+                Access quality courses from expert instructors. Learn at your own pace, anywhere, anytime — even on low bandwidth.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button size="lg" asChild>
+                  <Link to="/courses">
+                    Start A Course <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <Link to="/signup">About Us</Link>
+                </Button>
+              </div>
+            </div>
+
+            {/* Hero visual */}
+            <div className="relative hidden md:block animate-fade-in" style={{ animationDelay: "0.2s" }}>
+              <div className="relative mx-auto max-w-md">
+                <div className="aspect-[4/3] rounded-2xl gradient-hero flex items-center justify-center shadow-2xl">
+                  <div className="text-center text-primary-foreground">
+                    <Play className="mx-auto h-16 w-16 opacity-80" />
+                    <p className="mt-3 text-sm font-medium opacity-70">Watch Introduction</p>
+                  </div>
+                </div>
+                {/* Floating card */}
+                <div className="absolute -bottom-4 -left-8 rounded-xl border bg-card p-4 shadow-lg">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent">
+                      <GraduationCap className="h-5 w-5 text-accent-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">200+</p>
+                      <p className="text-xs text-muted-foreground">Online Courses</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Categories */}
-      <section className="py-12 md:py-16">
+      {/* Category Bar */}
+      <section className="border-y bg-card py-6">
         <div className="container">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold md:text-3xl">Explore Categories</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Find the perfect course for your goals</p>
-            </div>
-            <Link to="/categories" className="hidden text-sm font-medium text-primary hover:underline md:block">
-              View all →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {categories.map((cat) => (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {topCategories.map((cat) => (
               <Link
                 key={cat.id}
                 to={`/courses?category=${cat.id}`}
-                className="flex items-center gap-3 rounded-lg border bg-card p-4 transition-all hover:shadow-md hover:border-primary/30"
+                className="flex items-center gap-3 rounded-xl border bg-background p-4 transition-all hover:shadow-md hover:border-primary/30 group"
               >
-                <span className="text-2xl">{cat.icon}</span>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  {categoryIcons[cat.id] || <BookOpen className="h-6 w-6" />}
+                </div>
                 <div>
-                  <p className="text-sm font-medium">{cat.name}</p>
-                  <p className="text-xs text-muted-foreground">{cat.courseCount} courses</p>
+                  <p className="text-sm font-semibold">{cat.name}</p>
+                  <p className="text-xs text-muted-foreground">{cat.courseCount} Courses</p>
                 </div>
               </Link>
             ))}
@@ -87,39 +130,156 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured Courses */}
-      <section className="bg-muted/50 py-12 md:py-16">
+      {/* Courses Section */}
+      <section className="py-16 md:py-20">
         <div className="container">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold md:text-3xl">Featured Courses</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Top-rated by our community</p>
-            </div>
-            <Link to="/courses" className="hidden text-sm font-medium text-primary hover:underline md:block">
-              View all →
-            </Link>
+          <div className="mb-10 text-center">
+            <p className="section-label mb-2">Our Courses</p>
+            <h2 className="text-3xl font-bold md:text-4xl">LearnHub Courses</h2>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+          {/* Filter Tabs */}
+          <div className="mb-8 flex flex-wrap justify-center gap-2">
+            <Button size="sm" className="rounded-full">All</Button>
+            {["Development", "Design", "Data Science", "Finance"].map((tab) => (
+              <Button key={tab} size="sm" variant="outline" className="rounded-full" asChild>
+                <Link to={`/courses?category=${tab.toLowerCase()}`}>{tab}</Link>
+              </Button>
+            ))}
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featuredCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Button variant="outline" size="lg" asChild>
+              <Link to="/courses">
+                View All Courses <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* About / Skills Section */}
+      <section className="bg-muted/50 py-16 md:py-20">
+        <div className="container">
+          <div className="grid items-center gap-12 md:grid-cols-2">
+            {/* Visual */}
+            <div className="relative">
+              <div className="aspect-square max-w-sm mx-auto rounded-2xl gradient-hero flex items-center justify-center shadow-xl">
+                <div className="text-center text-primary-foreground">
+                  <BookOpen className="mx-auto h-20 w-20 opacity-60" />
+                </div>
+              </div>
+              {/* Decorative accent */}
+              <div className="absolute -bottom-3 -right-3 h-24 w-24 rounded-xl bg-accent/20" />
+            </div>
+
+            {/* Content */}
+            <div>
+              <p className="section-label mb-2">About Us</p>
+              <h2 className="text-3xl font-bold md:text-4xl">
+                Learn New Skills To Go Ahead For Your Career
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                Our platform provides flexible, high-quality learning experiences designed for students across Africa and beyond. Build skills that matter with expert-led courses.
+              </p>
+              <div className="mt-6 grid grid-cols-2 gap-4">
+                {["Flexible Course Plan", "Educator Support", "Expert Mentors", "Lifetime Access"].map((item) => (
+                  <div key={item} className="flex items-center gap-2">
+                    <CheckCircle className="h-5 w-5 text-primary" />
+                    <span className="text-sm font-medium">{item}</span>
+                  </div>
+                ))}
+              </div>
+              <Button className="mt-8" size="lg" asChild>
+                <Link to="/courses">
+                  Know More <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Counter */}
+      <section className="gradient-dark py-12 md:py-16">
+        <div className="container">
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+            {stats.map((stat, i) => (
+              <div key={stat.label} className="text-center text-primary-foreground">
+                <stat.icon className="mx-auto mb-3 h-10 w-10 opacity-80" />
+                <p className="text-3xl font-bold md:text-4xl">{stat.value}</p>
+                <p className="mt-1 text-sm opacity-70">{stat.label}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* FAQ Section */}
+      <section className="py-16 md:py-20">
+        <div className="container">
+          <div className="grid items-start gap-12 md:grid-cols-2">
+            {/* Visual */}
+            <div className="hidden md:block">
+              <div className="aspect-[4/3] rounded-2xl gradient-warm flex items-center justify-center shadow-xl">
+                <div className="text-center text-accent-foreground">
+                  <GraduationCap className="mx-auto h-20 w-20 opacity-60" />
+                  <p className="mt-2 text-lg font-bold opacity-70">Got Questions?</p>
+                </div>
+              </div>
+            </div>
+
+            {/* FAQ */}
+            <div>
+              <p className="section-label mb-2">FAQ</p>
+              <h2 className="mb-6 text-3xl font-bold md:text-4xl">
+                We Are Always Ensure Best Course For Your Learning
+              </h2>
+              <Accordion type="single" collapsible className="space-y-3">
+                {faqs.map((faq, i) => (
+                  <AccordionItem key={i} value={`faq-${i}`} className="rounded-lg border bg-card px-5">
+                    <AccordionTrigger className="text-sm font-semibold hover:no-underline">
+                      {faq.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Banner */}
       <section className="py-12 md:py-16">
         <div className="container">
-          <div className="rounded-2xl gradient-warm p-8 text-center md:p-12">
-            <h2 className="text-2xl font-bold text-accent-foreground md:text-3xl">
-              Ready to Start Learning?
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm text-accent-foreground/80">
-              Join thousands of students already building their future with LearnHub.
-            </p>
-            <Button size="lg" className="mt-6 bg-card text-foreground hover:bg-card/90" asChild>
-              <Link to="/signup">Create Free Account</Link>
-            </Button>
+          <div className="relative overflow-hidden rounded-2xl gradient-hero p-10 text-center md:p-16">
+            {/* Decorative pattern */}
+            <div className="absolute inset-0 opacity-10">
+              <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-accent blur-3xl" />
+              <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-primary-foreground blur-3xl" />
+            </div>
+            <div className="relative z-10">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground/70 mb-3">
+                Online Class
+              </p>
+              <h2 className="text-2xl font-bold text-primary-foreground md:text-4xl">
+                Expert Instructor Live Classes Here!
+              </h2>
+              <Button size="lg" variant="outline" className="mt-8 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" asChild>
+                <Link to="/courses">
+                  Join Courses <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
