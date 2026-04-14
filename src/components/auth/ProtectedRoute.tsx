@@ -4,9 +4,10 @@ import { useAuth } from "@/contexts/AuthContext";
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRole?: "student" | "instructor" | "admin";
+  redirectInstructor?: boolean;
 }
 
-const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
+const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: ProtectedRouteProps) => {
   const { user, loading, userRole } = useAuth();
 
   if (loading) {
@@ -18,6 +19,7 @@ const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
   }
 
   if (!user) return <Navigate to="/login" replace />;
+  if (redirectInstructor && userRole === "instructor") return <Navigate to="/instructor/dashboard" replace />;
   if (requiredRole && userRole !== requiredRole) return <Navigate to="/dashboard" replace />;
 
   return <>{children}</>;
