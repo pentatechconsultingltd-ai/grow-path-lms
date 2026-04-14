@@ -5,7 +5,7 @@ import { Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CourseCard from "@/components/courses/CourseCard";
 import { supabase } from "@/integrations/supabase/client";
-import { categories, courses as mockCourses } from "@/data/mockData";
+import { categories } from "@/data/mockData";
 
 interface CourseRow {
   id: string;
@@ -18,7 +18,6 @@ interface CourseRow {
   students_count: number | null;
   thumbnail_url: string | null;
   instructor_id: string;
-  profiles: { full_name: string | null } | null;
 }
 
 const ITEMS_PER_PAGE_OPTIONS = [8, 12, 16];
@@ -28,6 +27,7 @@ const Courses = () => {
   const [category, setCategory] = useState("all");
   const [level, setLevel] = useState("all");
   const [dbCourses, setDbCourses] = useState<CourseRow[]>([]);
+  const [instructorNames, setInstructorNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(8);
@@ -37,37 +37,47 @@ const Courses = () => {
     const fetchCourses = async () => {
       const { data } = await supabase
         .from("courses")
-        .select("id, title, description, category, price, level, rating, students_count, thumbnail_url, instructor_id, profiles!courses_instructor_id_fkey(full_name)")
+        .select("id, title, description, category, price, level, rating, students_count, thumbnail_url, instructor_id")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
-      if (data) setDbCourses(data as unknown as CourseRow[]);
+
+      if (data && data.length > 0) {
+        setDbCourses(data);
+        // Fetch instructor names from profiles
+        const instructorIds = [...new Set(data.map((c) => c.instructor_id))];
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("user_id, full_name")
+          .in("user_id", instructorIds);
+        if (profiles) {
+          const map: Record<string, string> = {};
+          profiles.forEach((p) => { map[p.user_id] = p.full_name || "Instructor"; });
+          setInstructorNames(map);
+        }
+      }
       setLoading(false);
     };
     fetchCourses();
   }, []);
 
-  // Merge DB courses with mock data as fallback
   const allCourses = useMemo(() => {
-    if (dbCourses.length > 0) {
-      return dbCourses.map((c) => ({
-        id: c.id,
-        title: c.title,
-        description: c.description || "",
-        instructor: c.profiles?.full_name || "Instructor",
-        category: c.category,
-        thumbnail: c.thumbnail_url || "",
-        price: c.price,
-        rating: c.rating || 0,
-        students: c.students_count || 0,
-        lessons: 0,
-        duration: "",
-        level: c.level as "Beginner" | "Intermediate" | "Advanced",
-        likes: 0,
-        hasCertificate: true,
-      }));
-    }
-    return mockCourses;
-  }, [dbCourses]);
+    return dbCourses.map((c) => ({
+      id: c.id,
+      title: c.title,
+      description: c.description || "",
+      instructor: instructorNames[c.instructor_id] || "Instructor",
+      category: c.category,
+      thumbnail: c.thumbnail_url || "",
+      price: c.price,
+      rating: c.rating || 0,
+      students: c.students_count || 0,
+      lessons: 0,
+      duration: "",
+      level: c.level as "Beginner" | "Intermediate" | "Advanced",
+      likes: c.students_count || 0,
+      hasCertificate: true,
+    }));
+  }, [dbCourses, instructorNames]);
 
   const filtered = useMemo(() => {
     return allCourses.filter((c) => {
