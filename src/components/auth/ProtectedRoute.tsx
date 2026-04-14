@@ -20,6 +20,7 @@ const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: Protecte
 
   if (!user) return <Navigate to="/login" replace />;
   if (redirectInstructor && userRole === "instructor") return <Navigate to="/instructor/dashboard" replace />;
+  if (redirectInstructor && userRole === "admin") return <Navigate to="/admin/dashboard" replace />;
   if (requiredRole && userRole !== requiredRole) return <Navigate to="/dashboard" replace />;
 
   return <>{children}</>;
