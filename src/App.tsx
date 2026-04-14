@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import Courses from "./pages/Courses";
@@ -12,6 +13,7 @@ import CourseDetail from "./pages/CourseDetail";
 import Categories from "./pages/Categories";
 import StudentDashboard from "./pages/StudentDashboard";
 import InstructorDashboard from "./pages/InstructorDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -28,6 +30,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Routes>
+            {/* Public + student routes with navbar/footer */}
             <Route element={<AppLayout />}>
               <Route path="/" element={<Index />} />
               <Route path="/courses" element={<Courses />} />
@@ -45,15 +48,30 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/instructor/dashboard"
-                element={
-                  <ProtectedRoute requiredRole="instructor">
-                    <InstructorDashboard />
-                  </ProtectedRoute>
-                }
-              />
             </Route>
+
+            {/* Instructor dashboard with sidebar */}
+            <Route
+              element={
+                <ProtectedRoute requiredRole="instructor">
+                  <DashboardLayout role="instructor" />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+            </Route>
+
+            {/* Admin dashboard with sidebar */}
+            <Route
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <DashboardLayout role="admin" />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            </Route>
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
