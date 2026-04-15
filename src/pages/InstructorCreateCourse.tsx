@@ -1,0 +1,306 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import RichTextEditor from "@/components/instructor/RichTextEditor";
+import {
+  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award,
+} from "lucide-react";
+
+const categories = [
+  "Web Development", "Mobile Development", "Data Science", "Machine Learning",
+  "Business", "Design", "Marketing", "Photography", "Music", "Health & Fitness",
+];
+
+const levels = ["Beginner", "Intermediate", "Advanced"];
+const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
+
+const InstructorCreateCourse = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
+  const [form, setForm] = useState({
+    title: "",
+    subtitle: "",
+    shortDescription: "",
+    description: "",
+    category: "",
+    level: "Beginner",
+    language: "English",
+    price: 0,
+  });
+
+  const [learningOutcomes, setLearningOutcomes] = useState<string[]>([""]);
+  const [skills, setSkills] = useState<string[]>([""]);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string>("");
+
+  const updateField = (key: string, value: string | number) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setThumbnailFile(file);
+    setThumbnailPreview(URL.createObjectURL(file));
+  };
+
+  const addListItem = (setter: React.Dispatch<React.SetStateAction<string[]>>) =>
+    setter((prev) => [...prev, ""]);
+
+  const updateListItem = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    index: number,
+    value: string
+  ) => setter((prev) => prev.map((item, i) => (i === index ? value : item)));
+
+  const removeListItem = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    index: number
+  ) => setter((prev) => prev.filter((_, i) => i !== index));
+
+  const handleSubmit = async (publish: boolean) => {
+    if (!user) return;
+    if (!form.title || !form.category) {
+      toast({ title: "Missing fields", description: "Title and Category are required.", variant: "destructive" });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      let thumbnailUrl: string | null = null;
+      if (thumbnailFile) {
+        const ext = thumbnailFile.name.split(".").pop();
+        const path = `thumbnails/${user.id}/${Date.now()}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("course-content")
+          .upload(path, thumbnailFile);
+        if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage.from("course-content").getPublicUrl(path);
+        thumbnailUrl = urlData.publicUrl;
+      }
+
+      const fullDescription = [
+        form.description,
+        learningOutcomes.filter(Boolean).length
+          ? `\n<h3>What You'll Learn</h3><ul>${learningOutcomes.filter(Boolean).map((o) => `<li>${o}</li>`).join("")}</ul>`
+          : "",
+        skills.filter(Boolean).length
+          ? `\n<h3>Skills Gained</h3><ul>${skills.filter(Boolean).map((s) => `<li>${s}</li>`).join("")}</ul>`
+          : "",
+      ].join("");
+
+      const { data, error } = await supabase
+        .from("courses")
+        .insert({
+          title: form.title,
+          description: fullDescription || form.shortDescription,
+          category: form.category,
+          level: form.level,
+          price: form.price,
+          instructor_id: user.id,
+          is_published: publish,
+          thumbnail_url: thumbnailUrl,
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
+      navigate(`/instructor/course/${data.id}/curriculum`);
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold">Create New Course</h1>
+          <p className="text-sm text-muted-foreground">Fill in the details to create your course</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => handleSubmit(false)} disabled={saving}>
+            <Save className="mr-1 h-4 w-4" /> Save Draft
+          </Button>
+          <Button onClick={() => handleSubmit(true)} disabled={saving}>
+            <BookOpen className="mr-1 h-4 w-4" /> Publish
+          </Button>
+        </div>
+      </div>
+
+      {/* Basic Info */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-primary" /> Basic Information
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label>Course Title *</Label>
+              <Input placeholder="e.g. Complete Web Development Bootcamp" value={form.title}
+                onChange={(e) => updateField("title", e.target.value)} />
+            </div>
+            <div className="sm:col-span-2">
+              <Label>Subtitle</Label>
+              <Input placeholder="A brief subtitle for your course" value={form.subtitle}
+                onChange={(e) => updateField("subtitle", e.target.value)} />
+            </div>
+            <div className="sm:col-span-2">
+              <Label>Short Description</Label>
+              <Textarea placeholder="Write a short summary (max 200 chars)" maxLength={200}
+                value={form.shortDescription} onChange={(e) => updateField("shortDescription", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <Label>Full Description</Label>
+            <RichTextEditor content={form.description} onChange={(html) => updateField("description", html)}
+              placeholder="Write a detailed course description..." />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <Label>Category *</Label>
+              <Select value={form.category} onValueChange={(v) => updateField("category", v)}>
+                <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                <SelectContent>
+                  {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Level</Label>
+              <Select value={form.level} onValueChange={(v) => updateField("level", v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {levels.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Language</Label>
+              <Select value={form.language} onValueChange={(v) => updateField("language", v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {languages.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="max-w-xs">
+            <Label>Price (KES)</Label>
+            <Input type="number" min={0} value={form.price}
+              onChange={(e) => updateField("price", Number(e.target.value))} />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Thumbnail */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Image className="h-4 w-4 text-primary" /> Course Thumbnail
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-start gap-6">
+            <div className="flex h-40 w-64 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 overflow-hidden">
+              {thumbnailPreview ? (
+                <img src={thumbnailPreview} alt="Thumbnail" className="h-full w-full object-cover" />
+              ) : (
+                <div className="text-center text-muted-foreground">
+                  <Image className="mx-auto h-8 w-8 mb-1" />
+                  <p className="text-xs">No image selected</p>
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="thumb-upload" className="cursor-pointer">
+                <div className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm hover:bg-muted">
+                  <Plus className="h-4 w-4" /> Upload Image
+                </div>
+              </Label>
+              <input id="thumb-upload" type="file" accept="image/*" className="hidden" onChange={handleThumbnail} />
+              <p className="text-xs text-muted-foreground">Recommended: 1280×720px, JPG or PNG</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Learning Outcomes */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Target className="h-4 w-4 text-primary" /> Learning Outcomes
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">What will students learn from this course?</p>
+          {learningOutcomes.map((item, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <Badge variant="secondary" className="shrink-0">{i + 1}</Badge>
+              <Input placeholder="e.g. Build responsive websites with HTML/CSS"
+                value={item} onChange={(e) => updateListItem(setLearningOutcomes, i, e.target.value)} />
+              {learningOutcomes.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" className="shrink-0 h-8 w-8"
+                  onClick={() => removeListItem(setLearningOutcomes, i)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+          <Button type="button" variant="outline" size="sm" onClick={() => addListItem(setLearningOutcomes)}>
+            <Plus className="mr-1 h-3 w-3" /> Add Outcome
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Skills */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Award className="h-4 w-4 text-primary" /> Skills Gained
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {skills.map((item, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <Badge variant="secondary" className="shrink-0">{i + 1}</Badge>
+              <Input placeholder="e.g. JavaScript, React, Node.js"
+                value={item} onChange={(e) => updateListItem(setSkills, i, e.target.value)} />
+              {skills.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" className="shrink-0 h-8 w-8"
+                  onClick={() => removeListItem(setSkills, i)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+          <Button type="button" variant="outline" size="sm" onClick={() => addListItem(setSkills)}>
+            <Plus className="mr-1 h-3 w-3" /> Add Skill
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default InstructorCreateCourse;
