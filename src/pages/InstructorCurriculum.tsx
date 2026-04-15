@@ -50,6 +50,8 @@ const InstructorCurriculum = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
   const [courseTitle, setCourseTitle] = useState("");
   const [modules, setModules] = useState<Module[]>([]);
   const [openModules, setOpenModules] = useState<Set<string>>(new Set());
@@ -271,14 +273,14 @@ const InstructorCurriculum = () => {
     <div className="space-y-6 max-w-4xl">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/instructor/dashboard")}>
+        <Button variant="ghost" size="icon" onClick={() => navigate(`${basePath}/dashboard`)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold">Course Curriculum</h1>
           <p className="text-sm text-muted-foreground">{courseTitle}</p>
         </div>
-        <Button onClick={() => navigate(`/instructor/course/${courseId}/quiz`)}>
+        <Button onClick={() => navigate(`${basePath}/course/${courseId}/quiz`)}>
           <BookOpen className="mr-1 h-4 w-4" /> Quiz Builder
         </Button>
         <Button variant="outline" onClick={() => openModuleDialog()}>
