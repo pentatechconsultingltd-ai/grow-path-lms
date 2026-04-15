@@ -14,6 +14,9 @@ import Categories from "./pages/Categories";
 import StudentDashboard from "./pages/StudentDashboard";
 import InstructorDashboard from "./pages/InstructorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminCourses from "./pages/AdminCourses";
+import AdminUsers from "./pages/AdminUsers";
+import AdminInstructors from "./pages/AdminInstructors";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -70,6 +73,9 @@ const App = () => (
               }
             >
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/courses" element={<AdminCourses />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/instructors" element={<AdminInstructors />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
