@@ -73,6 +73,9 @@ const App = () => (
               }
             >
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/courses" element={<AdminCourses />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/instructors" element={<AdminInstructors />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
