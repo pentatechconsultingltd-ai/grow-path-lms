@@ -43,6 +43,8 @@ interface LessonOption {
 const InstructorQuizBuilder = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
   const [courseTitle, setCourseTitle] = useState("");
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [lessons, setLessons] = useState<LessonOption[]>([]);
@@ -224,7 +226,7 @@ const InstructorQuizBuilder = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(`/instructor/course/${courseId}/curriculum`)}>
+        <Button variant="ghost" size="icon" onClick={() => navigate(`${basePath}/course/${courseId}/curriculum`)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="flex-1">
