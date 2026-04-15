@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -26,6 +26,8 @@ const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
 const InstructorCreateCourse = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
@@ -117,7 +119,7 @@ const InstructorCreateCourse = () => {
       if (error) throw error;
 
       toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
-      navigate(`/instructor/course/${data.id}/curriculum`);
+      navigate(`${basePath}/course/${data.id}/curriculum`);
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -147,7 +148,10 @@ const AdminCourses = () => {
           <h1 className="text-2xl font-bold">Courses</h1>
           <p className="text-sm text-muted-foreground">Manage all platform courses</p>
         </div>
-        <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" />Add Course</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild><Link to="/admin/create-course"><Plus className="mr-2 h-4 w-4" />Full Course Builder</Link></Button>
+          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" />Quick Add</Button>
+        </div>
       </div>
 
       <div className="relative w-full max-w-sm">
@@ -193,17 +197,20 @@ const AdminCourses = () => {
                       </Badge>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePublish(course)} title={course.is_published ? "Unpublish" : "Publish"}>
-                          {course.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(course)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(course.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" asChild title="Edit Curriculum">
+                            <Link to={`/admin/course/${course.id}/curriculum`}><BookOpen className="h-4 w-4" /></Link>
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePublish(course)} title={course.is_published ? "Unpublish" : "Publish"}>
+                            {course.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(course)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(course.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                     </td>
                   </tr>
                 ))}
