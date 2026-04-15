@@ -119,7 +119,7 @@ const InstructorCreateCourse = () => {
       if (error) throw error;
 
       toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
-      navigate(`/instructor/course/${data.id}/curriculum`);
+      navigate(`${basePath}/course/${data.id}/curriculum`);
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
