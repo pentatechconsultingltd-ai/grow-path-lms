@@ -197,17 +197,20 @@ const AdminCourses = () => {
                       </Badge>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePublish(course)} title={course.is_published ? "Unpublish" : "Publish"}>
-                          {course.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(course)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(course.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" asChild title="Edit Curriculum">
+                            <Link to={`/admin/course/${course.id}/curriculum`}><BookOpen className="h-4 w-4" /></Link>
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePublish(course)} title={course.is_published ? "Unpublish" : "Publish"}>
+                            {course.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(course)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(course.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                     </td>
                   </tr>
                 ))}
