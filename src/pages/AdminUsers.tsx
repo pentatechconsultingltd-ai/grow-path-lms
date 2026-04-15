@@ -1,0 +1,227 @@
+import { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
+} from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
+} from "@/components/ui/alert-dialog";
+import { Search, Pencil, Trash2, Users } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+
+interface UserRow {
+  user_id: string;
+  full_name: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  role: string;
+  created_at: string;
+}
+
+const roleColors: Record<string, string> = {
+  admin: "bg-warning/10 text-warning border-0",
+  instructor: "bg-primary/10 text-primary border-0",
+  student: "bg-info/10 text-info border-0",
+};
+
+const AdminUsers = () => {
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [editUser, setEditUser] = useState<UserRow | null>(null);
+  const [deleteUser, setDeleteUser] = useState<UserRow | null>(null);
+  const [editForm, setEditForm] = useState({ full_name: "", bio: "", role: "student" });
+
+  const fetchUsers = async () => {
+    const [profilesRes, rolesRes] = await Promise.all([
+      supabase.from("profiles").select("user_id, full_name, bio, avatar_url, created_at"),
+      supabase.from("user_roles").select("user_id, role"),
+    ]);
+    const roleMap = Object.fromEntries((rolesRes.data || []).map((r) => [r.user_id, r.role]));
+    const merged: UserRow[] = (profilesRes.data || []).map((p) => ({
+      ...p,
+      role: roleMap[p.user_id] || "student",
+    }));
+    setUsers(merged);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchUsers(); }, []);
+
+  const openEdit = (user: UserRow) => {
+    setEditUser(user);
+    setEditForm({ full_name: user.full_name || "", bio: user.bio || "", role: user.role });
+  };
+
+  const handleUpdate = async () => {
+    if (!editUser) return;
+    const { error: profileErr } = await supabase.from("profiles").update({
+      full_name: editForm.full_name.trim() || null,
+      bio: editForm.bio.trim() || null,
+    }).eq("user_id", editUser.user_id);
+
+    if (profileErr) { toast({ title: "Update failed", description: profileErr.message, variant: "destructive" }); return; }
+
+    if (editForm.role !== editUser.role) {
+      await supabase.from("user_roles").update({ role: editForm.role as any }).eq("user_id", editUser.user_id);
+    }
+
+    toast({ title: "User updated" });
+    setEditUser(null);
+    fetchUsers();
+  };
+
+  const handleDelete = async () => {
+    if (!deleteUser) return;
+    // Delete role and profile (user auth record remains)
+    await supabase.from("user_roles").delete().eq("user_id", deleteUser.user_id);
+    await supabase.from("profiles").delete().eq("user_id", deleteUser.user_id);
+    toast({ title: "User removed" });
+    setDeleteUser(null);
+    fetchUsers();
+  };
+
+  const filtered = users.filter((u) => {
+    const matchSearch = (u.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
+      u.user_id.toLowerCase().includes(search.toLowerCase());
+    const matchRole = roleFilter === "all" || u.role === roleFilter;
+    return matchSearch && matchRole;
+  });
+
+  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Users</h1>
+        <p className="text-sm text-muted-foreground">Manage all platform users ({users.length} total)</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="Search users..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        </div>
+        <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Roles</SelectItem>
+            <SelectItem value="student">Students</SelectItem>
+            <SelectItem value="instructor">Instructors</SelectItem>
+            <SelectItem value="admin">Admins</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-4 font-medium text-muted-foreground">User</th>
+                  <th className="p-4 font-medium text-muted-foreground">Role</th>
+                  <th className="p-4 font-medium text-muted-foreground">Bio</th>
+                  <th className="p-4 font-medium text-muted-foreground">Joined</th>
+                  <th className="p-4 font-medium text-muted-foreground">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((user) => (
+                  <tr key={user.user_id} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9">
+                          <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
+                            {(user.full_name || "U").slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{user.full_name || "Unnamed"}</p>
+                          <p className="text-xs text-muted-foreground truncate max-w-[180px]">{user.user_id.slice(0, 8)}...</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      <Badge className={roleColors[user.role] || ""}>{user.role}</Badge>
+                    </td>
+                    <td className="p-4 text-muted-foreground truncate max-w-[200px]">{user.bio || "—"}</td>
+                    <td className="p-4 text-muted-foreground">{new Date(user.created_at).toLocaleDateString()}</td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(user)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteUser(user)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No users found</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editUser} onOpenChange={() => setEditUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogDescription>Update user profile and role</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div><Label>Full Name</Label><Input value={editForm.full_name} onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })} /></div>
+            <div><Label>Bio</Label><Input value={editForm.bio} onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })} /></div>
+            <div><Label>Role</Label>
+              <Select value={editForm.role} onValueChange={(v) => setEditForm({ ...editForm, role: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Student</SelectItem>
+                  <SelectItem value="instructor">Instructor</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditUser(null)}>Cancel</Button>
+            <Button onClick={handleUpdate}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={!!deleteUser} onOpenChange={() => setDeleteUser(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove User</AlertDialogTitle>
+            <AlertDialogDescription>This will remove the user's profile and role from the platform. The authentication account will remain.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Remove</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
+export default AdminUsers;
