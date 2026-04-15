@@ -13,6 +13,11 @@ import CourseDetail from "./pages/CourseDetail";
 import Categories from "./pages/Categories";
 import StudentDashboard from "./pages/StudentDashboard";
 import InstructorDashboard from "./pages/InstructorDashboard";
+import InstructorCourses from "./pages/InstructorCourses";
+import InstructorCreateCourse from "./pages/InstructorCreateCourse";
+import InstructorCurriculum from "./pages/InstructorCurriculum";
+import InstructorQuizBuilder from "./pages/InstructorQuizBuilder";
+import InstructorProfile from "./pages/InstructorProfile";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCourses from "./pages/AdminCourses";
 import AdminUsers from "./pages/AdminUsers";
@@ -62,6 +67,11 @@ const App = () => (
               }
             >
               <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+              <Route path="/instructor/courses" element={<InstructorCourses />} />
+              <Route path="/instructor/create-course" element={<InstructorCreateCourse />} />
+              <Route path="/instructor/course/:courseId/curriculum" element={<InstructorCurriculum />} />
+              <Route path="/instructor/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
+              <Route path="/instructor/settings" element={<InstructorProfile />} />
             </Route>
 
             {/* Admin dashboard with sidebar */}
