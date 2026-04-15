@@ -26,6 +26,8 @@ const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
 const InstructorCreateCourse = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
