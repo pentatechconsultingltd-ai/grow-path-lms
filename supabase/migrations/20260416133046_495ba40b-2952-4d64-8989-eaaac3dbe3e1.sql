@@ -1,0 +1,1 @@
+ALTER TABLE public.lesson_progress ADD CONSTRAINT lesson_progress_enrollment_lesson_unique UNIQUE (enrollment_id, lesson_id);
