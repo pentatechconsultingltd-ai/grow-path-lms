@@ -1,9 +1,9 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  BookOpen, ArrowRight, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User,
+  BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,14 +37,17 @@ interface LessonProgressRow {
   completed: boolean;
 }
 
-type TabType = "all" | "my" | "free" | "paid";
+type TabType = "all" | "my" | "free" | "paid" | "institution";
 
 const StudentCourses = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [courses, setCourses] = useState<CourseRow[]>([]);
   const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
   const [progressMap, setProgressMap] = useState<Record<string, { completed: number; total: number }>>({});
+  const [institutionCourseIds, setInstitutionCourseIds] = useState<Set<string>>(new Set());
+  const [institutionName, setInstitutionName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabType>("all");
   const [search, setSearch] = useState("");
@@ -69,6 +72,26 @@ const StudentCourses = () => {
         .eq("user_id", user.id);
       const enrolls = enrollData || [];
       setEnrollments(enrolls);
+
+      // Fetch institution membership & courses
+      const { data: memberData } = await supabase
+        .from("institution_members")
+        .select("institution_id, institutions(name)")
+        .eq("user_id", user.id);
+
+      if (memberData && memberData.length > 0) {
+        const instIds = memberData.map((m: any) => m.institution_id);
+        setInstitutionName((memberData[0] as any).institutions?.name || null);
+
+        const { data: instCourses } = await supabase
+          .from("institution_courses")
+          .select("course_id")
+          .in("institution_id", instIds);
+
+        if (instCourses) {
+          setInstitutionCourseIds(new Set(instCourses.map((ic: any) => ic.course_id)));
+        }
+      }
 
       // Fetch progress
       if (enrolls.length > 0) {
@@ -130,15 +153,17 @@ const StudentCourses = () => {
         c.category.toLowerCase().includes(search.toLowerCase());
       const matchCat = categoryFilter === "all" || c.category === categoryFilter;
       const isEnrolled = enrolledCourseIds.has(c.id);
+      const isInstitution = institutionCourseIds.has(c.id);
 
       let matchTab = true;
       if (tab === "my") matchTab = isEnrolled;
-      else if (tab === "free") matchTab = c.price === 0;
-      else if (tab === "paid") matchTab = c.price > 0;
+      else if (tab === "free") matchTab = c.price === 0 && !isEnrolled;
+      else if (tab === "paid") matchTab = c.price > 0 && !isEnrolled && !isInstitution;
+      else if (tab === "institution") matchTab = isInstitution;
 
       return matchSearch && matchCat && matchTab;
     });
-  }, [courses, search, categoryFilter, tab, enrolledCourseIds]);
+  }, [courses, search, categoryFilter, tab, enrolledCourseIds, institutionCourseIds]);
 
   const handleEnroll = async (courseId: string) => {
     if (!user) return;
@@ -157,6 +182,10 @@ const StudentCourses = () => {
     }
   };
 
+  const handleBuy = (courseId: string) => {
+    navigate(`/checkout/${courseId}`);
+  };
+
   const getProgressPercent = (courseId: string) => {
     const enrollment = enrollmentByCourse[courseId];
     if (!enrollment) return 0;
@@ -165,21 +194,31 @@ const StudentCourses = () => {
     return Math.round((p.completed / p.total) * 100);
   };
 
+  const getAccessType = (course: CourseRow): "enrolled" | "institution" | "free" | "paid" => {
+    if (enrolledCourseIds.has(course.id)) return "enrolled";
+    if (institutionCourseIds.has(course.id)) return "institution";
+    if (course.price === 0) return "free";
+    return "paid";
+  };
+
   const tabs: { key: TabType; label: string }[] = [
     { key: "all", label: "All Courses" },
     { key: "my", label: "My Courses" },
     { key: "free", label: "Free" },
     { key: "paid", label: "Paid" },
+    ...(institutionCourseIds.size > 0 ? [{ key: "institution" as TabType, label: "Institution" }] : []),
   ];
 
   const myCount = courses.filter((c) => enrolledCourseIds.has(c.id)).length;
-  const freeCount = courses.filter((c) => c.price === 0).length;
-  const paidCount = courses.filter((c) => c.price > 0).length;
+  const freeCount = courses.filter((c) => c.price === 0 && !enrolledCourseIds.has(c.id)).length;
+  const paidCount = courses.filter((c) => c.price > 0 && !enrolledCourseIds.has(c.id) && !institutionCourseIds.has(c.id)).length;
+  const instCount = courses.filter((c) => institutionCourseIds.has(c.id)).length;
   const countMap: Record<TabType, number> = {
     all: courses.length,
     my: myCount,
     free: freeCount,
     paid: paidCount,
+    institution: instCount,
   };
 
   return (
@@ -187,9 +226,15 @@ const StudentCourses = () => {
       <StudentSidebar />
 
       <div className="flex-1 overflow-y-auto">
-        {/* Top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 backdrop-blur-sm border-b border-border px-6 py-4 lg:px-8">
-          <h1 className="text-xl font-semibold text-foreground md:text-2xl">Courses</h1>
+          <div>
+            <h1 className="text-xl font-semibold text-foreground md:text-2xl">Courses</h1>
+            {institutionName && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                <Building2 className="h-3 w-3" /> {institutionName}
+              </p>
+            )}
+          </div>
           <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card">
             <User className="h-4 w-4 text-muted-foreground" />
           </div>
@@ -197,22 +242,20 @@ const StudentCourses = () => {
 
         <div className="px-6 py-6 lg:px-8 space-y-6">
           {/* Tabs */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-1 flex-wrap">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    tab === t.key
-                      ? "bg-foreground text-background"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  }`}
-                >
-                  {t.label} ({countMap[t.key]})
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center gap-1 flex-wrap">
+            {tabs.map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setTab(t.key)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                  tab === t.key
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                {t.label} ({countMap[t.key]})
+              </button>
+            ))}
           </div>
 
           {/* Search & Filter */}
@@ -252,17 +295,15 @@ const StudentCourses = () => {
           ) : (
             <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((course) => {
-                const isEnrolled = enrolledCourseIds.has(course.id);
+                const accessType = getAccessType(course);
                 const enrollment = enrollmentByCourse[course.id];
                 const progress = getProgressPercent(course.id);
-                const isFree = course.price === 0;
 
                 return (
                   <Card
                     key={course.id}
                     className="overflow-hidden border border-border hover:shadow-lg transition-all hover:border-primary/30 h-full flex flex-col group"
                   >
-                    {/* Thumbnail */}
                     <Link to={`/courses/${course.id}`} className="block">
                       <div className="relative aspect-[16/10] bg-muted overflow-hidden">
                         {course.thumbnail_url ? (
@@ -277,22 +318,22 @@ const StudentCourses = () => {
                             <BookOpen className="h-10 w-10 text-primary-foreground/50" />
                           </div>
                         )}
-                        {/* Badge */}
                         <div className="absolute top-2 left-2">
-                          {isEnrolled ? (
+                          {accessType === "enrolled" ? (
                             <Badge className="bg-success text-success-foreground text-[10px] font-bold">
-                              <CheckCircle2 className="h-3 w-3 mr-1" />
-                              Enrolled
+                              <CheckCircle2 className="h-3 w-3 mr-1" /> Enrolled
                             </Badge>
-                          ) : isFree ? (
+                          ) : accessType === "institution" ? (
+                            <Badge className="bg-info text-info-foreground text-[10px] font-bold">
+                              <Building2 className="h-3 w-3 mr-1" /> Institution Access
+                            </Badge>
+                          ) : accessType === "free" ? (
                             <Badge className="bg-primary text-primary-foreground text-[10px] font-bold">
-                              <Sparkles className="h-3 w-3 mr-1" />
-                              Free
+                              <Sparkles className="h-3 w-3 mr-1" /> Free
                             </Badge>
                           ) : (
                             <Badge variant="secondary" className="text-[10px] font-bold">
-                              <ShoppingCart className="h-3 w-3 mr-1" />
-                              KES {course.price.toLocaleString()}
+                              <ShoppingCart className="h-3 w-3 mr-1" /> KES {course.price.toLocaleString()}
                             </Badge>
                           )}
                         </div>
@@ -309,8 +350,7 @@ const StudentCourses = () => {
                         {course.category} · {course.level}
                       </p>
 
-                      {/* Progress for enrolled */}
-                      {isEnrolled && (
+                      {accessType === "enrolled" && (
                         <div className="mb-3">
                           <Progress value={progress} className="h-1.5 mb-1" />
                           <p className="text-[10px] text-muted-foreground">
@@ -321,16 +361,30 @@ const StudentCourses = () => {
                         </div>
                       )}
 
-                      {/* Action button */}
+                      {accessType === "institution" && (
+                        <p className="text-[11px] text-info mb-3 flex items-center gap-1">
+                          <Building2 className="h-3 w-3" />
+                          Provided by {institutionName || "your institution"}
+                        </p>
+                      )}
+
                       <div className="mt-auto pt-2">
-                        {isEnrolled ? (
+                        {accessType === "enrolled" ? (
                           <Button size="sm" className="w-full" asChild>
                             <Link to={`/course/${course.id}/learn`}>
-                              <Play className="h-3.5 w-3.5 mr-1" />
-                              Continue Learning
+                              <Play className="h-3.5 w-3.5 mr-1" /> Continue Learning
                             </Link>
                           </Button>
-                        ) : isFree ? (
+                        ) : accessType === "institution" ? (
+                          <Button
+                            size="sm"
+                            className="w-full"
+                            onClick={() => handleEnroll(course.id)}
+                            disabled={enrollingId === course.id}
+                          >
+                            {enrollingId === course.id ? "Enrolling..." : "Start Course"}
+                          </Button>
+                        ) : accessType === "free" ? (
                           <Button
                             size="sm"
                             className="w-full"
@@ -340,11 +394,13 @@ const StudentCourses = () => {
                             {enrollingId === course.id ? "Enrolling..." : "Enroll Now"}
                           </Button>
                         ) : (
-                          <Button size="sm" variant="secondary" className="w-full" asChild>
-                            <Link to={`/courses/${course.id}`}>
-                              <ShoppingCart className="h-3.5 w-3.5 mr-1" />
-                              Buy Now
-                            </Link>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-full"
+                            onClick={() => handleBuy(course.id)}
+                          >
+                            <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Buy Now
                           </Button>
                         )}
                       </div>

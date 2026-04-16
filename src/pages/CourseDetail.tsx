@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Star, Users, Clock, BookOpen, PlayCircle, CheckCircle, FileText, ChevronDown, ChevronRight, Lock } from "lucide-react";
@@ -41,6 +41,7 @@ const CourseDetail = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [course, setCourse] = useState<Course | null>(null);
   const [modules, setModules] = useState<Module[]>([]);
   const [enrolled, setEnrolled] = useState(false);
@@ -231,9 +232,13 @@ const CourseDetail = () => {
                     <CheckCircle className="h-3 w-3" /> Enrolled
                   </p>
                 </div>
-              ) : (
+              ) : course.price === 0 ? (
                 <Button className="w-full" size="lg" onClick={handleEnroll} disabled={enrolling}>
-                  {enrolling ? "Enrolling..." : "Enroll Now"}
+                  {enrolling ? "Enrolling..." : "Enroll Now — Free"}
+                </Button>
+              ) : (
+                <Button className="w-full" size="lg" onClick={() => navigate(`/checkout/${course.id}`)}>
+                  Buy Now — KES {course.price.toLocaleString()}
                 </Button>
               )}
               <div className="space-y-3 border-t pt-4 text-sm">
