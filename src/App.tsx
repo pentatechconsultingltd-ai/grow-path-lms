@@ -92,6 +92,16 @@ const App = () => (
               <Route path="/admin/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
             </Route>
 
+            {/* Learning interface (full-screen, no layout) */}
+            <Route
+              path="/course/:courseId/learn"
+              element={
+                <ProtectedRoute>
+                  <CourseLearning />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
