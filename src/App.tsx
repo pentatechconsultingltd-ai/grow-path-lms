@@ -49,15 +49,17 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute redirectInstructor>
-                    <StudentDashboard />
-                  </ProtectedRoute>
-                }
-              />
             </Route>
+
+            {/* Student dashboard with its own sidebar layout */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute redirectInstructor>
+                  <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Instructor dashboard with sidebar */}
             <Route
