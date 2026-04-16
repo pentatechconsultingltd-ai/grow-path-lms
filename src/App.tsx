@@ -25,6 +25,8 @@ import AdminInstructors from "./pages/AdminInstructors";
 import AdminInstitutions from "./pages/AdminInstitutions";
 import AdminPayments from "./pages/AdminPayments";
 import AdminReports from "./pages/AdminReports";
+import AdminCourseAssignment from "./pages/AdminCourseAssignment";
+import AdminSettings from "./pages/AdminSettings";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
