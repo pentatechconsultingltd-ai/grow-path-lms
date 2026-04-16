@@ -7,6 +7,8 @@ import QuickActions from "@/components/student/QuickActions";
 import CourseGrid from "@/components/student/CourseGrid";
 import NewsFeed from "@/components/student/NewsFeed";
 import Appointments from "@/components/student/Appointments";
+import CertificatesList from "@/components/student/CertificatesList";
+import { useSearchParams } from "react-router-dom";
 
 interface EnrolledCourse {
   id: string;
