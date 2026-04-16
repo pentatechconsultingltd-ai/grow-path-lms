@@ -7,7 +7,7 @@ import { useState } from "react";
 
 const navItems = [
   { label: "Dashboard", icon: Home, href: "/dashboard" },
-  { label: "Courses", icon: BookOpen, href: "/courses" },
+  { label: "Courses", icon: BookOpen, href: "/student/courses" },
   { label: "News", icon: Newspaper, href: "/dashboard?tab=news" },
   { label: "My Community", icon: Users, href: "/dashboard?tab=community" },
   { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
@@ -29,8 +29,9 @@ const StudentSidebar = () => {
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return location.pathname === "/dashboard" && !location.search;
-    if (href === "/courses") return location.pathname === "/courses";
-    return location.pathname + location.search === href;
+    if (href === "/student/courses") return location.pathname === "/student/courses";
+    if (href.startsWith("/dashboard?")) return location.pathname + location.search === href;
+    return location.pathname === href;
   };
 
   return (

@@ -27,6 +27,7 @@ import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import CourseLearning from "./pages/CourseLearning";
+import StudentCourses from "./pages/StudentCourses";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -57,6 +58,14 @@ const App = () => (
               element={
                 <ProtectedRoute redirectInstructor>
                   <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/courses"
+              element={
+                <ProtectedRoute redirectInstructor>
+                  <StudentCourses />
                 </ProtectedRoute>
               }
             />
