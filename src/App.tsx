@@ -26,6 +26,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import CourseLearning from "./pages/CourseLearning";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -90,6 +91,16 @@ const App = () => (
               <Route path="/admin/course/:courseId/curriculum" element={<InstructorCurriculum />} />
               <Route path="/admin/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
             </Route>
+
+            {/* Learning interface (full-screen, no layout) */}
+            <Route
+              path="/course/:courseId/learn"
+              element={
+                <ProtectedRoute>
+                  <CourseLearning />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

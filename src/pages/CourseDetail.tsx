@@ -226,9 +226,16 @@ const CourseDetail = () => {
                 {course.price === 0 ? "Free" : `KES ${course.price.toLocaleString()}`}
               </div>
               {enrolled ? (
-                <Button className="w-full" size="lg" variant="outline" disabled>
-                  <CheckCircle className="h-4 w-4 mr-1" /> Enrolled
-                </Button>
+                <div className="space-y-2">
+                  <Button className="w-full" size="lg" asChild>
+                    <Link to={`/course/${course.id}/learn`}>
+                      <PlayCircle className="h-4 w-4 mr-1" /> Start Learning
+                    </Link>
+                  </Button>
+                  <p className="text-xs text-center text-success font-medium flex items-center justify-center gap-1">
+                    <CheckCircle className="h-3 w-3" /> Enrolled
+                  </p>
+                </div>
               ) : (
                 <Button className="w-full" size="lg" onClick={handleEnroll} disabled={enrolling}>
                   {enrolling ? "Enrolling..." : "Enroll Now"}
