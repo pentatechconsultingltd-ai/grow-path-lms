@@ -416,15 +416,25 @@ const StudentCourses = () => {
                             {enrollingId === course.id ? "Enrolling..." : "Enroll Now"}
                           </Button>
                         ) : (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            className="w-full"
-                            onClick={() => handleBuy(course.id)}
-                          >
-                            <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Buy Now
-                          </Button>
-                        )}
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              asChild
+                            >
+                              <Link to={`/courses/${course.id}`}>
+                                <Eye className="h-3.5 w-3.5 mr-1" /> Preview
+                              </Link>
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="flex-1"
+                              onClick={() => handleBuy(course.id)}
+                            >
+                              <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Buy
+                            </Button>
+                          </div>
                       </div>
                     </div>
                   </Card>
