@@ -29,8 +29,9 @@ const StudentSidebar = () => {
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return location.pathname === "/dashboard" && !location.search;
-    if (href === "/courses") return location.pathname === "/courses";
-    return location.pathname + location.search === href;
+    if (href === "/student/courses") return location.pathname === "/student/courses";
+    if (href.startsWith("/dashboard?")) return location.pathname + location.search === href;
+    return location.pathname === href;
   };
 
   return (
