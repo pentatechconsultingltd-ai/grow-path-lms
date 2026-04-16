@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   PlayCircle, FileText, BookOpen, CheckCircle, ChevronLeft,
   ChevronDown, ChevronRight, Menu, X, SkipForward
@@ -10,6 +11,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import LessonDiscussion from "@/components/learning/LessonDiscussion";
+import LessonQuiz from "@/components/learning/LessonQuiz";
+import LessonResources from "@/components/learning/LessonResources";
+import CertificateGenerator from "@/components/learning/CertificateGenerator";
 
 interface Lesson {
   id: string;
@@ -49,8 +54,8 @@ const CourseLearning = () => {
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [notEnrolled, setNotEnrolled] = useState(false);
+  const [studentName, setStudentName] = useState("Student");
 
-  // Flatten all lessons in order
   const allLessons = modules.flatMap((m) => m.lessons);
   const currentIndex = allLessons.findIndex((l) => l.id === currentLesson?.id);
   const totalLessons = allLessons.length;
@@ -61,7 +66,6 @@ const CourseLearning = () => {
     if (!user || !courseId) return;
 
     const fetchData = async () => {
-      // Check enrollment
       const { data: enrollData } = await supabase
         .from("enrollments")
         .select("id, course_id, completed_at")
@@ -76,7 +80,13 @@ const CourseLearning = () => {
       }
       setEnrollment(enrollData);
 
-      // Fetch course title
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (profileData?.full_name) setStudentName(profileData.full_name);
+
       const { data: courseData } = await supabase
         .from("courses")
         .select("title")
@@ -84,7 +94,6 @@ const CourseLearning = () => {
         .single();
       if (courseData) setCourseTitle(courseData.title);
 
-      // Fetch modules + lessons
       const { data: modulesData } = await supabase
         .from("modules")
         .select("id, title, position, lessons(id, title, lesson_type, duration_minutes, position, video_url, content, file_url, module_id)")
@@ -97,16 +106,11 @@ const CourseLearning = () => {
           lessons: m.lessons?.sort((a, b) => a.position - b.position) || [],
         }));
         setModules(sorted);
-
-        // Expand all modules
         setExpandedModules(new Set(sorted.map((m) => m.id)));
-
-        // Set first lesson as current
         const firstLesson = sorted[0]?.lessons[0];
         if (firstLesson) setCurrentLesson(firstLesson);
       }
 
-      // Fetch lesson progress
       const { data: progressData } = await supabase
         .from("lesson_progress")
         .select("lesson_id, completed")
@@ -122,20 +126,21 @@ const CourseLearning = () => {
     fetchData();
   }, [user, courseId]);
 
+  // Auto-complete enrollment when all lessons done
+  useEffect(() => {
+    if (!enrollment || totalLessons === 0 || completedCount < totalLessons) return;
+    if (enrollment.completed_at) return;
+    supabase.from("enrollments").update({ completed_at: new Date().toISOString() }).eq("id", enrollment.id).then(() => {
+      setEnrollment((prev) => prev ? { ...prev, completed_at: new Date().toISOString() } : prev);
+    });
+  }, [completedCount, totalLessons, enrollment]);
+
   const markLessonComplete = useCallback(async (lessonId: string) => {
     if (!enrollment || !user || completedLessons.has(lessonId)) return;
-
     const { error } = await supabase.from("lesson_progress").upsert(
-      {
-        user_id: user.id,
-        enrollment_id: enrollment.id,
-        lesson_id: lessonId,
-        completed: true,
-        completed_at: new Date().toISOString(),
-      },
+      { user_id: user.id, enrollment_id: enrollment.id, lesson_id: lessonId, completed: true, completed_at: new Date().toISOString() },
       { onConflict: "enrollment_id,lesson_id" }
     );
-
     if (!error) {
       setCompletedLessons((prev) => new Set([...prev, lessonId]));
     }
@@ -177,50 +182,36 @@ const CourseLearning = () => {
     );
   }
 
-  if (notEnrolled) {
-    return <Navigate to={`/courses/${courseId}`} replace />;
-  }
+  if (notEnrolled) return <Navigate to={`/courses/${courseId}`} replace />;
 
   return (
     <div className="flex h-screen flex-col bg-background">
       {/* Top bar */}
       <header className="flex h-12 items-center gap-3 border-b border-border bg-card px-3 shrink-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-          <Link to="/dashboard">
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
+          <Link to="/dashboard"><ChevronLeft className="h-4 w-4" /></Link>
         </Button>
         <h1 className="text-sm font-semibold truncate flex-1">{courseTitle}</h1>
         <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
-          <span>{progressPercent}% complete</span>
+          <span>{progressPercent}%</span>
           <Progress value={progressPercent} className="h-1.5 w-24" />
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 lg:hidden"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-        >
+        <CertificateGenerator courseId={courseId!} courseTitle={courseTitle} studentName={studentName} progressPercent={progressPercent} />
+        <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden" onClick={() => setSidebarOpen(!sidebarOpen)}>
           {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </Button>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Main content area */}
+        {/* Main content */}
         <div className="flex-1 flex flex-col overflow-y-auto">
           {currentLesson ? (
             <>
-              {/* Video / Content area */}
+              {/* Video */}
               <div className="bg-black">
                 {currentLesson.video_url ? (
                   <div className="mx-auto max-w-5xl aspect-video">
-                    <iframe
-                      src={currentLesson.video_url}
-                      className="w-full h-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      title={currentLesson.title}
-                    />
+                    <iframe src={currentLesson.video_url} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title={currentLesson.title} />
                   </div>
                 ) : (
                   <div className="mx-auto max-w-5xl aspect-video flex items-center justify-center">
@@ -232,7 +223,7 @@ const CourseLearning = () => {
                 )}
               </div>
 
-              {/* Lesson info + actions */}
+              {/* Lesson info + tabs */}
               <div className="p-4 md:p-6 max-w-5xl mx-auto w-full">
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
@@ -243,48 +234,58 @@ const CourseLearning = () => {
                   </div>
                   <div className="flex gap-2 shrink-0">
                     {!completedLessons.has(currentLesson.id) && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => markLessonComplete(currentLesson.id)}
-                        className="gap-1.5"
-                      >
-                        <CheckCircle className="h-3.5 w-3.5" />
-                        Mark Complete
+                      <Button size="sm" variant="outline" onClick={() => markLessonComplete(currentLesson.id)} className="gap-1.5">
+                        <CheckCircle className="h-3.5 w-3.5" /> Mark Complete
                       </Button>
                     )}
                     {currentIndex < allLessons.length - 1 && (
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          markLessonComplete(currentLesson.id);
-                          goToNextLesson();
-                        }}
-                        className="gap-1.5"
-                      >
+                      <Button size="sm" onClick={() => { markLessonComplete(currentLesson.id); goToNextLesson(); }} className="gap-1.5">
                         Next <SkipForward className="h-3.5 w-3.5" />
                       </Button>
                     )}
                   </div>
                 </div>
 
-                {/* Text content */}
-                {currentLesson.content && (
-                  <div className="prose prose-sm max-w-none dark:prose-invert mt-4 rounded-lg border bg-card p-4">
-                    <div dangerouslySetInnerHTML={{ __html: currentLesson.content }} />
-                  </div>
-                )}
+                <Tabs defaultValue="content" className="mt-4">
+                  <TabsList>
+                    <TabsTrigger value="content">Content</TabsTrigger>
+                    <TabsTrigger value="resources">Resources</TabsTrigger>
+                    <TabsTrigger value="quiz">Quiz</TabsTrigger>
+                    <TabsTrigger value="discussion">Discussion</TabsTrigger>
+                  </TabsList>
 
-                {/* File download */}
-                {currentLesson.file_url && (
-                  <div className="mt-4">
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={currentLesson.file_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
-                        <FileText className="h-3.5 w-3.5" /> Download Resource
-                      </a>
-                    </Button>
-                  </div>
-                )}
+                  <TabsContent value="content" className="mt-4">
+                    {currentLesson.content && (
+                      <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg border bg-card p-4">
+                        <div dangerouslySetInnerHTML={{ __html: currentLesson.content }} />
+                      </div>
+                    )}
+                    {currentLesson.file_url && (
+                      <div className="mt-4">
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={currentLesson.file_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
+                            <FileText className="h-3.5 w-3.5" /> Download Resource
+                          </a>
+                        </Button>
+                      </div>
+                    )}
+                    {!currentLesson.content && !currentLesson.file_url && (
+                      <p className="text-sm text-muted-foreground py-4">No additional content for this lesson.</p>
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="resources" className="mt-4">
+                    <LessonResources courseId={courseId!} />
+                  </TabsContent>
+
+                  <TabsContent value="quiz" className="mt-4">
+                    <LessonQuiz lessonId={currentLesson.id} />
+                  </TabsContent>
+
+                  <TabsContent value="discussion" className="mt-4">
+                    <LessonDiscussion lessonId={currentLesson.id} />
+                  </TabsContent>
+                </Tabs>
               </div>
             </>
           ) : (
@@ -294,34 +295,19 @@ const CourseLearning = () => {
           )}
         </div>
 
-        {/* Sidebar - Course content */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />
-        )}
-        <aside
-          className={`fixed inset-y-12 right-0 z-50 w-80 transform border-l border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 lg:w-80 lg:shrink-0 ${
-            sidebarOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
+        {/* Sidebar */}
+        {sidebarOpen && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`fixed inset-y-12 right-0 z-50 w-80 transform border-l border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 lg:w-80 lg:shrink-0 ${sidebarOpen ? "translate-x-0" : "translate-x-full"}`}>
           <div className="flex items-center justify-between border-b border-border p-3">
             <h3 className="text-sm font-semibold">Course Content</h3>
-            <span className="text-xs text-muted-foreground">
-              {completedCount}/{totalLessons} lessons
-            </span>
+            <span className="text-xs text-muted-foreground">{completedCount}/{totalLessons}</span>
           </div>
           <ScrollArea className="h-[calc(100%-3rem)]">
             <div className="p-2">
               {modules.map((mod) => (
                 <div key={mod.id} className="mb-1">
-                  <button
-                    onClick={() => toggleModule(mod.id)}
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs font-semibold hover:bg-muted transition-colors"
-                  >
-                    {expandedModules.has(mod.id) ? (
-                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    )}
+                  <button onClick={() => toggleModule(mod.id)} className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs font-semibold hover:bg-muted transition-colors">
+                    {expandedModules.has(mod.id) ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
                     <span className="truncate">{mod.title}</span>
                   </button>
                   {expandedModules.has(mod.id) && (
@@ -330,24 +316,10 @@ const CourseLearning = () => {
                         const isCurrent = currentLesson?.id === lesson.id;
                         const isCompleted = completedLessons.has(lesson.id);
                         return (
-                          <button
-                            key={lesson.id}
-                            onClick={() => handleLessonClick(lesson)}
-                            className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs transition-colors ${
-                              isCurrent
-                                ? "bg-primary/10 text-primary font-medium"
-                                : isCompleted
-                                ? "text-muted-foreground hover:bg-muted"
-                                : "text-foreground hover:bg-muted"
-                            }`}
-                          >
+                          <button key={lesson.id} onClick={() => handleLessonClick(lesson)} className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs transition-colors ${isCurrent ? "bg-primary/10 text-primary font-medium" : isCompleted ? "text-muted-foreground hover:bg-muted" : "text-foreground hover:bg-muted"}`}>
                             {getIcon(lesson.lesson_type, isCompleted, isCurrent)}
                             <span className="truncate flex-1">{lesson.title}</span>
-                            {lesson.duration_minutes && (
-                              <span className="text-[10px] text-muted-foreground shrink-0">
-                                {lesson.duration_minutes}m
-                              </span>
-                            )}
+                            {lesson.duration_minutes && <span className="text-[10px] text-muted-foreground shrink-0">{lesson.duration_minutes}m</span>}
                           </button>
                         );
                       })}
