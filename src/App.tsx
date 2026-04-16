@@ -22,6 +22,9 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminCourses from "./pages/AdminCourses";
 import AdminUsers from "./pages/AdminUsers";
 import AdminInstructors from "./pages/AdminInstructors";
+import AdminInstitutions from "./pages/AdminInstitutions";
+import AdminPayments from "./pages/AdminPayments";
+import AdminReports from "./pages/AdminReports";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -29,7 +32,6 @@ import ResetPassword from "./pages/ResetPassword";
 import CourseLearning from "./pages/CourseLearning";
 import StudentCourses from "./pages/StudentCourses";
 import Checkout from "./pages/Checkout";
-import AdminInstitutions from "./pages/AdminInstitutions";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
