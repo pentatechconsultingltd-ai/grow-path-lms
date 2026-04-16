@@ -149,7 +149,7 @@ const StudentCourses = () => {
   );
 
   const filtered = useMemo(() => {
-    return courses.filter((c) => {
+    const result = courses.filter((c) => {
       const matchSearch =
         !search ||
         c.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -166,7 +166,16 @@ const StudentCourses = () => {
 
       return matchSearch && matchCat && matchTab;
     });
-  }, [courses, search, categoryFilter, tab, enrolledCourseIds, institutionCourseIds]);
+
+    result.sort((a, b) => {
+      if (sortBy === "popular") return (b.students_count || 0) - (a.students_count || 0);
+      if (sortBy === "price-low") return a.price - b.price;
+      if (sortBy === "price-high") return b.price - a.price;
+      return 0; // newest is default order from DB
+    });
+
+    return result;
+  }, [courses, search, categoryFilter, tab, sortBy, enrolledCourseIds, institutionCourseIds]);
 
   const handleEnroll = async (courseId: string) => {
     if (!user) return;
