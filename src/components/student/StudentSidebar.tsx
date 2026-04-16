@@ -7,7 +7,7 @@ import { useState } from "react";
 
 const navItems = [
   { label: "Dashboard", icon: Home, href: "/dashboard" },
-  { label: "Courses", icon: BookOpen, href: "/courses" },
+  { label: "Courses", icon: BookOpen, href: "/student/courses" },
   { label: "News", icon: Newspaper, href: "/dashboard?tab=news" },
   { label: "My Community", icon: Users, href: "/dashboard?tab=community" },
   { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
