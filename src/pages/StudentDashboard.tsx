@@ -93,6 +93,8 @@ const StudentDashboard = () => {
     fetchData();
   }, [user]);
 
+  const [searchParams] = useSearchParams();
+  const currentTab = searchParams.get("tab");
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
 
   if (loading) {
@@ -102,6 +104,23 @@ const StudentDashboard = () => {
       </div>
     );
   }
+
+  const renderContent = () => {
+    if (currentTab === "certificates") return <CertificatesList />;
+    // Default dashboard
+    return (
+      <div className="flex gap-6">
+        <div className="flex-1 min-w-0 space-y-8">
+          <QuickActions />
+          <CourseGrid enrollments={enrollments} progressMap={progressMap} />
+        </div>
+        <div className="hidden xl:flex flex-col gap-4 w-72 shrink-0">
+          <NewsFeed />
+          <Appointments />
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
