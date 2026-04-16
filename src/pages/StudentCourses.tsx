@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2,
+  BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2, Eye, Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
