@@ -1,50 +1,186 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, ArrowRight } from "lucide-react";
+import {
+  BookOpen, ArrowRight, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
 import StudentSidebar from "@/components/student/StudentSidebar";
-import { User } from "lucide-react";
 
-interface EnrolledCourse {
+interface CourseRow {
+  id: string;
+  title: string;
+  category: string;
+  thumbnail_url: string | null;
+  level: string;
+  price: number;
+  description: string | null;
+  rating: number | null;
+  students_count: number | null;
+}
+
+interface EnrollmentRow {
   id: string;
   course_id: string;
   enrolled_at: string;
   completed_at: string | null;
-  courses: {
-    id: string;
-    title: string;
-    category: string;
-    thumbnail_url: string | null;
-    level: string;
-  };
 }
+
+interface LessonProgressRow {
+  enrollment_id: string;
+  completed: boolean;
+}
+
+type TabType = "all" | "my" | "free" | "paid";
 
 const StudentCourses = () => {
   const { user } = useAuth();
-  const [enrollments, setEnrollments] = useState<EnrolledCourse[]>([]);
+  const { toast } = useToast();
+  const [courses, setCourses] = useState<CourseRow[]>([]);
+  const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
+  const [progressMap, setProgressMap] = useState<Record<string, { completed: number; total: number }>>({});
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"active" | "completed">("active");
+  const [tab, setTab] = useState<TabType>("all");
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    const fetch = async () => {
-      const { data } = await supabase
+    const fetchAll = async () => {
+      // Fetch all published courses
+      const { data: coursesData } = await supabase
+        .from("courses")
+        .select("id, title, category, thumbnail_url, level, price, description, rating, students_count")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      setCourses(coursesData || []);
+
+      // Fetch enrollments
+      const { data: enrollData } = await supabase
         .from("enrollments")
-        .select("id, course_id, enrolled_at, completed_at, courses(id, title, category, thumbnail_url, level)")
-        .eq("user_id", user.id)
-        .order("enrolled_at", { ascending: false });
-      setEnrollments((data || []) as unknown as EnrolledCourse[]);
+        .select("id, course_id, enrolled_at, completed_at")
+        .eq("user_id", user.id);
+      const enrolls = enrollData || [];
+      setEnrollments(enrolls);
+
+      // Fetch progress
+      if (enrolls.length > 0) {
+        const enrollmentIds = enrolls.map((e) => e.id);
+        const courseIds = [...new Set(enrolls.map((e) => e.course_id))];
+
+        const [{ data: progressData }, { data: modulesData }] = await Promise.all([
+          supabase
+            .from("lesson_progress")
+            .select("enrollment_id, completed")
+            .in("enrollment_id", enrollmentIds),
+          supabase
+            .from("modules")
+            .select("id, course_id, lessons(id)")
+            .in("course_id", courseIds),
+        ]);
+
+        const totalPerCourse: Record<string, number> = {};
+        (modulesData || []).forEach((m: any) => {
+          totalPerCourse[m.course_id] = (totalPerCourse[m.course_id] || 0) + (m.lessons?.length || 0);
+        });
+
+        const pMap: Record<string, { completed: number; total: number }> = {};
+        enrolls.forEach((e) => {
+          const done = (progressData || []).filter(
+            (p: LessonProgressRow) => p.enrollment_id === e.id && p.completed
+          ).length;
+          pMap[e.id] = { completed: done, total: totalPerCourse[e.course_id] || 0 };
+        });
+        setProgressMap(pMap);
+      }
+
       setLoading(false);
     };
-    fetch();
+    fetchAll();
   }, [user]);
 
-  const active = enrollments.filter((e) => !e.completed_at);
-  const completed = enrollments.filter((e) => e.completed_at);
-  const displayed = tab === "active" ? active : completed;
+  const enrolledCourseIds = useMemo(
+    () => new Set(enrollments.map((e) => e.course_id)),
+    [enrollments]
+  );
+
+  const enrollmentByCourse = useMemo(() => {
+    const map: Record<string, EnrollmentRow> = {};
+    enrollments.forEach((e) => { map[e.course_id] = e; });
+    return map;
+  }, [enrollments]);
+
+  const categories = useMemo(
+    () => [...new Set(courses.map((c) => c.category))].sort(),
+    [courses]
+  );
+
+  const filtered = useMemo(() => {
+    return courses.filter((c) => {
+      const matchSearch =
+        !search ||
+        c.title.toLowerCase().includes(search.toLowerCase()) ||
+        c.category.toLowerCase().includes(search.toLowerCase());
+      const matchCat = categoryFilter === "all" || c.category === categoryFilter;
+      const isEnrolled = enrolledCourseIds.has(c.id);
+
+      let matchTab = true;
+      if (tab === "my") matchTab = isEnrolled;
+      else if (tab === "free") matchTab = c.price === 0;
+      else if (tab === "paid") matchTab = c.price > 0;
+
+      return matchSearch && matchCat && matchTab;
+    });
+  }, [courses, search, categoryFilter, tab, enrolledCourseIds]);
+
+  const handleEnroll = async (courseId: string) => {
+    if (!user) return;
+    setEnrollingId(courseId);
+    const { data, error } = await supabase
+      .from("enrollments")
+      .insert({ user_id: user.id, course_id: courseId })
+      .select("id, course_id, enrolled_at, completed_at")
+      .single();
+    setEnrollingId(null);
+    if (error) {
+      toast({ title: "Enrollment failed", description: error.message, variant: "destructive" });
+    } else if (data) {
+      setEnrollments((prev) => [...prev, data as EnrollmentRow]);
+      toast({ title: "Enrolled!", description: "You can now start learning." });
+    }
+  };
+
+  const getProgressPercent = (courseId: string) => {
+    const enrollment = enrollmentByCourse[courseId];
+    if (!enrollment) return 0;
+    const p = progressMap[enrollment.id];
+    if (!p || p.total === 0) return 0;
+    return Math.round((p.completed / p.total) * 100);
+  };
+
+  const tabs: { key: TabType; label: string }[] = [
+    { key: "all", label: "All Courses" },
+    { key: "my", label: "My Courses" },
+    { key: "free", label: "Free" },
+    { key: "paid", label: "Paid" },
+  ];
+
+  const myCount = courses.filter((c) => enrolledCourseIds.has(c.id)).length;
+  const freeCount = courses.filter((c) => c.price === 0).length;
+  const paidCount = courses.filter((c) => c.price > 0).length;
+  const countMap: Record<TabType, number> = {
+    all: courses.length,
+    my: myCount,
+    free: freeCount,
+    paid: paidCount,
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
@@ -59,37 +195,47 @@ const StudentCourses = () => {
           </div>
         </header>
 
-        <div className="px-6 py-6 lg:px-8">
+        <div className="px-6 py-6 lg:px-8 space-y-6">
           {/* Tabs */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setTab("active")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-                  tab === "active"
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Active ({active.length})
-              </button>
-              <button
-                onClick={() => setTab("completed")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-                  tab === "completed"
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Completed ({completed.length})
-              </button>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-1 flex-wrap">
+              {tabs.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setTab(t.key)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                    tab === t.key
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {t.label} ({countMap[t.key]})
+                </button>
+              ))}
             </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/courses" className="flex items-center gap-2">
-                <ArrowRight className="h-4 w-4" />
-                Browse All Courses
-              </Link>
-            </Button>
+          </div>
+
+          {/* Search & Filter */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search courses..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
           </div>
 
           {/* Course Grid */}
@@ -97,59 +243,115 @@ const StudentCourses = () => {
             <div className="flex justify-center py-16">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
             </div>
-          ) : displayed.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="rounded-xl border border-border bg-card p-12 text-center">
               <BookOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <p className="font-semibold text-foreground text-lg">
-                {tab === "active" ? "No active courses" : "No completed courses"}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {tab === "active"
-                  ? "Browse our catalog to enroll in your first course"
-                  : "Complete a course to see it here"}
-              </p>
-              {tab === "active" && (
-                <Button className="mt-4" asChild>
-                  <Link to="/courses">Browse Courses</Link>
-                </Button>
-              )}
+              <p className="font-semibold text-foreground text-lg">No courses found</p>
+              <p className="text-sm text-muted-foreground mt-1">Try adjusting your filters or search</p>
             </div>
           ) : (
             <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {displayed.map((enrollment) => (
-                <Link
-                  key={enrollment.id}
-                  to={`/course/${enrollment.course_id}/learn`}
-                  className="group"
-                >
-                  <Card className="overflow-hidden border border-border hover:shadow-lg transition-all hover:border-primary/30 h-full">
+              {filtered.map((course) => {
+                const isEnrolled = enrolledCourseIds.has(course.id);
+                const enrollment = enrollmentByCourse[course.id];
+                const progress = getProgressPercent(course.id);
+                const isFree = course.price === 0;
+
+                return (
+                  <Card
+                    key={course.id}
+                    className="overflow-hidden border border-border hover:shadow-lg transition-all hover:border-primary/30 h-full flex flex-col group"
+                  >
                     {/* Thumbnail */}
-                    <div className="relative aspect-[16/10] bg-muted overflow-hidden">
-                      {enrollment.courses.thumbnail_url ? (
-                        <img
-                          src={enrollment.courses.thumbnail_url}
-                          alt={enrollment.courses.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="gradient-hero w-full h-full flex items-center justify-center">
-                          <BookOpen className="h-10 w-10 text-primary-foreground/50" />
+                    <Link to={`/courses/${course.id}`} className="block">
+                      <div className="relative aspect-[16/10] bg-muted overflow-hidden">
+                        {course.thumbnail_url ? (
+                          <img
+                            src={course.thumbnail_url}
+                            alt={course.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="gradient-hero w-full h-full flex items-center justify-center">
+                            <BookOpen className="h-10 w-10 text-primary-foreground/50" />
+                          </div>
+                        )}
+                        {/* Badge */}
+                        <div className="absolute top-2 left-2">
+                          {isEnrolled ? (
+                            <Badge className="bg-success text-success-foreground text-[10px] font-bold">
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              Enrolled
+                            </Badge>
+                          ) : isFree ? (
+                            <Badge className="bg-primary text-primary-foreground text-[10px] font-bold">
+                              <Sparkles className="h-3 w-3 mr-1" />
+                              Free
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-[10px] font-bold">
+                              <ShoppingCart className="h-3 w-3 mr-1" />
+                              KES {course.price.toLocaleString()}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+
+                    <div className="p-4 flex-1 flex flex-col">
+                      <Link to={`/courses/${course.id}`}>
+                        <h3 className="font-semibold text-sm line-clamp-2 text-foreground group-hover:text-primary transition-colors mb-1">
+                          {course.title}
+                        </h3>
+                      </Link>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">
+                        {course.category} · {course.level}
+                      </p>
+
+                      {/* Progress for enrolled */}
+                      {isEnrolled && (
+                        <div className="mb-3">
+                          <Progress value={progress} className="h-1.5 mb-1" />
+                          <p className="text-[10px] text-muted-foreground">
+                            {progress}% complete
+                            {progressMap[enrollment?.id] &&
+                              ` · ${progressMap[enrollment.id].completed}/${progressMap[enrollment.id].total} lessons`}
+                          </p>
                         </div>
                       )}
-                    </div>
 
-                    <div className="p-4 space-y-1.5">
-                      <h3 className="font-semibold text-sm line-clamp-2 text-foreground group-hover:text-primary transition-colors">
-                        {enrollment.courses.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                        {enrollment.courses.category}
-                      </p>
+                      {/* Action button */}
+                      <div className="mt-auto pt-2">
+                        {isEnrolled ? (
+                          <Button size="sm" className="w-full" asChild>
+                            <Link to={`/course/${course.id}/learn`}>
+                              <Play className="h-3.5 w-3.5 mr-1" />
+                              Continue Learning
+                            </Link>
+                          </Button>
+                        ) : isFree ? (
+                          <Button
+                            size="sm"
+                            className="w-full"
+                            onClick={() => handleEnroll(course.id)}
+                            disabled={enrollingId === course.id}
+                          >
+                            {enrollingId === course.id ? "Enrolling..." : "Enroll Now"}
+                          </Button>
+                        ) : (
+                          <Button size="sm" variant="secondary" className="w-full" asChild>
+                            <Link to={`/courses/${course.id}`}>
+                              <ShoppingCart className="h-3.5 w-3.5 mr-1" />
+                              Buy Now
+                            </Link>
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </Card>
-                </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
