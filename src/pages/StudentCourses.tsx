@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2,
+  BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2, Eye, Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,6 +39,8 @@ interface LessonProgressRow {
 
 type TabType = "all" | "my" | "free" | "paid" | "institution";
 
+type SortType = "newest" | "popular" | "price-low" | "price-high";
+
 const StudentCourses = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -52,6 +54,7 @@ const StudentCourses = () => {
   const [tab, setTab] = useState<TabType>("all");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<SortType>("newest");
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -146,7 +149,7 @@ const StudentCourses = () => {
   );
 
   const filtered = useMemo(() => {
-    return courses.filter((c) => {
+    const result = courses.filter((c) => {
       const matchSearch =
         !search ||
         c.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -163,7 +166,16 @@ const StudentCourses = () => {
 
       return matchSearch && matchCat && matchTab;
     });
-  }, [courses, search, categoryFilter, tab, enrolledCourseIds, institutionCourseIds]);
+
+    result.sort((a, b) => {
+      if (sortBy === "popular") return (b.students_count || 0) - (a.students_count || 0);
+      if (sortBy === "price-low") return a.price - b.price;
+      if (sortBy === "price-high") return b.price - a.price;
+      return 0; // newest is default order from DB
+    });
+
+    return result;
+  }, [courses, search, categoryFilter, tab, sortBy, enrolledCourseIds, institutionCourseIds]);
 
   const handleEnroll = async (courseId: string) => {
     if (!user) return;
@@ -278,6 +290,16 @@ const StudentCourses = () => {
               {categories.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortType)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="newest">Newest</option>
+              <option value="popular">Most Popular</option>
+              <option value="price-low">Price: Low → High</option>
+              <option value="price-high">Price: High → Low</option>
             </select>
           </div>
 
@@ -394,14 +416,25 @@ const StudentCourses = () => {
                             {enrollingId === course.id ? "Enrolling..." : "Enroll Now"}
                           </Button>
                         ) : (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            className="w-full"
-                            onClick={() => handleBuy(course.id)}
-                          >
-                            <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Buy Now
-                          </Button>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              asChild
+                            >
+                              <Link to={`/courses/${course.id}`}>
+                                <Eye className="h-3.5 w-3.5 mr-1" /> Preview
+                              </Link>
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="flex-1"
+                              onClick={() => handleBuy(course.id)}
+                            >
+                              <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Buy
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </div>
