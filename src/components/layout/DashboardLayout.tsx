@@ -36,6 +36,7 @@ const adminNav: NavItem[] = [
   { label: "Courses", icon: BookOpen, href: "/admin/courses" },
   { label: "Instructors", icon: GraduationCap, href: "/admin/instructors" },
   { label: "Institutions", icon: Building2, href: "/admin/institutions" },
+  { label: "Assignments", icon: ClipboardList, href: "/admin/assignments" },
   { label: "Payments", icon: DollarSign, href: "/admin/payments" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
