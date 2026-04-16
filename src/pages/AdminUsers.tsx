@@ -14,7 +14,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
-import { Search, Pencil, Trash2, Users } from "lucide-react";
+import { Search, Pencil, Trash2, Plus } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -42,6 +42,9 @@ const AdminUsers = () => {
   const [editUser, setEditUser] = useState<UserRow | null>(null);
   const [deleteUser, setDeleteUser] = useState<UserRow | null>(null);
   const [editForm, setEditForm] = useState({ full_name: "", bio: "", role: "student" });
+  const [showCreate, setShowCreate] = useState(false);
+  const [createForm, setCreateForm] = useState({ email: "", password: "", full_name: "", role: "student" });
+  const [creating, setCreating] = useState(false);
 
   const fetchUsers = async () => {
     const [profilesRes, rolesRes] = await Promise.all([
@@ -84,12 +87,46 @@ const AdminUsers = () => {
 
   const handleDelete = async () => {
     if (!deleteUser) return;
-    // Delete role and profile (user auth record remains)
     await supabase.from("user_roles").delete().eq("user_id", deleteUser.user_id);
     await supabase.from("profiles").delete().eq("user_id", deleteUser.user_id);
     toast({ title: "User removed" });
     setDeleteUser(null);
     fetchUsers();
+  };
+
+  const handleCreate = async () => {
+    if (!createForm.email || !createForm.password || !createForm.role) {
+      toast({ title: "Please fill all required fields", variant: "destructive" });
+      return;
+    }
+    if (createForm.password.length < 6) {
+      toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    setCreating(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await supabase.functions.invoke("create-user", {
+        body: {
+          email: createForm.email,
+          password: createForm.password,
+          full_name: createForm.full_name,
+          role: createForm.role,
+        },
+      });
+      if (res.error || res.data?.error) {
+        toast({ title: "Failed to create user", description: res.data?.error || res.error?.message, variant: "destructive" });
+      } else {
+        toast({ title: "User created successfully" });
+        setShowCreate(false);
+        setCreateForm({ email: "", password: "", full_name: "", role: "student" });
+        // Small delay for the trigger to create profile/role
+        setTimeout(() => fetchUsers(), 1000);
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+    setCreating(false);
   };
 
   const filtered = users.filter((u) => {
@@ -103,9 +140,14 @@ const AdminUsers = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Users</h1>
-        <p className="text-sm text-muted-foreground">Manage all platform users ({users.length} total)</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Users</h1>
+          <p className="text-sm text-muted-foreground">Manage all platform users ({users.length} total)</p>
+        </div>
+        <Button onClick={() => setShowCreate(true)} className="gap-2">
+          <Plus className="h-4 w-4" /> Create User
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -178,6 +220,35 @@ const AdminUsers = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Create User Dialog */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New User</DialogTitle>
+            <DialogDescription>Create a new user account with a specific role</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div><Label>Email *</Label><Input type="email" placeholder="user@example.com" value={createForm.email} onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })} /></div>
+            <div><Label>Password *</Label><Input type="password" placeholder="Min 6 characters" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} /></div>
+            <div><Label>Full Name</Label><Input placeholder="John Doe" value={createForm.full_name} onChange={(e) => setCreateForm({ ...createForm, full_name: e.target.value })} /></div>
+            <div><Label>Role *</Label>
+              <Select value={createForm.role} onValueChange={(v) => setCreateForm({ ...createForm, role: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Student</SelectItem>
+                  <SelectItem value="instructor">Instructor</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+            <Button onClick={handleCreate} disabled={creating}>{creating ? "Creating..." : "Create User"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Edit Dialog */}
       <Dialog open={!!editUser} onOpenChange={() => setEditUser(null)}>
