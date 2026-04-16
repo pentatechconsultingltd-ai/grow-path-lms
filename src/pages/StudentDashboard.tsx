@@ -7,6 +7,8 @@ import QuickActions from "@/components/student/QuickActions";
 import CourseGrid from "@/components/student/CourseGrid";
 import NewsFeed from "@/components/student/NewsFeed";
 import Appointments from "@/components/student/Appointments";
+import CertificatesList from "@/components/student/CertificatesList";
+import { useSearchParams } from "react-router-dom";
 
 interface EnrolledCourse {
   id: string;
@@ -91,6 +93,8 @@ const StudentDashboard = () => {
     fetchData();
   }, [user]);
 
+  const [searchParams] = useSearchParams();
+  const currentTab = searchParams.get("tab");
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
 
   if (loading) {
@@ -100,6 +104,23 @@ const StudentDashboard = () => {
       </div>
     );
   }
+
+  const renderContent = () => {
+    if (currentTab === "certificates") return <CertificatesList />;
+    // Default dashboard
+    return (
+      <div className="flex gap-6">
+        <div className="flex-1 min-w-0 space-y-8">
+          <QuickActions />
+          <CourseGrid enrollments={enrollments} progressMap={progressMap} />
+        </div>
+        <div className="hidden xl:flex flex-col gap-4 w-72 shrink-0">
+          <NewsFeed />
+          <Appointments />
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
@@ -118,20 +139,7 @@ const StudentDashboard = () => {
         </header>
 
         <div className="px-6 py-6 lg:px-8">
-          {/* Content grid: main + right sidebar */}
-          <div className="flex gap-6">
-            {/* Main content */}
-            <div className="flex-1 min-w-0 space-y-8">
-              <QuickActions />
-              <CourseGrid enrollments={enrollments} progressMap={progressMap} />
-            </div>
-
-            {/* Right sidebar — News & Appointments */}
-            <div className="hidden xl:flex flex-col gap-4 w-72 shrink-0">
-              <NewsFeed />
-              <Appointments />
-            </div>
-          </div>
+          {renderContent()}
         </div>
       </div>
     </div>
