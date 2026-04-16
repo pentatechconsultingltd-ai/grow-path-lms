@@ -32,14 +32,12 @@ const instructorNav: NavItem[] = [
 
 const adminNav: NavItem[] = [
   { label: "Dashboard", icon: Home, href: "/admin/dashboard" },
-  { label: "Courses", icon: BookOpen, href: "/admin/courses" },
   { label: "Users", icon: Users, href: "/admin/users" },
+  { label: "Courses", icon: BookOpen, href: "/admin/courses" },
   { label: "Instructors", icon: GraduationCap, href: "/admin/instructors" },
   { label: "Institutions", icon: Building2, href: "/admin/institutions" },
-  { label: "Revenue", icon: DollarSign, href: "/admin/revenue" },
-  { label: "Analytics", icon: BarChart3, href: "/admin/analytics" },
-  { label: "Reports", icon: FileText, href: "/admin/reports" },
-  { label: "Security", icon: ShieldCheck, href: "/admin/security" },
+  { label: "Payments", icon: DollarSign, href: "/admin/payments" },
+  { label: "Reports", icon: BarChart3, href: "/admin/reports" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
