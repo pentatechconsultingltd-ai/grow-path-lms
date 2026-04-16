@@ -291,6 +291,16 @@ const StudentCourses = () => {
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortType)}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="newest">Newest</option>
+              <option value="popular">Most Popular</option>
+              <option value="price-low">Price: Low → High</option>
+              <option value="price-high">Price: High → Low</option>
+            </select>
           </div>
 
           {/* Course Grid */}
