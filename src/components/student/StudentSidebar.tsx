@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  Home, BookOpen, Newspaper, Users, CalendarDays, HelpCircle, Info, LogOut, Menu, X, Layers
+  Home, BookOpen, Newspaper, Users, CalendarDays, HelpCircle, Info, LogOut, Menu, X, Layers, Award
 } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ const navItems = [
   { label: "Courses", icon: BookOpen, href: "/courses" },
   { label: "News", icon: Newspaper, href: "/dashboard?tab=news" },
   { label: "My Community", icon: Users, href: "/dashboard?tab=community" },
+  { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
   { label: "Study Organization", icon: CalendarDays, href: "/dashboard?tab=organization" },
   { label: "Info Center", icon: Info, href: "/dashboard?tab=info" },
   { label: "Help & Contact", icon: HelpCircle, href: "/dashboard?tab=help" },
