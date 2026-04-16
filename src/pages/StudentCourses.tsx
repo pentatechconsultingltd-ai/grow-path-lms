@@ -39,6 +39,8 @@ interface LessonProgressRow {
 
 type TabType = "all" | "my" | "free" | "paid" | "institution";
 
+type SortType = "newest" | "popular" | "price-low" | "price-high";
+
 const StudentCourses = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -52,6 +54,7 @@ const StudentCourses = () => {
   const [tab, setTab] = useState<TabType>("all");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<SortType>("newest");
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
   useEffect(() => {
