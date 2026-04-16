@@ -139,20 +139,7 @@ const StudentDashboard = () => {
         </header>
 
         <div className="px-6 py-6 lg:px-8">
-          {/* Content grid: main + right sidebar */}
-          <div className="flex gap-6">
-            {/* Main content */}
-            <div className="flex-1 min-w-0 space-y-8">
-              <QuickActions />
-              <CourseGrid enrollments={enrollments} progressMap={progressMap} />
-            </div>
-
-            {/* Right sidebar — News & Appointments */}
-            <div className="hidden xl:flex flex-col gap-4 w-72 shrink-0">
-              <NewsFeed />
-              <Appointments />
-            </div>
-          </div>
+          {renderContent()}
         </div>
       </div>
     </div>
