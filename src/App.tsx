@@ -26,7 +26,9 @@ import AdminInstitutions from "./pages/AdminInstitutions";
 import AdminPayments from "./pages/AdminPayments";
 import AdminReports from "./pages/AdminReports";
 import AdminCourseAssignment from "./pages/AdminCourseAssignment";
+import AdminInvitations from "./pages/AdminInvitations";
 import AdminSettings from "./pages/AdminSettings";
+import AcceptInvitation from "./pages/AcceptInvitation";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -57,6 +59,9 @@ const App = () => (
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
             </Route>
+
+            {/* Public invitation acceptance (no layout) */}
+            <Route path="/invite/:token" element={<AcceptInvitation />} />
 
             {/* Student dashboard with its own sidebar layout */}
             <Route
@@ -108,6 +113,7 @@ const App = () => (
               <Route path="/admin/payments" element={<AdminPayments />} />
               <Route path="/admin/reports" element={<AdminReports />} />
               <Route path="/admin/assignments" element={<AdminCourseAssignment />} />
+              <Route path="/admin/invitations" element={<AdminInvitations />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/create-course" element={<InstructorCreateCourse />} />
               <Route path="/admin/course/:courseId/curriculum" element={<InstructorCurriculum />} />
