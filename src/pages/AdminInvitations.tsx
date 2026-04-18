@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
 import { InvitationAnalytics } from "@/components/admin/InvitationAnalytics";
+import { InviterBreakdown } from "@/components/admin/InviterBreakdown";
 
 interface Invitation {
   id: string;
@@ -28,6 +29,7 @@ interface Invitation {
   accepted_at?: string | null;
   course_ids: string[];
   institution_id: string | null;
+  invited_by: string;
 }
 
 const AdminInvitations = () => {
@@ -36,6 +38,9 @@ const AdminInvitations = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
+  const [inviters, setInviters] = useState<{ user_id: string; full_name: string | null }[]>([]);
+  const [inviterRoles, setInviterRoles] = useState<Record<string, "admin" | "instructor" | undefined>>({});
+  const [inviterFilter, setInviterFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -50,9 +55,27 @@ const AdminInvitations = () => {
       supabase.from("courses").select("id, title").eq("is_published", true),
       supabase.from("institutions").select("id, name"),
     ]);
-    setInvitations((inv.data as Invitation[]) ?? []);
+    const invList = (inv.data as Invitation[]) ?? [];
+    setInvitations(invList);
     setCourses(cs.data ?? []);
     setInstitutions(ins.data ?? []);
+
+    // Load inviter profiles + roles
+    const inviterIds = Array.from(new Set(invList.map((i) => i.invited_by).filter(Boolean)));
+    if (inviterIds.length) {
+      const [profs, roles] = await Promise.all([
+        supabase.from("profiles").select("user_id, full_name").in("user_id", inviterIds),
+        supabase.from("user_roles").select("user_id, role").in("user_id", inviterIds),
+      ]);
+      setInviters(profs.data ?? []);
+      const roleMap: Record<string, "admin" | "instructor" | undefined> = {};
+      for (const r of roles.data ?? []) {
+        // admin takes precedence
+        if (r.role === "admin") roleMap[r.user_id] = "admin";
+        else if (r.role === "instructor" && roleMap[r.user_id] !== "admin") roleMap[r.user_id] = "instructor";
+      }
+      setInviterRoles(roleMap);
+    }
   };
   useEffect(() => { load(); }, []);
 
@@ -68,7 +91,6 @@ const AdminInvitations = () => {
         email: form.email,
         institution_id: form.institution_id || null,
         course_ids: form.course_ids,
-        invited_by: user.id,
       },
     });
     setLoading(false);
@@ -143,7 +165,7 @@ const AdminInvitations = () => {
       if (!rows.length) throw new Error("No rows found in CSV");
 
       const { data, error } = await supabase.functions.invoke("accept-invitation?action=bulk", {
-        body: { rows, invited_by: user.id },
+        body: { rows },
       });
       if (error || data?.error) throw new Error(data?.error ?? error?.message);
       setBulkResult(data.results);
@@ -297,12 +319,27 @@ John Smith,john@example.com,Intro to Web Development,
 
       <InvitationAnalytics invitations={invitations} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <InviterBreakdown invitations={invitations} inviters={inviters} inviterRoles={inviterRoles} />
 
-            <Mail className="h-5 w-5" /> All Invitations ({invitations.length})
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3">
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="h-5 w-5" /> All Invitations
+            ({invitations.filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter).length})
           </CardTitle>
+          <div className="w-64">
+            <Select value={inviterFilter} onValueChange={setInviterFilter}>
+              <SelectTrigger><SelectValue placeholder="Filter by inviter" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All inviters</SelectItem>
+                {inviters.map((p) => (
+                  <SelectItem key={p.user_id} value={p.user_id}>
+                    {p.full_name ?? "Unknown"} {inviterRoles[p.user_id] ? `(${inviterRoles[p.user_id]})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -311,6 +348,7 @@ John Smith,john@example.com,Intro to Web Development,
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
+                  <TableHead>Invited By</TableHead>
                   <TableHead>Courses</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Expires</TableHead>
@@ -318,39 +356,49 @@ John Smith,john@example.com,Intro to Web Development,
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invitations.map((inv) => {
-                  const expired = new Date(inv.expires_at) < new Date();
-                  const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
-                  return (
-                    <TableRow key={inv.id}>
-                      <TableCell className="font-medium">{inv.full_name}</TableCell>
-                      <TableCell>{inv.email}</TableCell>
-                      <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
-                      <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(inv.expires_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end">
-                          {inv.status !== "accepted" && (
-                            <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend invitation">
-                              <RefreshCw className="h-4 w-4" />
+                {invitations
+                  .filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter)
+                  .map((inv) => {
+                    const expired = new Date(inv.expires_at) < new Date();
+                    const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
+                    const inviter = inviters.find((p) => p.user_id === inv.invited_by);
+                    const role = inviterRoles[inv.invited_by];
+                    return (
+                      <TableRow key={inv.id}>
+                        <TableCell className="font-medium">{inv.full_name}</TableCell>
+                        <TableCell>{inv.email}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-col">
+                            <span className="text-sm">{inviter?.full_name ?? "Unknown"}</span>
+                            {role && <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit text-[10px] mt-0.5">{role}</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
+                        <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {new Date(inv.expires_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-1 justify-end">
+                            {inv.status !== "accepted" && (
+                              <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend invitation">
+                                <RefreshCw className="h-4 w-4" />
+                              </Button>
+                            )}
+                            <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
+                              <Copy className="h-4 w-4" />
                             </Button>
-                          )}
-                          <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                            <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 {invitations.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                       No invitations yet. Click "Invite Student" or "Bulk Upload" to get started.
                     </TableCell>
                   </TableRow>

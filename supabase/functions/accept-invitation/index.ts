@@ -17,6 +17,24 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // ---------- auth helper: ensure caller is admin or instructor ----------
+    const requireStaff = async (): Promise<{ userId: string; role: "admin" | "instructor" } | Response> => {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const token = authHeader.replace("Bearer ", "").trim();
+      if (!token) return json({ error: "Authentication required" }, 401);
+
+      const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+      if (userErr || !userData?.user) return json({ error: "Invalid session" }, 401);
+
+      const userId = userData.user.id;
+      const { data: roles } = await supabase
+        .from("user_roles").select("role").eq("user_id", userId);
+      const roleSet = new Set((roles ?? []).map((r: any) => r.role));
+      if (roleSet.has("admin")) return { userId, role: "admin" };
+      if (roleSet.has("instructor")) return { userId, role: "instructor" };
+      return json({ error: "You don't have permission to send invitations." }, 403);
+    };
+
     // ---------- helpers ----------
     const getExpiryHours = async (): Promise<number> => {
       const { data } = await supabase
@@ -146,9 +164,13 @@ Deno.serve(async (req) => {
 
     // ---------- CREATE (single invitation, with email) ----------
     if (action === "create") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
-      const { full_name, email, course_ids = [], institution_id = null, invited_by } = body;
-      if (!full_name || !email || !invited_by) return json({ error: "Missing required fields" }, 400);
+      const { full_name, email, course_ids = [], institution_id = null } = body;
+      if (!full_name || !email) return json({ error: "Missing required fields" }, 400);
+      const invited_by = auth.userId;
 
       const cleanEmail = String(email).toLowerCase().trim();
 
@@ -193,6 +215,9 @@ Deno.serve(async (req) => {
 
     // ---------- RESEND ----------
     if (action === "resend") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
       const { id } = body;
       if (!id) return json({ error: "id required" }, 400);
@@ -200,6 +225,10 @@ Deno.serve(async (req) => {
       const { data: inv } = await supabase.from("student_invitations").select("*").eq("id", id).maybeSingle();
       if (!inv) return json({ error: "Invitation not found" }, 404);
       if (inv.status === "accepted") return json({ error: "Already accepted" }, 400);
+      // Instructors can only resend their own invitations
+      if (auth.role === "instructor" && inv.invited_by !== auth.userId) {
+        return json({ error: "You can only resend invitations you created." }, 403);
+      }
 
       const hours = await getExpiryHours();
       const newToken = generateToken();
@@ -224,12 +253,15 @@ Deno.serve(async (req) => {
 
     // ---------- BULK CREATE (CSV) ----------
     if (action === "bulk") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
-      const { rows, invited_by } = body as {
+      const { rows } = body as {
         rows: Array<{ full_name: string; email: string; course_titles?: string[]; institution_name?: string }>;
-        invited_by: string;
       };
-      if (!Array.isArray(rows) || !invited_by) return json({ error: "Invalid payload" }, 400);
+      if (!Array.isArray(rows)) return json({ error: "Invalid payload" }, 400);
+      const invited_by = auth.userId;
 
       // Preload references
       const { data: allCourses } = await supabase.from("courses").select("id, title");

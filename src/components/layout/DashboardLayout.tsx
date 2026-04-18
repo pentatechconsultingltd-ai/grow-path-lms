@@ -27,6 +27,7 @@ const instructorNav: NavItem[] = [
   { label: "Revenue", icon: DollarSign, href: "/instructor/revenue" },
   { label: "Analytics", icon: BarChart3, href: "/instructor/analytics" },
   { label: "Messages", icon: MessageSquare, href: "/instructor/messages" },
+  { label: "Invitations", icon: Mail, href: "/instructor/invitations" },
   { label: "Settings", icon: Settings, href: "/instructor/settings" },
 ];
 
