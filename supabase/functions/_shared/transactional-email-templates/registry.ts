@@ -10,7 +10,9 @@ export interface TemplateEntry {
 }
 
 import { template as studentInvitation } from './student-invitation.tsx'
+import { template as memberWelcome } from './member-welcome.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'student-invitation': studentInvitation,
+  'member-welcome': memberWelcome,
 }
