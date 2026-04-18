@@ -319,12 +319,27 @@ John Smith,john@example.com,Intro to Web Development,
 
       <InvitationAnalytics invitations={invitations} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <InviterBreakdown invitations={invitations} inviters={inviters} inviterRoles={inviterRoles} />
 
-            <Mail className="h-5 w-5" /> All Invitations ({invitations.length})
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3">
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="h-5 w-5" /> All Invitations
+            ({invitations.filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter).length})
           </CardTitle>
+          <div className="w-64">
+            <Select value={inviterFilter} onValueChange={setInviterFilter}>
+              <SelectTrigger><SelectValue placeholder="Filter by inviter" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All inviters</SelectItem>
+                {inviters.map((p) => (
+                  <SelectItem key={p.user_id} value={p.user_id}>
+                    {p.full_name ?? "Unknown"} {inviterRoles[p.user_id] ? `(${inviterRoles[p.user_id]})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -333,6 +348,7 @@ John Smith,john@example.com,Intro to Web Development,
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
+                  <TableHead>Invited By</TableHead>
                   <TableHead>Courses</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Expires</TableHead>
@@ -340,39 +356,49 @@ John Smith,john@example.com,Intro to Web Development,
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invitations.map((inv) => {
-                  const expired = new Date(inv.expires_at) < new Date();
-                  const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
-                  return (
-                    <TableRow key={inv.id}>
-                      <TableCell className="font-medium">{inv.full_name}</TableCell>
-                      <TableCell>{inv.email}</TableCell>
-                      <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
-                      <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(inv.expires_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end">
-                          {inv.status !== "accepted" && (
-                            <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend invitation">
-                              <RefreshCw className="h-4 w-4" />
+                {invitations
+                  .filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter)
+                  .map((inv) => {
+                    const expired = new Date(inv.expires_at) < new Date();
+                    const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
+                    const inviter = inviters.find((p) => p.user_id === inv.invited_by);
+                    const role = inviterRoles[inv.invited_by];
+                    return (
+                      <TableRow key={inv.id}>
+                        <TableCell className="font-medium">{inv.full_name}</TableCell>
+                        <TableCell>{inv.email}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-col">
+                            <span className="text-sm">{inviter?.full_name ?? "Unknown"}</span>
+                            {role && <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit text-[10px] mt-0.5">{role}</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
+                        <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {new Date(inv.expires_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex gap-1 justify-end">
+                            {inv.status !== "accepted" && (
+                              <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend invitation">
+                                <RefreshCw className="h-4 w-4" />
+                              </Button>
+                            )}
+                            <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
+                              <Copy className="h-4 w-4" />
                             </Button>
-                          )}
-                          <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                            <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 {invitations.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                       No invitations yet. Click "Invite Student" or "Bulk Upload" to get started.
                     </TableCell>
                   </TableRow>
