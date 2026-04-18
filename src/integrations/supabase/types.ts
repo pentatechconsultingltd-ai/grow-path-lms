@@ -637,6 +637,62 @@ export type Database = {
           },
         ]
       }
+      student_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          course_ids: string[]
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string
+          id: string
+          institution_id: string | null
+          invited_by: string
+          status: Database["public"]["Enums"]["invitation_status"]
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          course_ids?: string[]
+          created_at?: string
+          email: string
+          expires_at?: string
+          full_name: string
+          id?: string
+          institution_id?: string | null
+          invited_by: string
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          course_ids?: string[]
+          created_at?: string
+          email?: string
+          expires_at?: string
+          full_name?: string
+          id?: string
+          institution_id?: string | null
+          invited_by?: string
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_invitations_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -660,6 +716,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_invitation_by_token: {
+        Args: { _token: string }
+        Returns: {
+          course_ids: string[]
+          email: string
+          expires_at: string
+          full_name: string
+          id: string
+          institution_id: string
+          status: Database["public"]["Enums"]["invitation_status"]
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -670,6 +738,7 @@ export type Database = {
     }
     Enums: {
       app_role: "student" | "instructor" | "admin"
+      invitation_status: "pending" | "accepted" | "expired" | "revoked"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -798,6 +867,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["student", "instructor", "admin"],
+      invitation_status: ["pending", "accepted", "expired", "revoked"],
     },
   },
 } as const
