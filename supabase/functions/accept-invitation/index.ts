@@ -215,6 +215,9 @@ Deno.serve(async (req) => {
 
     // ---------- RESEND ----------
     if (action === "resend") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
       const { id } = body;
       if (!id) return json({ error: "id required" }, 400);
@@ -222,6 +225,10 @@ Deno.serve(async (req) => {
       const { data: inv } = await supabase.from("student_invitations").select("*").eq("id", id).maybeSingle();
       if (!inv) return json({ error: "Invitation not found" }, 404);
       if (inv.status === "accepted") return json({ error: "Already accepted" }, 400);
+      // Instructors can only resend their own invitations
+      if (auth.role === "instructor" && inv.invited_by !== auth.userId) {
+        return json({ error: "You can only resend invitations you created." }, 403);
+      }
 
       const hours = await getExpiryHours();
       const newToken = generateToken();
