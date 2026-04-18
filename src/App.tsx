@@ -29,6 +29,7 @@ import AdminCourseAssignment from "./pages/AdminCourseAssignment";
 import AdminInvitations from "./pages/AdminInvitations";
 import AdminSettings from "./pages/AdminSettings";
 import AcceptInvitation from "./pages/AcceptInvitation";
+import Unsubscribe from "./pages/Unsubscribe";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -62,6 +63,7 @@ const App = () => (
 
             {/* Public invitation acceptance (no layout) */}
             <Route path="/invite/:token" element={<AcceptInvitation />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
 
             {/* Student dashboard with its own sidebar layout */}
             <Route
