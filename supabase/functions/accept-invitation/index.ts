@@ -253,12 +253,15 @@ Deno.serve(async (req) => {
 
     // ---------- BULK CREATE (CSV) ----------
     if (action === "bulk") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
-      const { rows, invited_by } = body as {
+      const { rows } = body as {
         rows: Array<{ full_name: string; email: string; course_titles?: string[]; institution_name?: string }>;
-        invited_by: string;
       };
-      if (!Array.isArray(rows) || !invited_by) return json({ error: "Invalid payload" }, 400);
+      if (!Array.isArray(rows)) return json({ error: "Invalid payload" }, 400);
+      const invited_by = auth.userId;
 
       // Preload references
       const { data: allCourses } = await supabase.from("courses").select("id, title");
