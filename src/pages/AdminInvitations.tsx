@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
+import { InvitationAnalytics } from "@/components/admin/InvitationAnalytics";
 
 interface Invitation {
   id: string;
@@ -24,6 +25,7 @@ interface Invitation {
   status: string;
   expires_at: string;
   created_at: string;
+  accepted_at?: string | null;
   course_ids: string[];
   institution_id: string | null;
 }
@@ -293,9 +295,12 @@ John Smith,john@example.com,Intro to Web Development,
         </div>
       </div>
 
+      <InvitationAnalytics invitations={invitations} />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
+
             <Mail className="h-5 w-5" /> All Invitations ({invitations.length})
           </CardTitle>
         </CardHeader>
