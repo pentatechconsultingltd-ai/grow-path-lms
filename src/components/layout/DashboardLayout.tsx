@@ -28,6 +28,7 @@ const instructorNav: NavItem[] = [
   { label: "Analytics", icon: BarChart3, href: "/instructor/analytics" },
   { label: "Messages", icon: MessageSquare, href: "/instructor/messages" },
   { label: "Invitations", icon: Mail, href: "/instructor/invitations" },
+  { label: "Institutions", icon: Building2, href: "/instructor/institutions" },
   { label: "Settings", icon: Settings, href: "/instructor/settings" },
 ];
 
