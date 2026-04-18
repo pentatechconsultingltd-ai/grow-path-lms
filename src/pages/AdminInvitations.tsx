@@ -165,7 +165,7 @@ const AdminInvitations = () => {
       if (!rows.length) throw new Error("No rows found in CSV");
 
       const { data, error } = await supabase.functions.invoke("accept-invitation?action=bulk", {
-        body: { rows, invited_by: user.id },
+        body: { rows },
       });
       if (error || data?.error) throw new Error(data?.error ?? error?.message);
       setBulkResult(data.results);
