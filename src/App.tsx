@@ -22,6 +22,7 @@ import InstructorInvitations from "./pages/InstructorInvitations";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCourses from "./pages/AdminCourses";
 import AdminUsers from "./pages/AdminUsers";
+import AdminUserDetail from "./pages/AdminUserDetail";
 import AdminInstructors from "./pages/AdminInstructors";
 import AdminInstitutions from "./pages/AdminInstitutions";
 import AdminPayments from "./pages/AdminPayments";
@@ -113,6 +114,7 @@ const App = () => (
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/courses" element={<AdminCourses />} />
               <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/users/:userId" element={<AdminUserDetail />} />
               <Route path="/admin/instructors" element={<AdminInstructors />} />
               <Route path="/admin/institutions" element={<AdminInstitutions />} />
               <Route path="/admin/payments" element={<AdminPayments />} />

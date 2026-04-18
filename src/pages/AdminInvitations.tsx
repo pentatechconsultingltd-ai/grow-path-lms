@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -13,8 +13,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
+import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2, Eye, Building2 } from "lucide-react";
 import { InvitationAnalytics } from "@/components/admin/InvitationAnalytics";
 import { InviterBreakdown } from "@/components/admin/InviterBreakdown";
 
@@ -41,6 +40,7 @@ const AdminInvitations = () => {
   const [inviters, setInviters] = useState<{ user_id: string; full_name: string | null }[]>([]);
   const [inviterRoles, setInviterRoles] = useState<Record<string, "admin" | "instructor" | undefined>>({});
   const [inviterFilter, setInviterFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,11 +48,17 @@ const AdminInvitations = () => {
   const [bulkResult, setBulkResult] = useState<any>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ full_name: "", email: "", institution_id: "", course_ids: [] as string[] });
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [detailInv, setDetailInv] = useState<Invitation | null>(null);
+
+  const courseMap = useMemo(() => Object.fromEntries(courses.map((c) => [c.id, c.title])), [courses]);
+  const institutionMap = useMemo(() => Object.fromEntries(institutions.map((i) => [i.id, i.name])), [institutions]);
 
   const load = async () => {
     const [inv, cs, ins] = await Promise.all([
       supabase.from("student_invitations").select("*").order("created_at", { ascending: false }),
-      supabase.from("courses").select("id, title").eq("is_published", true),
+      supabase.from("courses").select("id, title"),
       supabase.from("institutions").select("id, name"),
     ]);
     const invList = (inv.data as Invitation[]) ?? [];
@@ -60,7 +66,6 @@ const AdminInvitations = () => {
     setCourses(cs.data ?? []);
     setInstitutions(ins.data ?? []);
 
-    // Load inviter profiles + roles
     const inviterIds = Array.from(new Set(invList.map((i) => i.invited_by).filter(Boolean)));
     if (inviterIds.length) {
       const [profs, roles] = await Promise.all([
@@ -70,7 +75,6 @@ const AdminInvitations = () => {
       setInviters(profs.data ?? []);
       const roleMap: Record<string, "admin" | "instructor" | undefined> = {};
       for (const r of roles.data ?? []) {
-        // admin takes precedence
         if (r.role === "admin") roleMap[r.user_id] = "admin";
         else if (r.role === "instructor" && roleMap[r.user_id] !== "admin") roleMap[r.user_id] = "instructor";
       }
@@ -135,7 +139,6 @@ const AdminInvitations = () => {
     const iName = idx("name"), iEmail = idx("email"), iCourses = idx("course_titles"), iInst = idx("institution_name");
     if (iName === -1 || iEmail === -1) throw new Error("CSV must include 'name' and 'email' columns");
     return lines.slice(1).map((line) => {
-      // Simple CSV parsing supporting quotes
       const cells: string[] = [];
       let cur = "", inQ = false;
       for (const ch of line) {
@@ -194,6 +197,60 @@ John Smith,john@example.com,Intro to Web Development,
   };
 
   const statusVariant = (s: string): any => s === "accepted" ? "default" : s === "pending" ? "secondary" : "destructive";
+
+  // -------- Filtering --------
+  const filtered = invitations.filter((i) => {
+    if (inviterFilter !== "all" && i.invited_by !== inviterFilter) return false;
+    const expired = new Date(i.expires_at) < new Date();
+    const effective = i.status === "pending" && expired ? "expired" : i.status;
+    if (statusFilter !== "all" && effective !== statusFilter) return false;
+    return true;
+  });
+
+  // -------- Bulk actions --------
+  const allFilteredSelected = filtered.length > 0 && filtered.every((i) => selectedIds.has(i.id));
+  const toggleAll = () => {
+    if (allFilteredSelected) setSelectedIds(new Set());
+    else setSelectedIds(new Set(filtered.map((i) => i.id)));
+  };
+  const toggleOne = (id: string) => {
+    const next = new Set(selectedIds);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setSelectedIds(next);
+  };
+
+  const handleBulkResend = async () => {
+    const targets = filtered.filter((i) => selectedIds.has(i.id) && i.status !== "accepted");
+    if (!targets.length) {
+      toast({ title: "No resendable selections", description: "Accepted invitations cannot be resent.", variant: "destructive" });
+      return;
+    }
+    setBulkActionLoading(true);
+    let ok = 0, fail = 0;
+    for (const t of targets) {
+      const { data, error } = await supabase.functions.invoke("accept-invitation?action=resend", { body: { id: t.id } });
+      if (error || data?.error) fail++; else ok++;
+    }
+    setBulkActionLoading(false);
+    toast({ title: "Bulk resend complete", description: `${ok} sent · ${fail} failed` });
+    setSelectedIds(new Set());
+    load();
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.size) return;
+    if (!confirm(`Delete ${selectedIds.size} invitation(s)? This cannot be undone.`)) return;
+    setBulkActionLoading(true);
+    const { error } = await supabase.from("student_invitations").delete().in("id", Array.from(selectedIds));
+    setBulkActionLoading(false);
+    if (error) {
+      toast({ title: "Bulk delete failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: `${selectedIds.size} invitation(s) deleted` });
+    setSelectedIds(new Set());
+    load();
+  };
 
   return (
     <div className="space-y-6 p-6">
@@ -293,7 +350,7 @@ John Smith,john@example.com,Intro to Web Development,
                 <div className="space-y-2">
                   <Label>Assign Courses</Label>
                   <div className="max-h-48 overflow-y-auto rounded-md border p-3 space-y-2">
-                    {courses.length === 0 && <p className="text-sm text-muted-foreground">No published courses available</p>}
+                    {courses.length === 0 && <p className="text-sm text-muted-foreground">No courses available</p>}
                     {courses.map((c) => (
                       <label key={c.id} className="flex items-center gap-2 cursor-pointer">
                         <Checkbox
@@ -324,12 +381,21 @@ John Smith,john@example.com,Intro to Web Development,
       <Card>
         <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3">
           <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" /> All Invitations
-            ({invitations.filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter).length})
+            <Mail className="h-5 w-5" /> All Invitations ({filtered.length})
           </CardTitle>
-          <div className="w-64">
+          <div className="flex flex-wrap gap-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+                <SelectItem value="expired">Expired</SelectItem>
+                <SelectItem value="revoked">Revoked</SelectItem>
+              </SelectContent>
+            </Select>
             <Select value={inviterFilter} onValueChange={setInviterFilter}>
-              <SelectTrigger><SelectValue placeholder="Filter by inviter" /></SelectTrigger>
+              <SelectTrigger className="w-56"><SelectValue placeholder="Filter by inviter" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All inviters</SelectItem>
                 {inviters.map((p) => (
@@ -341,65 +407,97 @@ John Smith,john@example.com,Intro to Web Development,
             </Select>
           </div>
         </CardHeader>
+
+        {selectedIds.size > 0 && (
+          <div className="mx-6 mb-3 flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-2">
+            <span className="text-sm font-medium">{selectedIds.size} selected</span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" disabled={bulkActionLoading} onClick={handleBulkResend}>
+                {bulkActionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1.5" />}
+                Resend
+              </Button>
+              <Button size="sm" variant="destructive" disabled={bulkActionLoading} onClick={handleBulkDelete}>
+                <Trash2 className="h-4 w-4 mr-1.5" /> Delete
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>Clear</Button>
+            </div>
+          </div>
+        )}
+
         <CardContent>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox checked={allFilteredSelected} onCheckedChange={toggleAll} />
+                  </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Invited By</TableHead>
+                  <TableHead>Institution</TableHead>
                   <TableHead>Courses</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Accepted</TableHead>
                   <TableHead>Expires</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invitations
-                  .filter((i) => inviterFilter === "all" || i.invited_by === inviterFilter)
-                  .map((inv) => {
-                    const expired = new Date(inv.expires_at) < new Date();
-                    const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
-                    const inviter = inviters.find((p) => p.user_id === inv.invited_by);
-                    const role = inviterRoles[inv.invited_by];
-                    return (
-                      <TableRow key={inv.id}>
-                        <TableCell className="font-medium">{inv.full_name}</TableCell>
-                        <TableCell>{inv.email}</TableCell>
-                        <TableCell>
-                          <div className="flex flex-col">
-                            <span className="text-sm">{inviter?.full_name ?? "Unknown"}</span>
-                            {role && <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit text-[10px] mt-0.5">{role}</Badge>}
-                          </div>
-                        </TableCell>
-                        <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
-                        <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {new Date(inv.expires_at).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex gap-1 justify-end">
-                            {inv.status !== "accepted" && (
-                              <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend invitation">
-                                <RefreshCw className="h-4 w-4" />
-                              </Button>
-                            )}
-                            <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
-                              <Copy className="h-4 w-4" />
+                {filtered.map((inv) => {
+                  const expired = new Date(inv.expires_at) < new Date();
+                  const effectiveStatus = inv.status === "pending" && expired ? "expired" : inv.status;
+                  const inviter = inviters.find((p) => p.user_id === inv.invited_by);
+                  const role = inviterRoles[inv.invited_by];
+                  return (
+                    <TableRow key={inv.id} data-state={selectedIds.has(inv.id) ? "selected" : undefined}>
+                      <TableCell>
+                        <Checkbox checked={selectedIds.has(inv.id)} onCheckedChange={() => toggleOne(inv.id)} />
+                      </TableCell>
+                      <TableCell className="font-medium">{inv.full_name}</TableCell>
+                      <TableCell>{inv.email}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="text-sm">{inviter?.full_name ?? "Unknown"}</span>
+                          {role && <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit text-[10px] mt-0.5">{role}</Badge>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {inv.institution_id ? institutionMap[inv.institution_id] ?? "—" : "—"}
+                      </TableCell>
+                      <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
+                      <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {inv.accepted_at ? new Date(inv.accepted_at).toLocaleDateString() : "—"}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {new Date(inv.expires_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex gap-1 justify-end">
+                          <Button size="sm" variant="ghost" onClick={() => setDetailInv(inv)} title="View details">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          {inv.status !== "accepted" && (
+                            <Button size="sm" variant="ghost" onClick={() => handleResend(inv.id, inv.email)} title="Resend">
+                              <RefreshCw className="h-4 w-4" />
                             </Button>
-                            <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                {invitations.length === 0 && (
+                          )}
+                          <Button size="sm" variant="ghost" onClick={() => copyLink(inv.token)} title="Copy link">
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => remove(inv.id)} title="Delete">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {filtered.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                      No invitations yet. Click "Invite Student" or "Bulk Upload" to get started.
+                    <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
+                      No invitations match the current filters.
                     </TableCell>
                   </TableRow>
                 )}
@@ -408,8 +506,59 @@ John Smith,john@example.com,Intro to Web Development,
           </div>
         </CardContent>
       </Card>
+
+      {/* Invitation Details Modal */}
+      <Dialog open={!!detailInv} onOpenChange={(v) => !v && setDetailInv(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Invitation details</DialogTitle>
+            <DialogDescription>Full information for this invitation</DialogDescription>
+          </DialogHeader>
+          {detailInv && (
+            <div className="space-y-3 text-sm">
+              <Row label="Name" value={detailInv.full_name} />
+              <Row label="Email" value={detailInv.email} />
+              <Row label="Status" value={<Badge variant={statusVariant(detailInv.status)}>{detailInv.status}</Badge>} />
+              <Row label="Invited by" value={inviters.find((p) => p.user_id === detailInv.invited_by)?.full_name ?? "Unknown"} />
+              <Row label="Institution" value={
+                detailInv.institution_id ? (
+                  <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> {institutionMap[detailInv.institution_id] ?? "—"}</span>
+                ) : "—"
+              } />
+              <Row label="Created" value={new Date(detailInv.created_at).toLocaleString()} />
+              <Row label="Expires" value={new Date(detailInv.expires_at).toLocaleString()} />
+              <Row label="Accepted" value={detailInv.accepted_at ? new Date(detailInv.accepted_at).toLocaleString() : "—"} />
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">Courses ({detailInv.course_ids.length})</p>
+                <div className="rounded-md border p-2 max-h-32 overflow-y-auto space-y-1">
+                  {detailInv.course_ids.length === 0 && <p className="text-xs text-muted-foreground">No courses assigned</p>}
+                  {detailInv.course_ids.map((cid) => (
+                    <div key={cid} className="text-sm">• {courseMap[cid] ?? cid}</div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">Invitation link</p>
+                <div className="flex gap-2">
+                  <Input readOnly value={`${window.location.origin}/invite/${detailInv.token}`} className="text-xs" />
+                  <Button size="sm" variant="outline" onClick={() => copyLink(detailInv.token)}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
+
+const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
+  <div className="flex items-center justify-between gap-3 border-b border-border/40 pb-2 last:border-0">
+    <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    <span className="text-sm text-right">{value}</span>
+  </div>
+);
 
 export default AdminInvitations;
