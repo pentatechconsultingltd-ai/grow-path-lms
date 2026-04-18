@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Settings, Globe, CreditCard, ToggleRight, Save, Loader2 } from "lucide-react";
+import { Settings, Globe, CreditCard, ToggleRight, Save, Loader2, Mail } from "lucide-react";
 
 interface SettingsMap {
   platform_name: string;
@@ -18,6 +18,8 @@ interface SettingsMap {
   payment_methods: string[];
   enable_free_courses: boolean;
   enable_institution_access: boolean;
+  invitation_expiry_hours: number;
+  invitation_resend_enabled: boolean;
 }
 
 const defaultSettings: SettingsMap = {
@@ -26,6 +28,8 @@ const defaultSettings: SettingsMap = {
   payment_methods: ["mpesa", "card"],
   enable_free_courses: true,
   enable_institution_access: true,
+  invitation_expiry_hours: 48,
+  invitation_resend_enabled: true,
 };
 
 const AdminSettings = () => {
@@ -49,6 +53,11 @@ const AdminSettings = () => {
         else if (row.key === "payment_methods") map.payment_methods = Array.isArray(val) ? val : ["mpesa", "card"];
         else if (row.key === "enable_free_courses") map.enable_free_courses = val === true || val === "true";
         else if (row.key === "enable_institution_access") map.enable_institution_access = val === true || val === "true";
+        else if (row.key === "invitation_expiry_hours") {
+          const n = typeof val === "number" ? val : Number(val);
+          map.invitation_expiry_hours = Number.isFinite(n) && n > 0 ? n : 48;
+        }
+        else if (row.key === "invitation_resend_enabled") map.invitation_resend_enabled = val === true || val === "true";
       });
       setSettings(map);
     }
@@ -63,10 +72,13 @@ const AdminSettings = () => {
       { key: "payment_methods", value: JSON.stringify(settings.payment_methods) },
       { key: "enable_free_courses", value: JSON.stringify(settings.enable_free_courses) },
       { key: "enable_institution_access", value: JSON.stringify(settings.enable_institution_access) },
+      { key: "invitation_expiry_hours", value: JSON.stringify(Number(settings.invitation_expiry_hours) || 48) },
+      { key: "invitation_resend_enabled", value: JSON.stringify(settings.invitation_resend_enabled) },
     ];
 
     for (const u of updates) {
-      await supabase.from("platform_settings").update({ value: u.value }).eq("key", u.key);
+      // Upsert so newly-introduced keys get created
+      await supabase.from("platform_settings").upsert({ key: u.key, value: JSON.parse(u.value) }, { onConflict: "key" });
     }
 
     setSaving(false);
@@ -198,6 +210,39 @@ const AdminSettings = () => {
             <Switch
               checked={settings.enable_institution_access}
               onCheckedChange={v => setSettings(prev => ({ ...prev, enable_institution_access: v }))}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Invitations */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Mail className="h-4 w-4" /> Student Invitations
+          </CardTitle>
+          <CardDescription>Configure how invitation emails behave</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Expiry duration (hours)</Label>
+            <Input
+              type="number" min={1} max={720}
+              className="w-32"
+              value={settings.invitation_expiry_hours}
+              onChange={e => setSettings(prev => ({ ...prev, invitation_expiry_hours: Number(e.target.value) }))}
+            />
+            <p className="text-xs text-muted-foreground">How long invitation links remain valid (default: 48 hours).</p>
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium">Allow resending invitations</p>
+              <p className="text-xs text-muted-foreground">Lets admins regenerate the link & extend expiry</p>
+            </div>
+            <Switch
+              checked={settings.invitation_resend_enabled}
+              onCheckedChange={v => setSettings(prev => ({ ...prev, invitation_resend_enabled: v }))}
             />
           </div>
         </CardContent>
