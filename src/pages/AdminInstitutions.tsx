@@ -16,6 +16,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Building2, Plus, Trash2, UserPlus, BookPlus, Users, BookOpen } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface Institution {
   id: string;
@@ -63,6 +64,13 @@ const AdminInstitutions = () => {
   const [addCourseOpen, setAddCourseOpen] = useState(false);
   const [allCourses, setAllCourses] = useState<{ id: string; title: string }[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState("");
+
+  // Manual add member
+  const [memberMode, setMemberMode] = useState<"existing" | "manual">("existing");
+  const [manualName, setManualName] = useState("");
+  const [manualEmail, setManualEmail] = useState("");
+  const [manualCourseIds, setManualCourseIds] = useState<string[]>([]);
+  const [submittingManual, setSubmittingManual] = useState(false);
 
   useEffect(() => { fetchInstitutions(); }, []);
 
@@ -177,7 +185,45 @@ const AdminInstitutions = () => {
 
     setAcceptedInvitees(list);
     setPickedInviteeId("");
+    setManualName("");
+    setManualEmail("");
+    setManualCourseIds([]);
+    setMemberMode("existing");
+    // preload published courses for manual mode picker
+    const { data: pub } = await supabase
+      .from("courses").select("id, title").eq("is_published", true).order("title");
+    setAllCourses(pub || []);
     setAddMemberOpen(true);
+  };
+
+  const handleManualAdd = async () => {
+    if (!selectedInst || !manualName.trim() || !manualEmail.trim()) return;
+    setSubmittingManual(true);
+    const { data, error } = await supabase.functions.invoke("add-institution-member", {
+      body: {
+        institution_id: selectedInst.id,
+        full_name: manualName.trim(),
+        email: manualEmail.trim().toLowerCase(),
+        course_ids: manualCourseIds,
+      },
+    });
+    setSubmittingManual(false);
+    if (error || (data as any)?.error) {
+      toast({
+        title: "Could not add member",
+        description: (data as any)?.error || error?.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: (data as any)?.created ? "Member added & invited" : "Existing user added",
+      description: (data as any)?.created
+        ? "A welcome email with login credentials has been sent."
+        : "User was already registered and has been added to this institution.",
+    });
+    setAddMemberOpen(false);
+    loadMembers(selectedInst.id);
   };
 
   const handleAddMember = async () => {
