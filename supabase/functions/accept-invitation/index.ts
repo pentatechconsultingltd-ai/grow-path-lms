@@ -17,6 +17,24 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // ---------- auth helper: ensure caller is admin or instructor ----------
+    const requireStaff = async (): Promise<{ userId: string; role: "admin" | "instructor" } | Response> => {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const token = authHeader.replace("Bearer ", "").trim();
+      if (!token) return json({ error: "Authentication required" }, 401);
+
+      const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+      if (userErr || !userData?.user) return json({ error: "Invalid session" }, 401);
+
+      const userId = userData.user.id;
+      const { data: roles } = await supabase
+        .from("user_roles").select("role").eq("user_id", userId);
+      const roleSet = new Set((roles ?? []).map((r: any) => r.role));
+      if (roleSet.has("admin")) return { userId, role: "admin" };
+      if (roleSet.has("instructor")) return { userId, role: "instructor" };
+      return json({ error: "You don't have permission to send invitations." }, 403);
+    };
+
     // ---------- helpers ----------
     const getExpiryHours = async (): Promise<number> => {
       const { data } = await supabase
