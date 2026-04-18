@@ -164,9 +164,13 @@ Deno.serve(async (req) => {
 
     // ---------- CREATE (single invitation, with email) ----------
     if (action === "create") {
+      const auth = await requireStaff();
+      if (auth instanceof Response) return auth;
+
       const body = await req.json();
-      const { full_name, email, course_ids = [], institution_id = null, invited_by } = body;
-      if (!full_name || !email || !invited_by) return json({ error: "Missing required fields" }, 400);
+      const { full_name, email, course_ids = [], institution_id = null } = body;
+      if (!full_name || !email) return json({ error: "Missing required fields" }, 400);
+      const invited_by = auth.userId;
 
       const cleanEmail = String(email).toLowerCase().trim();
 
