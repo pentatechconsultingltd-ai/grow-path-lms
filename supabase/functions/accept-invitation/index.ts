@@ -173,6 +173,7 @@ Deno.serve(async (req) => {
       const invited_by = auth.userId;
 
       const cleanEmail = String(email).toLowerCase().trim();
+      const replaceExisting = body.replace_existing === true;
 
       // Check for active pending invite
       const { data: existing } = await supabase
@@ -181,12 +182,25 @@ Deno.serve(async (req) => {
         .ilike("email", cleanEmail)
         .eq("status", "pending")
         .maybeSingle();
-      if (existing) return json({ error: "A pending invitation already exists for this email." }, 409);
+      if (existing) {
+        if (!replaceExisting) {
+          // Return 200 so the client receives the body. UI can offer to resend.
+          return json({
+            error: "A pending invitation already exists for this email.",
+            code: "pending_exists",
+            existing_id: existing.id,
+          });
+        }
+        // Revoke previous pending so we can create a fresh one
+        await supabase.from("student_invitations")
+          .update({ status: "revoked", updated_at: new Date().toISOString() })
+          .eq("id", existing.id);
+      }
 
       // Check for existing user
       const { data: existingList } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
       const existsUser = existingList?.users?.some((u: any) => (u.email ?? "").toLowerCase() === cleanEmail);
-      if (existsUser) return json({ error: "An account with this email already exists." }, 409);
+      if (existsUser) return json({ error: "An account with this email already exists.", code: "user_exists" });
 
       const hours = await getExpiryHours();
       const expiresAt = new Date(Date.now() + hours * 3600 * 1000).toISOString();

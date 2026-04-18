@@ -83,7 +83,7 @@ const AdminInvitations = () => {
   };
   useEffect(() => { load(); }, []);
 
-  const handleCreate = async () => {
+  const handleCreate = async (replaceExisting = false) => {
     if (!form.full_name || !form.email || !user) {
       toast({ title: "Missing fields", description: "Name and email are required", variant: "destructive" });
       return;
@@ -95,11 +95,20 @@ const AdminInvitations = () => {
         email: form.email,
         institution_id: form.institution_id || null,
         course_ids: form.course_ids,
+        replace_existing: replaceExisting,
       },
     });
     setLoading(false);
-    if (error || data?.error) {
-      toast({ title: "Failed", description: data?.error ?? error?.message, variant: "destructive" });
+    const errMsg = data?.error ?? error?.message;
+    if (errMsg) {
+      if (data?.code === "pending_exists") {
+        const choice = window.confirm(
+          `${errMsg}\n\nClick OK to revoke the old one and send a fresh invitation, or Cancel to keep it.`
+        );
+        if (choice) return handleCreate(true);
+        return;
+      }
+      toast({ title: "Failed", description: errMsg, variant: "destructive" });
       return;
     }
     toast({ title: "Invitation sent ✉️", description: `Email queued to ${form.email}` });
@@ -365,7 +374,7 @@ John Smith,john@example.com,Intro to Web Development,
                     ))}
                   </div>
                 </div>
-                <Button onClick={handleCreate} disabled={loading} className="w-full">
+                <Button onClick={() => handleCreate(false)} disabled={loading} className="w-full">
                   {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Sending...</> : <><Mail className="h-4 w-4 mr-2" /> Send Invitation</>}
                 </Button>
               </div>
