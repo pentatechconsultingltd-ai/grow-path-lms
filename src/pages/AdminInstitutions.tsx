@@ -5,13 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { Building2, Plus, Trash2, UserPlus, BookPlus, Users, BookOpen } from "lucide-react";
 
 interface Institution {
@@ -25,7 +28,7 @@ interface InstitutionMember {
   id: string;
   user_id: string;
   joined_at: string;
-  profile_name?: string;
+  full_name: string;
   email?: string;
 }
 
@@ -33,6 +36,12 @@ interface InstitutionCourse {
   id: string;
   course_id: string;
   course_title?: string;
+}
+
+interface AcceptedInvitee {
+  user_id: string;
+  full_name: string;
+  email: string;
 }
 
 const AdminInstitutions = () => {
@@ -44,21 +53,18 @@ const AdminInstitutions = () => {
   const [newDesc, setNewDesc] = useState("");
   const [creating, setCreating] = useState(false);
 
-  // Detail view
   const [selectedInst, setSelectedInst] = useState<Institution | null>(null);
   const [members, setMembers] = useState<InstitutionMember[]>([]);
   const [instCourses, setInstCourses] = useState<InstitutionCourse[]>([]);
 
-  // Add member/course dialogs
   const [addMemberOpen, setAddMemberOpen] = useState(false);
-  const [memberEmail, setMemberEmail] = useState("");
+  const [acceptedInvitees, setAcceptedInvitees] = useState<AcceptedInvitee[]>([]);
+  const [pickedInviteeId, setPickedInviteeId] = useState("");
   const [addCourseOpen, setAddCourseOpen] = useState(false);
   const [allCourses, setAllCourses] = useState<{ id: string; title: string }[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState("");
 
-  useEffect(() => {
-    fetchInstitutions();
-  }, []);
+  useEffect(() => { fetchInstitutions(); }, []);
 
   const fetchInstitutions = async () => {
     const { data } = await supabase
@@ -83,9 +89,7 @@ const AdminInstitutions = () => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Institution created" });
-      setNewName("");
-      setNewDesc("");
-      setCreateOpen(false);
+      setNewName(""); setNewDesc(""); setCreateOpen(false);
       fetchInstitutions();
     }
   };
@@ -103,79 +107,102 @@ const AdminInstitutions = () => {
 
   const selectInstitution = async (inst: Institution) => {
     setSelectedInst(inst);
+    await Promise.all([loadMembers(inst.id), loadCourses(inst.id)]);
+  };
 
-    // Fetch members
+  const loadMembers = async (instId: string) => {
     const { data: membersData } = await supabase
       .from("institution_members")
       .select("id, user_id, joined_at")
-      .eq("institution_id", inst.id);
+      .eq("institution_id", instId);
 
-    if (membersData && membersData.length > 0) {
-      const userIds = membersData.map((m) => m.user_id);
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name")
-        .in("user_id", userIds);
-      const profileMap: Record<string, string> = {};
-      (profiles || []).forEach((p) => { profileMap[p.user_id] = p.full_name || "Unknown"; });
-      setMembers(
-        membersData.map((m) => ({ ...m, profile_name: profileMap[m.user_id] || "Unknown" }))
-      );
-    } else {
-      setMembers([]);
-    }
+    if (!membersData?.length) { setMembers([]); return; }
 
-    // Fetch courses
+    const userIds = membersData.map((m) => m.user_id);
+    const [{ data: profiles }, { data: invs }] = await Promise.all([
+      supabase.from("profiles").select("user_id, full_name").in("user_id", userIds),
+      supabase
+        .from("student_invitations")
+        .select("accepted_user_id, full_name, email")
+        .in("accepted_user_id", userIds),
+    ]);
+
+    const profileMap = new Map<string, string>();
+    (profiles || []).forEach((p) => p.full_name && profileMap.set(p.user_id, p.full_name));
+    const invMap = new Map<string, { name: string; email: string }>();
+    (invs || []).forEach((i) =>
+      i.accepted_user_id && invMap.set(i.accepted_user_id, { name: i.full_name, email: i.email })
+    );
+
+    setMembers(
+      membersData.map((m) => {
+        const fromInv = invMap.get(m.user_id);
+        const name = profileMap.get(m.user_id) || fromInv?.name || "Unknown";
+        return { ...m, full_name: name, email: fromInv?.email };
+      })
+    );
+  };
+
+  const loadCourses = async (instId: string) => {
     const { data: coursesData } = await supabase
       .from("institution_courses")
       .select("id, course_id")
-      .eq("institution_id", inst.id);
+      .eq("institution_id", instId);
 
-    if (coursesData && coursesData.length > 0) {
-      const courseIds = coursesData.map((c) => c.course_id);
-      const { data: courseDetails } = await supabase
-        .from("courses")
-        .select("id, title")
-        .in("id", courseIds);
-      const courseMap: Record<string, string> = {};
-      (courseDetails || []).forEach((c) => { courseMap[c.id] = c.title; });
-      setInstCourses(
-        coursesData.map((c) => ({ ...c, course_title: courseMap[c.course_id] || "Unknown" }))
-      );
-    } else {
-      setInstCourses([]);
-    }
+    if (!coursesData?.length) { setInstCourses([]); return; }
+    const courseIds = coursesData.map((c) => c.course_id);
+    const { data: courseDetails } = await supabase
+      .from("courses").select("id, title").in("id", courseIds);
+    const courseMap = new Map<string, string>();
+    (courseDetails || []).forEach((c) => courseMap.set(c.id, c.title));
+    setInstCourses(
+      coursesData.map((c) => ({ ...c, course_title: courseMap.get(c.course_id) || "Unknown" }))
+    );
+  };
+
+  const openAddMember = async () => {
+    if (!selectedInst) return;
+    // Fetch students who accepted invitations tied to this institution and aren't already members
+    const { data: invs } = await supabase
+      .from("student_invitations")
+      .select("accepted_user_id, full_name, email")
+      .eq("institution_id", selectedInst.id)
+      .eq("status", "accepted")
+      .not("accepted_user_id", "is", null);
+
+    const existingIds = new Set(members.map((m) => m.user_id));
+    const list: AcceptedInvitee[] = (invs || [])
+      .filter((i) => i.accepted_user_id && !existingIds.has(i.accepted_user_id))
+      .map((i) => ({ user_id: i.accepted_user_id!, full_name: i.full_name, email: i.email }));
+
+    setAcceptedInvitees(list);
+    setPickedInviteeId("");
+    setAddMemberOpen(true);
   };
 
   const handleAddMember = async () => {
-    if (!memberEmail.trim() || !selectedInst) return;
-    // Find user by email via profiles — we need to lookup
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("user_id, full_name")
-      .limit(100);
-
-    // We need to find the user by email — check auth users isn't possible, so we search profiles
-    // Actually let's use a different approach: search by the user_id directly or use email
-    // Since we can't query auth.users, let's accept user_id or look for profile by name
-    // For simplicity, let's just use user_id input
+    if (!pickedInviteeId || !selectedInst) return;
     const { error } = await supabase
       .from("institution_members")
-      .insert({ institution_id: selectedInst.id, user_id: memberEmail.trim() });
+      .insert({ institution_id: selectedInst.id, user_id: pickedInviteeId });
 
     if (error) {
-      toast({ title: "Error", description: error.code === "23505" ? "Already a member" : error.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: error.code === "23505" ? "Already a member" : error.message,
+        variant: "destructive",
+      });
     } else {
       toast({ title: "Member added" });
-      setMemberEmail("");
+      setPickedInviteeId("");
       setAddMemberOpen(false);
-      selectInstitution(selectedInst);
+      loadMembers(selectedInst.id);
     }
   };
 
   const handleRemoveMember = async (memberId: string) => {
     const { error } = await supabase.from("institution_members").delete().eq("id", memberId);
-    if (!error && selectedInst) selectInstitution(selectedInst);
+    if (!error && selectedInst) loadMembers(selectedInst.id);
   };
 
   const handleAddCourse = async () => {
@@ -184,18 +211,22 @@ const AdminInstitutions = () => {
       .from("institution_courses")
       .insert({ institution_id: selectedInst.id, course_id: selectedCourseId });
     if (error) {
-      toast({ title: "Error", description: error.code === "23505" ? "Already assigned" : error.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: error.code === "23505" ? "Already assigned" : error.message,
+        variant: "destructive",
+      });
     } else {
       toast({ title: "Course assigned" });
       setSelectedCourseId("");
       setAddCourseOpen(false);
-      selectInstitution(selectedInst);
+      loadCourses(selectedInst.id);
     }
   };
 
   const handleRemoveCourse = async (icId: string) => {
     const { error } = await supabase.from("institution_courses").delete().eq("id", icId);
-    if (!error && selectedInst) selectInstitution(selectedInst);
+    if (!error && selectedInst) loadCourses(selectedInst.id);
   };
 
   const openAddCourse = async () => {
@@ -213,7 +244,7 @@ const AdminInstitutions = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Institutions</h1>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -261,110 +292,151 @@ const AdminInstitutions = () => {
           )}
         </div>
 
-        {/* Detail panel */}
+        {/* Detail panel with tabs */}
         {selectedInst && (
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Users className="h-4 w-4" /> Members ({members.length})
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Building2 className="h-5 w-5 text-primary" /> {selectedInst.name}
                 </CardTitle>
-                <Dialog open={addMemberOpen} onOpenChange={setAddMemberOpen}>
-                  <DialogTrigger asChild>
-                    <Button size="sm"><UserPlus className="h-3.5 w-3.5 mr-1" /> Add Member</Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader><DialogTitle>Add Member</DialogTitle></DialogHeader>
-                    <div>
-                      <Label>User ID</Label>
-                      <Input value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} placeholder="Enter user ID" />
-                      <p className="text-xs text-muted-foreground mt-1">You can find user IDs in the Users management page.</p>
-                    </div>
-                    <DialogFooter><Button onClick={handleAddMember}>Add</Button></DialogFooter>
-                  </DialogContent>
-                </Dialog>
               </CardHeader>
               <CardContent>
-                {members.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No members yet</p>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Joined</TableHead>
-                        <TableHead></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {members.map((m) => (
-                        <TableRow key={m.id}>
-                          <TableCell className="text-sm">{m.profile_name}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{new Date(m.joined_at).toLocaleDateString()}</TableCell>
-                          <TableCell>
-                            <Button variant="ghost" size="icon" onClick={() => handleRemoveMember(m.id)}>
-                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
+                <Tabs defaultValue="members" className="w-full">
+                  <TabsList className="grid grid-cols-2 w-full max-w-md">
+                    <TabsTrigger value="members">
+                      <Users className="h-4 w-4 mr-2" /> Members ({members.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="courses">
+                      <BookOpen className="h-4 w-4 mr-2" /> Courses ({instCourses.length})
+                    </TabsTrigger>
+                  </TabsList>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <BookOpen className="h-4 w-4" /> Assigned Courses ({instCourses.length})
-                </CardTitle>
-                <Button size="sm" onClick={openAddCourse}><BookPlus className="h-3.5 w-3.5 mr-1" /> Assign Course</Button>
-                <Dialog open={addCourseOpen} onOpenChange={setAddCourseOpen}>
-                  <DialogContent>
-                    <DialogHeader><DialogTitle>Assign Course</DialogTitle></DialogHeader>
-                    <div>
-                      <Label>Course</Label>
-                      <select
-                        value={selectedCourseId}
-                        onChange={(e) => setSelectedCourseId(e.target.value)}
-                        className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                      >
-                        <option value="">Select a course</option>
-                        {allCourses.map((c) => (
-                          <option key={c.id} value={c.id}>{c.title}</option>
-                        ))}
-                      </select>
+                  {/* MEMBERS TAB */}
+                  <TabsContent value="members" className="mt-4 space-y-3">
+                    <div className="flex justify-end">
+                      <Dialog open={addMemberOpen} onOpenChange={setAddMemberOpen}>
+                        <DialogTrigger asChild>
+                          <Button size="sm" onClick={openAddMember}>
+                            <UserPlus className="h-3.5 w-3.5 mr-1" /> Add Member
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Add Member</DialogTitle>
+                            <DialogDescription>
+                              Select a student who already accepted an invitation to <span className="font-medium">{selectedInst.name}</span>.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-2">
+                            <Label>Student</Label>
+                            {acceptedInvitees.length === 0 ? (
+                              <p className="text-sm text-muted-foreground py-4 text-center border rounded-md">
+                                No eligible students. Invite a student to this institution first; they'll appear here once they accept.
+                              </p>
+                            ) : (
+                              <Select value={pickedInviteeId} onValueChange={setPickedInviteeId}>
+                                <SelectTrigger><SelectValue placeholder="Pick a student" /></SelectTrigger>
+                                <SelectContent>
+                                  {acceptedInvitees.map((s) => (
+                                    <SelectItem key={s.user_id} value={s.user_id}>
+                                      {s.full_name} <span className="text-muted-foreground">· {s.email}</span>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          </div>
+                          <DialogFooter>
+                            <Button onClick={handleAddMember} disabled={!pickedInviteeId}>Add</Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </div>
-                    <DialogFooter><Button onClick={handleAddCourse}>Assign</Button></DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </CardHeader>
-              <CardContent>
-                {instCourses.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No courses assigned</p>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Course</TableHead>
-                        <TableHead></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {instCourses.map((ic) => (
-                        <TableRow key={ic.id}>
-                          <TableCell className="text-sm">{ic.course_title}</TableCell>
-                          <TableCell>
-                            <Button variant="ghost" size="icon" onClick={() => handleRemoveCourse(ic.id)}>
-                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
+
+                    {members.length === 0 ? (
+                      <p className="text-sm text-muted-foreground py-6 text-center">No members yet</p>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Joined</TableHead>
+                            <TableHead className="w-12"></TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {members.map((m) => (
+                            <TableRow key={m.id}>
+                              <TableCell className="text-sm font-medium">{m.full_name}</TableCell>
+                              <TableCell className="text-sm text-muted-foreground">{m.email ?? "—"}</TableCell>
+                              <TableCell className="text-xs text-muted-foreground">
+                                {new Date(m.joined_at).toLocaleDateString()}
+                              </TableCell>
+                              <TableCell>
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveMember(m.id)}>
+                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </TabsContent>
+
+                  {/* COURSES TAB */}
+                  <TabsContent value="courses" className="mt-4 space-y-3">
+                    <div className="flex justify-end">
+                      <Button size="sm" onClick={openAddCourse}>
+                        <BookPlus className="h-3.5 w-3.5 mr-1" /> Assign Course
+                      </Button>
+                      <Dialog open={addCourseOpen} onOpenChange={setAddCourseOpen}>
+                        <DialogContent>
+                          <DialogHeader><DialogTitle>Assign Course</DialogTitle></DialogHeader>
+                          <div className="space-y-2">
+                            <Label>Course</Label>
+                            <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
+                              <SelectTrigger><SelectValue placeholder="Select a course" /></SelectTrigger>
+                              <SelectContent>
+                                {allCourses.map((c) => (
+                                  <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <DialogFooter><Button onClick={handleAddCourse} disabled={!selectedCourseId}>Assign</Button></DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+
+                    {instCourses.length === 0 ? (
+                      <p className="text-sm text-muted-foreground py-6 text-center">No courses assigned</p>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Course</TableHead>
+                            <TableHead className="w-12"></TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {instCourses.map((ic) => (
+                            <TableRow key={ic.id}>
+                              <TableCell className="text-sm">{ic.course_title}</TableCell>
+                              <TableCell>
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveCourse(ic.id)}>
+                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
           </div>

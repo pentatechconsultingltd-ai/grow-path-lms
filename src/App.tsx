@@ -99,6 +99,7 @@ const App = () => (
               <Route path="/instructor/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
               <Route path="/instructor/settings" element={<InstructorProfile />} />
               <Route path="/instructor/invitations" element={<InstructorInvitations />} />
+              <Route path="/instructor/institutions" element={<AdminInstitutions />} />
             </Route>
 
             {/* Admin dashboard with sidebar */}
