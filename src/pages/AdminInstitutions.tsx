@@ -367,35 +367,83 @@ const AdminInstitutions = () => {
                             <UserPlus className="h-3.5 w-3.5 mr-1" /> Add Member
                           </Button>
                         </DialogTrigger>
-                        <DialogContent>
+                        <DialogContent className="max-w-md">
                           <DialogHeader>
                             <DialogTitle>Add Member</DialogTitle>
                             <DialogDescription>
-                              Select a student who already accepted an invitation to <span className="font-medium">{selectedInst.name}</span>.
+                              Add a student to <span className="font-medium">{selectedInst.name}</span>.
                             </DialogDescription>
                           </DialogHeader>
-                          <div className="space-y-2">
-                            <Label>Student</Label>
-                            {acceptedInvitees.length === 0 ? (
-                              <p className="text-sm text-muted-foreground py-4 text-center border rounded-md">
-                                No eligible students. Invite a student to this institution first; they'll appear here once they accept.
-                              </p>
-                            ) : (
-                              <Select value={pickedInviteeId} onValueChange={setPickedInviteeId}>
-                                <SelectTrigger><SelectValue placeholder="Pick a student" /></SelectTrigger>
-                                <SelectContent>
-                                  {acceptedInvitees.map((s) => (
-                                    <SelectItem key={s.user_id} value={s.user_id}>
-                                      {s.full_name} <span className="text-muted-foreground">· {s.email}</span>
-                                    </SelectItem>
+
+                          <Tabs value={memberMode} onValueChange={(v) => setMemberMode(v as any)}>
+                            <TabsList className="grid grid-cols-2 w-full">
+                              <TabsTrigger value="existing">From invitees</TabsTrigger>
+                              <TabsTrigger value="manual">Add manually</TabsTrigger>
+                            </TabsList>
+
+                            <TabsContent value="existing" className="space-y-2 mt-4">
+                              <Label>Student</Label>
+                              {acceptedInvitees.length === 0 ? (
+                                <p className="text-sm text-muted-foreground py-4 text-center border rounded-md">
+                                  No eligible students. Invite a student to this institution first, or use "Add manually".
+                                </p>
+                              ) : (
+                                <Select value={pickedInviteeId} onValueChange={setPickedInviteeId}>
+                                  <SelectTrigger><SelectValue placeholder="Pick a student" /></SelectTrigger>
+                                  <SelectContent>
+                                    {acceptedInvitees.map((s) => (
+                                      <SelectItem key={s.user_id} value={s.user_id}>
+                                        {s.full_name} <span className="text-muted-foreground">· {s.email}</span>
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              )}
+                              <DialogFooter className="mt-4">
+                                <Button onClick={handleAddMember} disabled={!pickedInviteeId}>Add</Button>
+                              </DialogFooter>
+                            </TabsContent>
+
+                            <TabsContent value="manual" className="space-y-3 mt-4">
+                              <div>
+                                <Label>Full name</Label>
+                                <Input value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder="Jane Doe" />
+                              </div>
+                              <div>
+                                <Label>Email</Label>
+                                <Input type="email" value={manualEmail} onChange={(e) => setManualEmail(e.target.value)} placeholder="jane@example.com" />
+                              </div>
+                              <div>
+                                <Label>Enroll in courses (optional)</Label>
+                                <div className="max-h-40 overflow-y-auto border rounded-md p-2 space-y-1.5">
+                                  {allCourses.length === 0 ? (
+                                    <p className="text-xs text-muted-foreground p-2">No published courses</p>
+                                  ) : allCourses.map((c) => (
+                                    <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded px-1.5 py-1">
+                                      <Checkbox
+                                        checked={manualCourseIds.includes(c.id)}
+                                        onCheckedChange={(v) => setManualCourseIds((prev) =>
+                                          v ? [...prev, c.id] : prev.filter((id) => id !== c.id)
+                                        )}
+                                      />
+                                      {c.title}
+                                    </label>
                                   ))}
-                                </SelectContent>
-                              </Select>
-                            )}
-                          </div>
-                          <DialogFooter>
-                            <Button onClick={handleAddMember} disabled={!pickedInviteeId}>Add</Button>
-                          </DialogFooter>
+                                </div>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                A student account will be created and a welcome email with a temporary password will be sent.
+                              </p>
+                              <DialogFooter>
+                                <Button
+                                  onClick={handleManualAdd}
+                                  disabled={submittingManual || !manualName.trim() || !manualEmail.trim()}
+                                >
+                                  {submittingManual ? "Adding..." : "Create & Add"}
+                                </Button>
+                              </DialogFooter>
+                            </TabsContent>
+                          </Tabs>
                         </DialogContent>
                       </Dialog>
                     </div>
