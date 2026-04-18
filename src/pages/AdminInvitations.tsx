@@ -91,7 +91,6 @@ const AdminInvitations = () => {
         email: form.email,
         institution_id: form.institution_id || null,
         course_ids: form.course_ids,
-        invited_by: user.id,
       },
     });
     setLoading(false);
