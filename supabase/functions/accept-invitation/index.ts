@@ -56,21 +56,36 @@ Deno.serve(async (req) => {
 
     const sendInvitationEmail = async (inv: any, courseTitles: string[], institutionName: string | null) => {
       const inviteUrl = `${cleanOrigin}/invite/${inv.token}`;
-      const { error } = await supabase.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "student-invitation",
-          recipientEmail: inv.email,
-          idempotencyKey: `invite-${inv.id}-${inv.token.slice(0, 8)}`,
-          templateData: {
-            fullName: inv.full_name,
-            inviteUrl,
-            courses: courseTitles,
-            institutionName,
-            expiresAt: inv.expires_at,
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      try {
+        const res = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${serviceKey}`,
+            "apikey": serviceKey,
           },
-        },
-      });
-      if (error) console.error("send invitation email failed:", error);
+          body: JSON.stringify({
+            templateName: "student-invitation",
+            recipientEmail: inv.email,
+            idempotencyKey: `invite-${inv.id}-${inv.token.slice(0, 8)}`,
+            templateData: {
+              fullName: inv.full_name,
+              inviteUrl,
+              courses: courseTitles,
+              institutionName,
+              expiresAt: inv.expires_at,
+            },
+          }),
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          console.error("send invitation email failed:", res.status, txt);
+        }
+      } catch (e) {
+        console.error("send invitation email exception:", e);
+      }
     };
 
     // ---------- VALIDATE ----------
