@@ -374,7 +374,7 @@ John Smith,john@example.com,Intro to Web Development,
                     ))}
                   </div>
                 </div>
-                <Button onClick={handleCreate} disabled={loading} className="w-full">
+                <Button onClick={() => handleCreate(false)} disabled={loading} className="w-full">
                   {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Sending...</> : <><Mail className="h-4 w-4 mr-2" /> Send Invitation</>}
                 </Button>
               </div>
