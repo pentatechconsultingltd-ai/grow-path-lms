@@ -38,6 +38,9 @@ const AdminInvitations = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
+  const [inviters, setInviters] = useState<{ user_id: string; full_name: string | null }[]>([]);
+  const [inviterRoles, setInviterRoles] = useState<Record<string, "admin" | "instructor" | undefined>>({});
+  const [inviterFilter, setInviterFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,9 +55,27 @@ const AdminInvitations = () => {
       supabase.from("courses").select("id, title").eq("is_published", true),
       supabase.from("institutions").select("id, name"),
     ]);
-    setInvitations((inv.data as Invitation[]) ?? []);
+    const invList = (inv.data as Invitation[]) ?? [];
+    setInvitations(invList);
     setCourses(cs.data ?? []);
     setInstitutions(ins.data ?? []);
+
+    // Load inviter profiles + roles
+    const inviterIds = Array.from(new Set(invList.map((i) => i.invited_by).filter(Boolean)));
+    if (inviterIds.length) {
+      const [profs, roles] = await Promise.all([
+        supabase.from("profiles").select("user_id, full_name").in("user_id", inviterIds),
+        supabase.from("user_roles").select("user_id, role").in("user_id", inviterIds),
+      ]);
+      setInviters(profs.data ?? []);
+      const roleMap: Record<string, "admin" | "instructor" | undefined> = {};
+      for (const r of roles.data ?? []) {
+        // admin takes precedence
+        if (r.role === "admin") roleMap[r.user_id] = "admin";
+        else if (r.role === "instructor" && roleMap[r.user_id] !== "admin") roleMap[r.user_id] = "instructor";
+      }
+      setInviterRoles(roleMap);
+    }
   };
   useEffect(() => { load(); }, []);
 
