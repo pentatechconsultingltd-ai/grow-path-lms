@@ -295,8 +295,10 @@ John Smith,john@example.com,Intro to Web Development,
         </div>
       </div>
 
+      <InvitationAnalytics invitations={invitations} />
+
       <Card>
-        <CardHeader>
+
           <CardTitle className="flex items-center gap-2">
             <Mail className="h-5 w-5" /> All Invitations ({invitations.length})
           </CardTitle>
