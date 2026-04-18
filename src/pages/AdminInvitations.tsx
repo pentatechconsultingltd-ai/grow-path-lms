@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
 import { InvitationAnalytics } from "@/components/admin/InvitationAnalytics";
+import { InviterBreakdown } from "@/components/admin/InviterBreakdown";
 
 interface Invitation {
   id: string;
@@ -28,6 +29,7 @@ interface Invitation {
   accepted_at?: string | null;
   course_ids: string[];
   institution_id: string | null;
+  invited_by: string;
 }
 
 const AdminInvitations = () => {
