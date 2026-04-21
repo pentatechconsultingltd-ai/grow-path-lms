@@ -46,6 +46,7 @@ interface ProfileStats {
 const ProfileMenu = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
   const [stats, setStats] = useState<ProfileStats>({
     fullName: "",
     email: user?.email || "",
