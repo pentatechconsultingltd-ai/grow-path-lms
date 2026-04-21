@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { GraduationCap } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -21,12 +22,25 @@ const Login = () => {
     if (!email || !password) return;
     setLoading(true);
     const { error } = await signIn(email, password);
-    setLoading(false);
     if (error) {
+      setLoading(false);
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
-    } else {
-      navigate("/dashboard");
+      return;
     }
+    // Fetch role to route to the correct dashboard
+    const { data: { user } } = await supabase.auth.getUser();
+    let destination = "/dashboard";
+    if (user) {
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (roleRow?.role === "instructor") destination = "/instructor/dashboard";
+      else if (roleRow?.role === "admin") destination = "/admin/dashboard";
+    }
+    setLoading(false);
+    navigate(destination);
   };
 
   return (
