@@ -75,6 +75,7 @@ const StudentProfile = () => {
       if (updateError) throw updateError;
 
       setAvatarUrl(publicUrl);
+      window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile photo updated");
     } catch (err: any) {
       toast.error(err.message || "Upload failed");
@@ -94,6 +95,7 @@ const StudentProfile = () => {
         .eq("user_id", user.id);
       if (error) throw error;
       setAvatarUrl(null);
+      window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile photo removed");
     } catch (err: any) {
       toast.error(err.message || "Failed to remove");
@@ -153,7 +155,10 @@ const StudentProfile = () => {
       .eq("user_id", user.id);
     setSaving(false);
     if (error) toast.error("Failed to save");
-    else toast.success("Profile updated");
+    else {
+      window.dispatchEvent(new CustomEvent("profile:updated"));
+      toast.success("Profile updated");
+    }
   };
 
   const initials = (fullName || user?.email || "S")

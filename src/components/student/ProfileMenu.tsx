@@ -57,37 +57,43 @@ const ProfileMenu = () => {
     enrollmentCount: 0,
   });
 
+  const load = async () => {
+    if (!user) return;
+    const [{ data: profile }, { count: certCount }, { count: enrollCount }, { data: completed }] = await Promise.all([
+      supabase.from("profiles").select("full_name, avatar_url, bio").eq("user_id", user.id).maybeSingle(),
+      supabase.from("certificates").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("enrollments").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("lesson_progress").select("id").eq("user_id", user.id).eq("completed", true),
+    ]);
+
+    const xp = (completed?.length || 0) * 10 + (certCount || 0) * 100;
+
+    // Profile completion: name (25), avatar (25), bio (25), at least 1 enrollment (25)
+    let completion = 0;
+    if (profile?.full_name) completion += 25;
+    if (profile?.avatar_url) completion += 25;
+    if (profile?.bio) completion += 25;
+    if ((enrollCount || 0) > 0) completion += 25;
+
+    setStats({
+      fullName: profile?.full_name || user.email?.split("@")[0] || "Student",
+      email: user.email || "",
+      avatarUrl: profile?.avatar_url || null,
+      bio: profile?.bio || null,
+      xp,
+      profileCompletion: completion,
+      certificateCount: certCount || 0,
+      enrollmentCount: enrollCount || 0,
+    });
+  };
+
   useEffect(() => {
     if (!user) return;
-    const load = async () => {
-      const [{ data: profile }, { count: certCount }, { count: enrollCount }, { data: completed }] = await Promise.all([
-        supabase.from("profiles").select("full_name, avatar_url, bio").eq("user_id", user.id).maybeSingle(),
-        supabase.from("certificates").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("enrollments").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("lesson_progress").select("id").eq("user_id", user.id).eq("completed", true),
-      ]);
-
-      const xp = (completed?.length || 0) * 10 + (certCount || 0) * 100;
-
-      // Profile completion: name (25), avatar (25), bio (25), at least 1 enrollment (25)
-      let completion = 0;
-      if (profile?.full_name) completion += 25;
-      if (profile?.avatar_url) completion += 25;
-      if (profile?.bio) completion += 25;
-      if ((enrollCount || 0) > 0) completion += 25;
-
-      setStats({
-        fullName: profile?.full_name || user.email?.split("@")[0] || "Student",
-        email: user.email || "",
-        avatarUrl: profile?.avatar_url || null,
-        bio: profile?.bio || null,
-        xp,
-        profileCompletion: completion,
-        certificateCount: certCount || 0,
-        enrollmentCount: enrollCount || 0,
-      });
-    };
     load();
+    const handler = () => load();
+    window.addEventListener("profile:updated", handler);
+    return () => window.removeEventListener("profile:updated", handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const handleSignOut = async () => {
@@ -140,13 +146,23 @@ const ProfileMenu = () => {
               </button>
             </div>
           </div>
-          <div className="mt-3 space-y-1">
+          <button
+            onClick={() => navigate("/profile")}
+            className="mt-3 w-full text-left space-y-1 rounded-md p-1.5 -m-1.5 hover:bg-muted/60 transition-colors group"
+            title="Click to finish your profile"
+          >
             <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>Profile completion</span>
+              <span className="group-hover:text-foreground transition-colors">Profile completion</span>
               <span className="font-semibold text-foreground">{stats.profileCompletion}%</span>
             </div>
             <Progress value={stats.profileCompletion} className="h-1.5" />
-          </div>
+            {stats.profileCompletion < 100 && (
+              <p className="text-[10px] text-primary font-medium pt-0.5 flex items-center gap-1">
+                Complete your profile to earn rewards
+                <ChevronRight className="h-2.5 w-2.5" />
+              </p>
+            )}
+          </button>
         </div>
 
         {/* XP row */}
