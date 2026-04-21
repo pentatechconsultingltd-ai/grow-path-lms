@@ -16,7 +16,8 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   Wallet, Ticket, ShoppingBag, Trophy, Sparkles, Bell, Globe, Settings,
-  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock, Heart, ArrowRight
+  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock, Heart, ArrowRight,
+  Camera, Loader2, Trash2
 } from "lucide-react";
 
 interface Purchase {
@@ -40,6 +41,66 @@ const StudentProfile = () => {
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const filePath = `${user.id}/avatar-${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(filePath);
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+
+      setAvatarUrl(publicUrl);
+      toast.success("Profile photo updated");
+    } catch (err: any) {
+      toast.error(err.message || "Upload failed");
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    if (!user || !avatarUrl) return;
+    setUploadingAvatar(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_url: null })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      setAvatarUrl(null);
+      toast.success("Profile photo removed");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to remove");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [certCount, setCertCount] = useState(0);
@@ -114,10 +175,31 @@ const StudentProfile = () => {
           {/* Profile header card */}
           <Card className="p-6 bg-card border-border">
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <Avatar className="h-20 w-20 border-2 border-primary/20">
-                <AvatarImage src={avatarUrl || undefined} />
-                <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">{initials}</AvatarFallback>
-              </Avatar>
+              <div className="relative group">
+                <Avatar className="h-20 w-20 border-2 border-primary/20">
+                  <AvatarImage src={avatarUrl || undefined} />
+                  <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">{initials}</AvatarFallback>
+                </Avatar>
+                <label
+                  htmlFor="avatar-upload"
+                  className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  title="Change profile photo"
+                >
+                  {uploadingAvatar ? (
+                    <Loader2 className="h-5 w-5 text-white animate-spin" />
+                  ) : (
+                    <Camera className="h-5 w-5 text-white" />
+                  )}
+                </label>
+                <input
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+                  className="hidden"
+                  onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
+                />
+              </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl font-bold text-foreground">{fullName || "Student"}</h2>
                 <p className="text-sm text-muted-foreground">{user?.email}</p>
@@ -131,6 +213,19 @@ const StudentProfile = () => {
                   <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border-0">
                     {enrollCount} Enrolled
                   </Badge>
+                </div>
+                <div className="flex items-center gap-2 mt-3">
+                  <Button asChild size="sm" variant="outline" disabled={uploadingAvatar}>
+                    <label htmlFor="avatar-upload" className="cursor-pointer">
+                      <Camera className="h-3.5 w-3.5 mr-1.5" />
+                      {avatarUrl ? "Change photo" : "Upload photo"}
+                    </label>
+                  </Button>
+                  {avatarUrl && (
+                    <Button size="sm" variant="ghost" onClick={handleAvatarRemove} disabled={uploadingAvatar}>
+                      <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Remove
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
