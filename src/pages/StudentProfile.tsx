@@ -129,6 +129,8 @@ const StudentProfile = () => {
         setFullName(profile.full_name || "");
         setBio(profile.bio || "");
         setAvatarUrl(profile.avatar_url);
+        setSavedFullName(profile.full_name || "");
+        setSavedBio(profile.bio || "");
       }
       setPurchases((purchasesData || []) as Purchase[]);
       setCertCount(cCount || 0);
