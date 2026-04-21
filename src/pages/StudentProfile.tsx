@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   Wallet, Ticket, ShoppingBag, Trophy, Sparkles, Bell, Globe, Settings,
-  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock
+  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock, Heart, ArrowRight
 } from "lucide-react";
 
 interface Purchase {
@@ -139,6 +139,7 @@ const StudentProfile = () => {
           <Tabs value={tab} onValueChange={(v) => setSearchParams({ tab: v })} className="space-y-6">
             <TabsList className="bg-card border border-border h-auto flex-wrap p-1.5 gap-1">
               <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="wishlist"><Heart className="h-3.5 w-3.5 mr-1.5" />Wishlist</TabsTrigger>
               <TabsTrigger value="wallet"><Wallet className="h-3.5 w-3.5 mr-1.5" />Wallet</TabsTrigger>
               <TabsTrigger value="coupons"><Ticket className="h-3.5 w-3.5 mr-1.5" />Coupons</TabsTrigger>
               <TabsTrigger value="purchases"><ShoppingBag className="h-3.5 w-3.5 mr-1.5" />Purchases</TabsTrigger>
