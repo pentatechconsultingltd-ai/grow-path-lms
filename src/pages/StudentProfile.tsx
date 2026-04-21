@@ -249,7 +249,65 @@ const StudentProfile = () => {
             </TabsList>
 
             {/* Profile tab */}
-            <TabsContent value="profile">
+            <TabsContent value="profile" className="space-y-4">
+              {/* Live profile completion checklist */}
+              {(() => {
+                const checklist = [
+                  { label: "Add your full name", done: !!fullName.trim() },
+                  { label: "Upload a profile photo", done: !!avatarUrl },
+                  { label: "Write a short bio", done: !!bio.trim() },
+                  { label: "Enroll in at least one course", done: enrollCount > 0 },
+                ];
+                const doneCount = checklist.filter((i) => i.done).length;
+                const livePct = doneCount * 25;
+                return (
+                  <Card className="p-6 bg-card border-border">
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                      <div>
+                        <h3 className="text-base font-semibold text-foreground">Profile Completion</h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Complete these steps to unlock rewards and personalize your experience.
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-2xl font-bold text-primary">{livePct}%</p>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{doneCount}/4 done</p>
+                      </div>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-muted overflow-hidden mb-4">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500 ease-out"
+                        style={{ width: `${livePct}%` }}
+                      />
+                    </div>
+                    <ul className="space-y-2">
+                      {checklist.map((item) => (
+                        <li key={item.label} className="flex items-center gap-2.5 text-sm">
+                          <div
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                              item.done ? "bg-emerald-500/15 text-emerald-600" : "bg-muted text-muted-foreground"
+                            }`}
+                          >
+                            {item.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3 w-3" />}
+                          </div>
+                          <span className={item.done ? "text-foreground" : "text-muted-foreground"}>{item.label}</span>
+                          {item.done && (
+                            <Badge variant="secondary" className="ml-auto h-4 px-1.5 text-[9px] bg-emerald-500/10 text-emerald-600 border-0">
+                              +25%
+                            </Badge>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {livePct < 100 && (
+                      <p className="text-[11px] text-muted-foreground mt-3 italic">
+                        Tip: don't forget to click <span className="font-semibold text-foreground">Save Changes</span> below to lock in your progress.
+                      </p>
+                    )}
+                  </Card>
+                );
+              })()}
+
               <Card className="p-6 space-y-4 bg-card border-border">
                 <h3 className="text-base font-semibold text-foreground">Personal Information</h3>
                 <div className="space-y-3">
