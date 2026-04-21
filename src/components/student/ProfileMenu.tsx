@@ -57,37 +57,43 @@ const ProfileMenu = () => {
     enrollmentCount: 0,
   });
 
+  const load = async () => {
+    if (!user) return;
+    const [{ data: profile }, { count: certCount }, { count: enrollCount }, { data: completed }] = await Promise.all([
+      supabase.from("profiles").select("full_name, avatar_url, bio").eq("user_id", user.id).maybeSingle(),
+      supabase.from("certificates").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("enrollments").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+      supabase.from("lesson_progress").select("id").eq("user_id", user.id).eq("completed", true),
+    ]);
+
+    const xp = (completed?.length || 0) * 10 + (certCount || 0) * 100;
+
+    // Profile completion: name (25), avatar (25), bio (25), at least 1 enrollment (25)
+    let completion = 0;
+    if (profile?.full_name) completion += 25;
+    if (profile?.avatar_url) completion += 25;
+    if (profile?.bio) completion += 25;
+    if ((enrollCount || 0) > 0) completion += 25;
+
+    setStats({
+      fullName: profile?.full_name || user.email?.split("@")[0] || "Student",
+      email: user.email || "",
+      avatarUrl: profile?.avatar_url || null,
+      bio: profile?.bio || null,
+      xp,
+      profileCompletion: completion,
+      certificateCount: certCount || 0,
+      enrollmentCount: enrollCount || 0,
+    });
+  };
+
   useEffect(() => {
     if (!user) return;
-    const load = async () => {
-      const [{ data: profile }, { count: certCount }, { count: enrollCount }, { data: completed }] = await Promise.all([
-        supabase.from("profiles").select("full_name, avatar_url, bio").eq("user_id", user.id).maybeSingle(),
-        supabase.from("certificates").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("enrollments").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("lesson_progress").select("id").eq("user_id", user.id).eq("completed", true),
-      ]);
-
-      const xp = (completed?.length || 0) * 10 + (certCount || 0) * 100;
-
-      // Profile completion: name (25), avatar (25), bio (25), at least 1 enrollment (25)
-      let completion = 0;
-      if (profile?.full_name) completion += 25;
-      if (profile?.avatar_url) completion += 25;
-      if (profile?.bio) completion += 25;
-      if ((enrollCount || 0) > 0) completion += 25;
-
-      setStats({
-        fullName: profile?.full_name || user.email?.split("@")[0] || "Student",
-        email: user.email || "",
-        avatarUrl: profile?.avatar_url || null,
-        bio: profile?.bio || null,
-        xp,
-        profileCompletion: completion,
-        certificateCount: certCount || 0,
-        enrollmentCount: enrollCount || 0,
-      });
-    };
     load();
+    const handler = () => load();
+    window.addEventListener("profile:updated", handler);
+    return () => window.removeEventListener("profile:updated", handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const handleSignOut = async () => {
