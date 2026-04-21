@@ -95,6 +95,7 @@ const StudentProfile = () => {
         .eq("user_id", user.id);
       if (error) throw error;
       setAvatarUrl(null);
+      window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile photo removed");
     } catch (err: any) {
       toast.error(err.message || "Failed to remove");
