@@ -79,7 +79,7 @@ const ProfileMenu = () => {
     setStats({
       fullName: profile?.full_name || user.email?.split("@")[0] || "Student",
       email: user.email || "",
-      avatarUrl: profile?.avatar_url || null,
+      avatarUrl: profile?.avatar_url ? `${profile.avatar_url}?t=${Date.now()}` : null,
       bio: profile?.bio || null,
       xp,
       profileCompletion: completion,
