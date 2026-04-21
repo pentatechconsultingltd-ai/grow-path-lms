@@ -75,6 +75,7 @@ const StudentProfile = () => {
       if (updateError) throw updateError;
 
       setAvatarUrl(publicUrl);
+      window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile photo updated");
     } catch (err: any) {
       toast.error(err.message || "Upload failed");
