@@ -120,7 +120,7 @@ const ProfileMenu = () => {
     .toUpperCase();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-2 rounded-full p-1 transition-all hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary/40">
           <Avatar className="h-9 w-9 border border-border">
