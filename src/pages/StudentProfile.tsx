@@ -40,6 +40,10 @@ const StudentProfile = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  // Saved snapshot — used to compute profile completion so the % matches the
+  // header dropdown (which reads from the same DB columns).
+  const [savedFullName, setSavedFullName] = useState("");
+  const [savedBio, setSavedBio] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
