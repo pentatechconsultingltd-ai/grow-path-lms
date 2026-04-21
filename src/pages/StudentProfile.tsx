@@ -261,9 +261,9 @@ const StudentProfile = () => {
               {/* Live profile completion checklist */}
               {(() => {
                 const checklist = [
-                  { label: "Add your full name", done: !!fullName.trim() },
+                  { label: "Add your full name", done: !!savedFullName.trim() },
                   { label: "Upload a profile photo", done: !!avatarUrl },
-                  { label: "Write a short bio", done: !!bio.trim() },
+                  { label: "Write a short bio", done: !!savedBio.trim() },
                   { label: "Enroll in at least one course", done: enrollCount > 0 },
                 ];
                 const doneCount = checklist.filter((i) => i.done).length;
