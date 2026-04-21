@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { User } from "lucide-react";
 import StudentSidebar from "@/components/student/StudentSidebar";
+import ProfileMenu from "@/components/student/ProfileMenu";
 import DashboardHero from "@/components/student/DashboardHero";
 import DashboardTabs from "@/components/student/DashboardTabs";
 import EnrolledCourses from "@/components/student/EnrolledCourses";
@@ -205,9 +205,7 @@ const StudentDashboard = () => {
               <p className="text-xs text-muted-foreground">Signed in as</p>
               <p className="text-sm font-medium text-foreground truncate max-w-[180px]">{displayName}</p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card">
-              <User className="h-4 w-4 text-muted-foreground" />
-            </div>
+            <ProfileMenu />
           </div>
         </header>
 
