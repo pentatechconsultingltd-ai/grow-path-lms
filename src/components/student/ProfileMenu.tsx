@@ -93,9 +93,19 @@ const ProfileMenu = () => {
     load();
     const handler = () => load();
     window.addEventListener("profile:updated", handler);
-    return () => window.removeEventListener("profile:updated", handler);
+    window.addEventListener("focus", handler);
+    return () => {
+      window.removeEventListener("profile:updated", handler);
+      window.removeEventListener("focus", handler);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // Refetch every time dropdown opens — guarantees menu mirrors saved DB state
+  useEffect(() => {
+    if (open && user) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const handleSignOut = async () => {
     await signOut();
