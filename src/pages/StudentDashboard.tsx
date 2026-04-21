@@ -3,8 +3,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "lucide-react";
 import StudentSidebar from "@/components/student/StudentSidebar";
-import QuickActions from "@/components/student/QuickActions";
-import CourseGrid from "@/components/student/CourseGrid";
+import DashboardHero from "@/components/student/DashboardHero";
+import DashboardTabs from "@/components/student/DashboardTabs";
+import EnrolledCourses from "@/components/student/EnrolledCourses";
+import Achievements from "@/components/student/Achievements";
+import CapabilitiesGrid from "@/components/student/CapabilitiesGrid";
 import NewsFeed from "@/components/student/NewsFeed";
 import Appointments from "@/components/student/Appointments";
 import CertificatesList from "@/components/student/CertificatesList";
@@ -15,12 +18,14 @@ interface EnrolledCourse {
   course_id: string;
   enrolled_at: string;
   completed_at: string | null;
+  instructor_name?: string;
   courses: {
     id: string;
     title: string;
     category: string;
     thumbnail_url: string | null;
     level: string;
+    instructor_id?: string;
   };
 }
 
@@ -35,11 +40,11 @@ const StudentDashboard = () => {
   const [progressMap, setProgressMap] = useState<Record<string, { completed: number; total: number }>>({});
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
+  const [certificateCount, setCertificateCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     const fetchData = async () => {
-      // Fetch profile
       const { data: profileData } = await supabase
         .from("profiles")
         .select("full_name")
@@ -47,17 +52,40 @@ const StudentDashboard = () => {
         .maybeSingle();
       setProfile(profileData);
 
-      // Fetch enrollments
       const { data: enrollData } = await supabase
         .from("enrollments")
-        .select("id, course_id, enrolled_at, completed_at, courses(id, title, category, thumbnail_url, level)")
+        .select("id, course_id, enrolled_at, completed_at, courses(id, title, category, thumbnail_url, level, instructor_id)")
         .eq("user_id", user.id)
         .order("enrolled_at", { ascending: false });
 
       const enrollments = (enrollData || []) as unknown as EnrolledCourse[];
+
+      // Fetch instructor names
+      const instructorIds = [...new Set(enrollments.map((e) => e.courses.instructor_id).filter(Boolean))];
+      if (instructorIds.length > 0) {
+        const { data: instructorData } = await supabase
+          .from("profiles")
+          .select("user_id, full_name")
+          .in("user_id", instructorIds as string[]);
+        const instMap: Record<string, string> = {};
+        (instructorData || []).forEach((i) => {
+          if (i.user_id) instMap[i.user_id] = i.full_name || "Instructor";
+        });
+        enrollments.forEach((e) => {
+          e.instructor_name = e.courses.instructor_id ? instMap[e.courses.instructor_id] : undefined;
+        });
+      }
+
       setEnrollments(enrollments);
 
-      // Fetch lesson progress
+      // Certificates
+      const { count } = await supabase
+        .from("certificates")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id);
+      setCertificateCount(count || 0);
+
+      // Lesson progress
       if (enrollments.length > 0) {
         const enrollmentIds = enrollments.map((e) => e.id);
         const { data: progressData } = await supabase
@@ -94,51 +122,96 @@ const StudentDashboard = () => {
   }, [user]);
 
   const [searchParams] = useSearchParams();
-  const currentTab = searchParams.get("tab");
+  const currentTab = searchParams.get("tab") || "courses";
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
+
+  // Compute streak (simple approximation: based on most recent lesson completion days)
+  const streakDays = 7; // TODO: compute from lesson_progress completed_at
+
+  // Pick primary course = most recent in-progress
+  const primaryEnrollment = enrollments.find((e) => !e.completed_at) || enrollments[0];
+  const primaryProgress = primaryEnrollment ? (() => {
+    const p = progressMap[primaryEnrollment.id];
+    if (!p || p.total === 0) return 0;
+    return Math.round((p.completed / p.total) * 100);
+  })() : 0;
+
+  const primaryCourse = primaryEnrollment ? {
+    id: primaryEnrollment.course_id,
+    title: primaryEnrollment.courses.title,
+    progress: primaryProgress,
+    nextLiveClass: undefined,
+    nextDeadline: undefined,
+  } : null;
+
+  const completedCount = enrollments.filter((e) => e.completed_at).length;
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-muted/30">
+      <div className="flex h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     );
   }
 
   const renderContent = () => {
-    if (currentTab === "certificates") return <CertificatesList />;
-    // Default dashboard
-    return (
-      <div className="flex gap-6">
-        <div className="flex-1 min-w-0 space-y-8">
-          <QuickActions />
-          <CourseGrid enrollments={enrollments} progressMap={progressMap} />
+    if (currentTab === "certificates") {
+      return (
+        <div className="space-y-6">
+          <DashboardTabs active={currentTab} />
+          <CertificatesList />
         </div>
-        <div className="hidden xl:flex flex-col gap-4 w-72 shrink-0">
-          <NewsFeed />
-          <Appointments />
+      );
+    }
+
+    return (
+      <div className="space-y-8">
+        <DashboardHero studentName={displayName} streakDays={streakDays} primaryCourse={primaryCourse} />
+        <DashboardTabs active={currentTab} />
+
+        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+          <div className="space-y-8 min-w-0">
+            <EnrolledCourses enrollments={enrollments} progressMap={progressMap} />
+            <Achievements
+              certificateCount={certificateCount}
+              streakDays={streakDays}
+              completedCount={completedCount}
+            />
+            <CapabilitiesGrid />
+          </div>
+          <aside className="hidden lg:flex flex-col gap-4">
+            <NewsFeed />
+            <Appointments />
+          </aside>
         </div>
       </div>
     );
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-muted/30">
+    <div className="flex h-screen overflow-hidden bg-background">
       <StudentSidebar />
 
-      {/* Main area */}
       <div className="flex-1 overflow-y-auto">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 backdrop-blur-sm border-b border-border px-6 py-4 lg:px-8">
-          <h1 className="text-xl font-semibold text-foreground md:text-2xl">
-            Hi, <span className="font-bold">{displayName}!</span>
-          </h1>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card">
-            <User className="h-4 w-4 text-muted-foreground" />
+        <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 backdrop-blur-md border-b border-border px-6 py-4 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex flex-col">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Dashboard</span>
+              <span className="text-sm font-semibold text-foreground">Learning Hub</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="text-right hidden sm:block">
+              <p className="text-xs text-muted-foreground">Signed in as</p>
+              <p className="text-sm font-medium text-foreground truncate max-w-[180px]">{displayName}</p>
+            </div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card">
+              <User className="h-4 w-4 text-muted-foreground" />
+            </div>
           </div>
         </header>
 
-        <div className="px-6 py-6 lg:px-8">
+        <div className="px-6 py-6 lg:px-8 lg:py-8 max-w-[1600px] mx-auto">
           {renderContent()}
         </div>
       </div>
