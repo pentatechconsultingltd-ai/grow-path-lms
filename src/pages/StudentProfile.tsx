@@ -40,6 +40,10 @@ const StudentProfile = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  // Saved snapshot — used to compute profile completion so the % matches the
+  // header dropdown (which reads from the same DB columns).
+  const [savedFullName, setSavedFullName] = useState("");
+  const [savedBio, setSavedBio] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
@@ -125,6 +129,8 @@ const StudentProfile = () => {
         setFullName(profile.full_name || "");
         setBio(profile.bio || "");
         setAvatarUrl(profile.avatar_url);
+        setSavedFullName(profile.full_name || "");
+        setSavedBio(profile.bio || "");
       }
       setPurchases((purchasesData || []) as Purchase[]);
       setCertCount(cCount || 0);
@@ -156,6 +162,8 @@ const StudentProfile = () => {
     setSaving(false);
     if (error) toast.error("Failed to save");
     else {
+      setSavedFullName(fullName);
+      setSavedBio(bio);
       window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile updated");
     }
@@ -253,9 +261,9 @@ const StudentProfile = () => {
               {/* Live profile completion checklist */}
               {(() => {
                 const checklist = [
-                  { label: "Add your full name", done: !!fullName.trim() },
+                  { label: "Add your full name", done: !!savedFullName.trim() },
                   { label: "Upload a profile photo", done: !!avatarUrl },
-                  { label: "Write a short bio", done: !!bio.trim() },
+                  { label: "Write a short bio", done: !!savedBio.trim() },
                   { label: "Enroll in at least one course", done: enrollCount > 0 },
                 ];
                 const doneCount = checklist.filter((i) => i.done).length;

@@ -46,6 +46,7 @@ interface ProfileStats {
 const ProfileMenu = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
   const [stats, setStats] = useState<ProfileStats>({
     fullName: "",
     email: user?.email || "",
@@ -92,9 +93,19 @@ const ProfileMenu = () => {
     load();
     const handler = () => load();
     window.addEventListener("profile:updated", handler);
-    return () => window.removeEventListener("profile:updated", handler);
+    window.addEventListener("focus", handler);
+    return () => {
+      window.removeEventListener("profile:updated", handler);
+      window.removeEventListener("focus", handler);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // Refetch every time dropdown opens — guarantees menu mirrors saved DB state
+  useEffect(() => {
+    if (open && user) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -109,7 +120,7 @@ const ProfileMenu = () => {
     .toUpperCase();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <button className="flex items-center gap-2 rounded-full p-1 transition-all hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary/40">
           <Avatar className="h-9 w-9 border border-border">
