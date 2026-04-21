@@ -27,7 +27,7 @@ const Navbar = () => {
     navigate("/");
   };
 
-  const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : "/dashboard";
+  const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : userRole === "admin" ? "/admin/dashboard" : "/dashboard";
 
   return (
     <header className="sticky top-0 z-50 gradient-dark">
