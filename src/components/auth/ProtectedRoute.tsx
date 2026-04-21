@@ -19,9 +19,18 @@ const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: Protecte
   }
 
   if (!user) return <Navigate to="/login" replace />;
+
+  const dashboardFor = (role: typeof userRole) =>
+    role === "instructor" ? "/instructor/dashboard"
+    : role === "admin" ? "/admin/dashboard"
+    : "/dashboard";
+
   if (redirectInstructor && userRole === "instructor") return <Navigate to="/instructor/dashboard" replace />;
   if (redirectInstructor && userRole === "admin") return <Navigate to="/admin/dashboard" replace />;
-  if (requiredRole && userRole !== requiredRole) return <Navigate to="/dashboard" replace />;
+  // Role mismatch: send user to THEIR own dashboard, not a generic one
+  if (requiredRole && userRole && userRole !== requiredRole) {
+    return <Navigate to={dashboardFor(userRole)} replace />;
+  }
 
   return <>{children}</>;
 };

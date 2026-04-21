@@ -3,12 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, GraduationCap, LogOut, LayoutDashboard, Search } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, userRole, signOut } = useAuth();
+  const { user, userRole, signOut, profile } = useAuth();
+  const avatarUrl = profile?.avatar_url || null;
+  const displayName = profile?.full_name || user?.email || "";
+  const initials = displayName.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase() || "U";
 
   const navLinks = [
     { to: "/", label: "Home" },
@@ -23,7 +27,7 @@ const Navbar = () => {
     navigate("/");
   };
 
-  const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : "/dashboard";
+  const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : userRole === "admin" ? "/admin/dashboard" : "/dashboard";
 
   return (
     <header className="sticky top-0 z-50 gradient-dark">
@@ -57,6 +61,12 @@ const Navbar = () => {
                   <LayoutDashboard className="h-4 w-4 mr-1" /> Dashboard
                 </Link>
               </Button>
+              <Link to={dashboardPath} aria-label="Profile" className="rounded-full focus:outline-none focus:ring-2 focus:ring-accent">
+                <Avatar className="h-9 w-9 border border-primary-foreground/20">
+                  <AvatarImage src={avatarUrl || undefined} alt={displayName} />
+                  <AvatarFallback className="bg-accent/20 text-primary-foreground text-xs font-semibold">{initials}</AvatarFallback>
+                </Avatar>
+              </Link>
               <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4 mr-1" /> Log out
               </Button>
