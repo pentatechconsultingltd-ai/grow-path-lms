@@ -162,6 +162,8 @@ const StudentProfile = () => {
     setSaving(false);
     if (error) toast.error("Failed to save");
     else {
+      setSavedFullName(fullName);
+      setSavedBio(bio);
       window.dispatchEvent(new CustomEvent("profile:updated"));
       toast.success("Profile updated");
     }
