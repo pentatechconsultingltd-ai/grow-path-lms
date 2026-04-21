@@ -1,10 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { BookOpen, ClipboardList, MessagesSquare, Award, Compass } from "lucide-react";
+import { BookOpen, Heart, Award, Compass } from "lucide-react";
 
 const tabs = [
   { id: "courses", label: "My Courses", icon: BookOpen, href: "/student/courses" },
-  { id: "assignments", label: "Assignments", icon: ClipboardList, href: "/dashboard?tab=assignments" },
-  { id: "discussions", label: "Discussions", icon: MessagesSquare, href: "/dashboard?tab=discussions" },
+  { id: "wishlist", label: "Wishlist", icon: Heart, href: "/profile?tab=wishlist" },
   { id: "certificates", label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
   { id: "explore", label: "Explore", icon: Compass, href: "/courses" },
 ];
