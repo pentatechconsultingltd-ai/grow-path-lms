@@ -177,7 +177,7 @@ const StudentDashboard = () => {
               streakDays={streakDays}
               completedCount={completedCount}
             />
-            <CapabilitiesGrid />
+            
           </div>
           <aside className="hidden lg:flex flex-col gap-4">
             <NewsFeed />
