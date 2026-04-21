@@ -38,6 +38,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import CourseLearning from "./pages/CourseLearning";
 import StudentCourses from "./pages/StudentCourses";
+import StudentProfile from "./pages/StudentProfile";
 import Checkout from "./pages/Checkout";
 import NotFound from "./pages/NotFound";
 
@@ -81,6 +82,14 @@ const App = () => (
               element={
                 <ProtectedRoute redirectInstructor>
                   <StudentCourses />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute redirectInstructor>
+                  <StudentProfile />
                 </ProtectedRoute>
               }
             />
