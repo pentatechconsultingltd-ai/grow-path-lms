@@ -1,19 +1,17 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  Home, BookOpen, Newspaper, Users, CalendarDays, HelpCircle, Info, LogOut, Menu, X, Layers, Award
+  Home, BookOpen, Heart, Award, HelpCircle, LogOut, Menu, X, Layers, Compass
 } from "lucide-react";
 import { useState } from "react";
 
 const navItems = [
   { label: "Dashboard", icon: Home, href: "/dashboard" },
-  { label: "Courses", icon: BookOpen, href: "/student/courses" },
-  { label: "News", icon: Newspaper, href: "/dashboard?tab=news" },
-  { label: "My Community", icon: Users, href: "/dashboard?tab=community" },
+  { label: "My Courses", icon: BookOpen, href: "/student/courses" },
+  { label: "Explore Catalog", icon: Compass, href: "/courses" },
+  { label: "Wishlist", icon: Heart, href: "/profile?tab=wishlist" },
   { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
-  { label: "Study Organization", icon: CalendarDays, href: "/dashboard?tab=organization" },
-  { label: "Info Center", icon: Info, href: "/dashboard?tab=info" },
-  { label: "Help & Contact", icon: HelpCircle, href: "/dashboard?tab=help" },
+  { label: "Help & Support", icon: HelpCircle, href: "/profile?tab=settings" },
 ];
 
 const StudentSidebar = () => {

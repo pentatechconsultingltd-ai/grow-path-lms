@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import {
   Wallet, Ticket, ShoppingBag, Trophy, Sparkles, Bell, Globe, Settings,
-  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock
+  Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock, Heart, ArrowRight
 } from "lucide-react";
 
 interface Purchase {
@@ -139,6 +139,7 @@ const StudentProfile = () => {
           <Tabs value={tab} onValueChange={(v) => setSearchParams({ tab: v })} className="space-y-6">
             <TabsList className="bg-card border border-border h-auto flex-wrap p-1.5 gap-1">
               <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="wishlist"><Heart className="h-3.5 w-3.5 mr-1.5" />Wishlist</TabsTrigger>
               <TabsTrigger value="wallet"><Wallet className="h-3.5 w-3.5 mr-1.5" />Wallet</TabsTrigger>
               <TabsTrigger value="coupons"><Ticket className="h-3.5 w-3.5 mr-1.5" />Coupons</TabsTrigger>
               <TabsTrigger value="purchases"><ShoppingBag className="h-3.5 w-3.5 mr-1.5" />Purchases</TabsTrigger>
@@ -167,6 +168,21 @@ const StudentProfile = () => {
                   </div>
                   <Button onClick={handleSave} disabled={saving}>
                     {saving ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </Card>
+            </TabsContent>
+
+            {/* Wishlist tab */}
+            <TabsContent value="wishlist">
+              <Card className="p-6 bg-card border-border">
+                <h3 className="text-base font-semibold text-foreground mb-2">My Wishlist</h3>
+                <p className="text-sm text-muted-foreground mb-4">Courses you're saving for later.</p>
+                <div className="text-center py-12 text-muted-foreground">
+                  <Heart className="h-10 w-10 mx-auto mb-2 opacity-40" />
+                  <p className="text-sm mb-3">Your wishlist is empty</p>
+                  <Button variant="outline" size="sm" onClick={() => navigate("/courses")}>
+                    Browse catalog <ArrowRight className="h-3.5 w-3.5 ml-1" />
                   </Button>
                 </div>
               </Card>
