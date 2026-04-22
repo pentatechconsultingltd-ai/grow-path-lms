@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase } from "lucide-react";
+import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase, Mail, Phone, MessageCircle } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
 import { courses, categories } from "@/data/mockData";
@@ -282,6 +282,68 @@ const Index = () => {
                   Join Courses <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Us */}
+      <section id="contact" className="bg-muted/50 py-16 md:py-20">
+        <div className="container">
+          <div className="mb-10 text-center">
+            <p className="section-label mb-2">Get In Touch</p>
+            <h2 className="text-3xl font-bold md:text-4xl">Contact Us</h2>
+            <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+              Have questions about our courses or need support? Reach out to our team — we're here to help.
+            </p>
+          </div>
+
+          <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+            {/* Email Card */}
+            <a
+              href="mailto:support@pentatech.com"
+              className="group flex items-start gap-4 rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md hover:border-primary/30"
+            >
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                <Mail className="h-6 w-6" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Email Us</p>
+                <p className="mt-1 truncate text-sm text-muted-foreground group-hover:text-primary transition-colors">
+                  support@pentatech.com
+                </p>
+              </div>
+            </a>
+
+            {/* Phone Card */}
+            <div className="flex items-start gap-4 rounded-xl border bg-card p-6 shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-foreground">
+                <Phone className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">Call or WhatsApp</p>
+                <div className="mt-1 flex items-center gap-3">
+                  <span className="text-sm text-muted-foreground">0703857404</span>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="tel:+254703857404"
+                      aria-label="Call us"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      <Phone className="h-4 w-4" />
+                    </a>
+                    <a
+                      href="https://wa.me/+254703857404"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Chat on WhatsApp"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(142,70%,45%)] text-white hover:opacity-90 transition-opacity"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
