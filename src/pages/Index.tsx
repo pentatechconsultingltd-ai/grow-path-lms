@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, Graduatio
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
 import { courses, categories } from "@/data/mockData";
+import heroLearner from "@/assets/hero-learner.png";
 
 const stats = [
   { icon: GraduationCap, label: "Year of Experience", value: "25+" },
@@ -58,15 +59,15 @@ const Index = () => {
             <div className="animate-fade-in">
               <p className="section-label mb-4">Online Learning Course</p>
               <h1 className="text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
-                Explore Your Skills With{" "}
+                Learn What's Next.{" "}
                 <span className="relative inline-block">
-                  <span className="relative z-10 text-primary">Online</span>
+                  <span className="relative z-10 text-primary">Lead</span>
                   <span className="absolute bottom-1 left-0 h-3 w-full bg-accent/30 -z-0 rounded" />
                 </span>{" "}
-                Class
+                Where It Matters
               </h1>
               <p className="mt-5 max-w-lg text-muted-foreground">
-                Access quality courses from expert instructors. Learn at your own pace, anywhere, anytime — even on low bandwidth.
+                Get unlimited access to expert-led courses, interactive lessons, code challenges, simulation-based assessments and master the tools and frameworks that will shape tomorrow's workplaces.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button size="lg" asChild>
@@ -83,11 +84,13 @@ const Index = () => {
             {/* Hero visual */}
             <div className="relative hidden md:block animate-fade-in" style={{ animationDelay: "0.2s" }}>
               <div className="relative mx-auto max-w-md">
-                <div className="aspect-[4/3] rounded-2xl gradient-hero flex items-center justify-center shadow-2xl">
-                  <div className="text-center text-primary-foreground">
-                    <Play className="mx-auto h-16 w-16 opacity-80" />
-                    <p className="mt-3 text-sm font-medium opacity-70">Watch Introduction</p>
-                  </div>
+                <div className="aspect-square overflow-hidden rounded-2xl shadow-2xl">
+                  <img
+                    src={heroLearner}
+                    alt="Student learning online with laptop"
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                  />
                 </div>
                 {/* Floating card */}
                 <div className="absolute -bottom-4 -left-8 rounded-xl border bg-card p-4 shadow-lg">
