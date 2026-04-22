@@ -152,28 +152,11 @@ const ProfileMenu = () => {
                 onClick={() => navigate("/profile")}
                 className="mt-1.5 flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                Finish your profile
+                View profile
                 <ChevronRight className="h-3 w-3" />
               </button>
             </div>
           </div>
-          <button
-            onClick={() => navigate("/profile")}
-            className="mt-3 w-full text-left space-y-1 rounded-md p-1.5 -m-1.5 hover:bg-muted/60 transition-colors group"
-            title="Click to finish your profile"
-          >
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span className="group-hover:text-foreground transition-colors">Profile completion</span>
-              <span className="font-semibold text-foreground">{stats.profileCompletion}%</span>
-            </div>
-            <Progress value={stats.profileCompletion} className="h-1.5" />
-            {stats.profileCompletion < 100 && (
-              <p className="text-[10px] text-primary font-medium pt-0.5 flex items-center gap-1">
-                Complete your profile to earn rewards
-                <ChevronRight className="h-2.5 w-2.5" />
-              </p>
-            )}
-          </button>
         </div>
 
         {/* XP row */}
