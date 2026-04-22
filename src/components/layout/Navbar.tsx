@@ -58,6 +58,7 @@ const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
+              onClick={(e) => handleNavClick(e, link.to)}
               className={`text-sm font-medium transition-colors hover:text-accent ${
                 isActive(link.to) ? "text-accent" : "text-primary-foreground/80"
               }`}
