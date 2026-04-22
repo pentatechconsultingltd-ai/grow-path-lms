@@ -11,7 +11,9 @@ import CapabilitiesGrid from "@/components/student/CapabilitiesGrid";
 import NewsFeed from "@/components/student/NewsFeed";
 import Appointments from "@/components/student/Appointments";
 import CertificatesList from "@/components/student/CertificatesList";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 
 interface EnrolledCourse {
   id: string;
@@ -123,6 +125,13 @@ const StudentDashboard = () => {
 
   const [searchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "courses";
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/courses?q=${encodeURIComponent(q)}` : "/courses");
+  };
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
 
   // Compute streak (simple approximation: based on most recent lesson completion days)
@@ -193,13 +202,23 @@ const StudentDashboard = () => {
       <StudentSidebar />
 
       <div className="flex-1 overflow-y-auto">
-        <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 backdrop-blur-md border-b border-border px-6 py-4 lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 bg-background/80 backdrop-blur-md border-b border-border px-6 py-4 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="hidden md:flex flex-col">
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Dashboard</span>
               <span className="text-sm font-semibold text-foreground">Learning Hub</span>
             </div>
           </div>
+          <form onSubmit={handleSearch} className="relative flex-1 max-w-md hidden sm:block">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search courses..."
+              className="h-9 pl-9 rounded-full bg-muted/50 border-border focus-visible:ring-primary"
+            />
+          </form>
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
               <p className="text-xs text-muted-foreground">Signed in as</p>
