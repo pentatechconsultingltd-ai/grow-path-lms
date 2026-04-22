@@ -221,11 +221,13 @@ export const recordSearch = async (
 
   // Backend persistence (fire & forget; both auth + anon paths)
   try {
-    await supabase.from("search_history").insert({
-      user_id: userId,
+    const row: Record<string, unknown> = {
       query: trimmed,
       filters: filters as unknown as Record<string, unknown>,
-    });
+    };
+    if (userId) row.user_id = userId;
+    // Cast required because generated types omit nullable user_id default
+    await supabase.from("search_history").insert(row as never);
   } catch {
     // Non-fatal — UI still works without backend log
   }
