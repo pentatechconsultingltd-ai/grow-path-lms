@@ -1,4 +1,5 @@
 import webDevBootcampThumb from "@/assets/web-development-bootcamp.png";
+import uiUxDesignThumb from "@/assets/ui-ux-design-masterclass.png";
 
 export interface Course {
   id: string;
@@ -60,7 +61,7 @@ export const courses: Course[] = [
     description: "Master user interface and experience design with Figma, prototyping, and design thinking.",
     instructor: "James Ochieng",
     category: "Design",
-    thumbnail: "",
+    thumbnail: uiUxDesignThumb,
     price: 1800,
     rating: 4.7,
     students: 8320,
