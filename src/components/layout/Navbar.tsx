@@ -94,16 +94,9 @@ const Navbar = () => {
       {mobileOpen && (
         <div className="border-t border-primary-foreground/10 bg-foreground md:hidden animate-slide-in">
           <nav className="container flex flex-col gap-1 py-4">
-            <form onSubmit={handleSearch} className="relative mb-2">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary-foreground/60 pointer-events-none" />
-              <Input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search courses..."
-                className="h-9 pl-9 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/60 rounded-full"
-              />
-            </form>
+            <div className="mb-2">
+              <SearchBar variant="dark" />
+            </div>
             {navLinks.map((link) => (
               <Link
                 key={link.to}
