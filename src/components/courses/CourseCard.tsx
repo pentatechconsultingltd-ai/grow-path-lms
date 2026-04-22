@@ -24,8 +24,17 @@ const CourseCard = ({ course }: CourseCardProps) => (
     </div>
 
     {/* Thumbnail area */}
-    <div className="relative aspect-[16/10] bg-muted flex items-center justify-center">
-      <div className="text-4xl opacity-30">📚</div>
+    <div className="relative aspect-[16/10] bg-muted flex items-center justify-center overflow-hidden">
+      {course.thumbnail ? (
+        <img
+          src={course.thumbnail}
+          alt={course.title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      ) : (
+        <div className="text-4xl opacity-30">📚</div>
+      )}
       {/* Certificate badge */}
       {course.hasCertificate && (
         <span className="absolute right-2 top-2 flex items-center gap-1 rounded bg-slate-800/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
