@@ -5,6 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import CourseCard from "@/components/courses/CourseCard";
 import { courses, categories } from "@/data/mockData";
 import heroLearner from "@/assets/hero-learner.png";
+import SearchBar from "@/components/search/SearchBar";
 
 const stats = [
   { icon: GraduationCap, label: "Year of Experience", value: "25+" },
@@ -69,7 +70,10 @@ const Index = () => {
               <p className="mt-5 max-w-lg text-muted-foreground">
                 Get unlimited access to expert-led courses, interactive lessons, code challenges, simulation-based assessments and master the tools and frameworks that will shape tomorrow's workplaces.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-6 max-w-lg">
+                <SearchBar placeholder="Search 200+ courses..." />
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Button size="lg" asChild>
                   <Link to="/courses">
                     Start A Course <ArrowRight className="ml-1 h-4 w-4" />
