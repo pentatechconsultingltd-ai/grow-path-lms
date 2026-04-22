@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase } from "lucide-react";
+import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase, Mail, Phone, MessageCircle } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
 import { courses, categories } from "@/data/mockData";
