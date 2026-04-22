@@ -1,5 +1,6 @@
 import webDevBootcampThumb from "@/assets/web-development-bootcamp.png";
 import uiUxDesignThumb from "@/assets/ui-ux-design-masterclass.png";
+import dataSciencePythonThumb from "@/assets/data-science-python.png";
 
 export interface Course {
   id: string;
@@ -78,7 +79,7 @@ export const courses: Course[] = [
     description: "From Python basics to machine learning. Pandas, NumPy, Scikit-learn and real datasets.",
     instructor: "Amina Hassan",
     category: "Data Science",
-    thumbnail: "",
+    thumbnail: dataSciencePythonThumb,
     price: 3200,
     rating: 4.9,
     students: 6780,
