@@ -1,11 +1,30 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase, Mail, Phone, MessageCircle } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
-import { courses, categories } from "@/data/mockData";
+import { categories } from "@/data/mockData";
+import { supabase } from "@/integrations/supabase/client";
 import heroLearner from "@/assets/hero-learner.png";
 import SearchBar from "@/components/search/SearchBar";
+
+interface FeaturedCourse {
+  id: string;
+  title: string;
+  description: string;
+  instructor: string;
+  category: string;
+  thumbnail: string;
+  price: number;
+  rating: number;
+  students: number;
+  lessons: number;
+  duration: string;
+  level: "Beginner" | "Intermediate" | "Advanced";
+  likes: number;
+  hasCertificate: boolean;
+}
 
 const stats = [
   { icon: GraduationCap, label: "Year of Experience", value: "25+" },
@@ -41,8 +60,57 @@ const faqs = [
 ];
 
 const Index = () => {
-  const featuredCourses = courses.filter((c) => c.featured);
+  const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
   const topCategories = categories.slice(0, 4);
+
+  useEffect(() => {
+    const loadFeatured = async () => {
+      const { data: courses } = await supabase
+        .from("courses")
+        .select("id, title, description, category, level, price, rating, students_count, thumbnail_url, instructor_id")
+        .eq("is_published", true)
+        .order("students_count", { ascending: false, nullsFirst: false })
+        .limit(6);
+
+      if (!courses) {
+        setLoadingCourses(false);
+        return;
+      }
+
+      const instructorIds = Array.from(new Set(courses.map((c) => c.instructor_id)));
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name")
+        .in("user_id", instructorIds);
+
+      const nameMap: Record<string, string> = {};
+      (profiles || []).forEach((p) => {
+        if (p.user_id) nameMap[p.user_id] = p.full_name || "Instructor";
+      });
+
+      setFeaturedCourses(
+        courses.map((c) => ({
+          id: c.id,
+          title: c.title,
+          description: c.description || "",
+          instructor: nameMap[c.instructor_id] || "Instructor",
+          category: c.category,
+          thumbnail: c.thumbnail_url || "",
+          price: Number(c.price) || 0,
+          rating: Number(c.rating) || 0,
+          students: c.students_count || 0,
+          lessons: 0,
+          duration: "",
+          level: (c.level as "Beginner" | "Intermediate" | "Advanced") || "Beginner",
+          likes: c.students_count || 0,
+          hasCertificate: true,
+        }))
+      );
+      setLoadingCourses(false);
+    };
+    loadFeatured();
+  }, []);
 
   return (
     <div>
