@@ -19,9 +19,22 @@ const Navbar = () => {
     { to: "/", label: "Home" },
     { to: "/courses", label: "Courses" },
     { to: "/categories", label: "Categories" },
+    { to: "/#contact", label: "Contact Us" },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    if (path.includes("#")) return false;
+    return location.pathname === path;
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
+    if (to === "/#contact") {
+      if (location.pathname === "/") {
+        e.preventDefault();
+        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -45,6 +58,7 @@ const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
+              onClick={(e) => handleNavClick(e, link.to)}
               className={`text-sm font-medium transition-colors hover:text-accent ${
                 isActive(link.to) ? "text-accent" : "text-primary-foreground/80"
               }`}
@@ -101,7 +115,10 @@ const Navbar = () => {
               <Link
                 key={link.to}
                 to={link.to}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => {
+                  handleNavClick(e, link.to);
+                  setMobileOpen(false);
+                }}
                 className={`rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive(link.to) ? "text-accent" : "text-primary-foreground/70 hover:text-primary-foreground"
                 }`}
