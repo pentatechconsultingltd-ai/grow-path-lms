@@ -727,6 +727,30 @@ export type Database = {
           },
         ]
       }
+      search_history: {
+        Row: {
+          created_at: string
+          filters: Json
+          id: string
+          query: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          query: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          query?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       student_invitations: {
         Row: {
           accepted_at: string | null
