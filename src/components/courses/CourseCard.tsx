@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Users, Clock, ThumbsUp, Award, BarChart3 } from "lucide-react";
+import { Users, Clock, ThumbsUp, Award, BarChart3, BookOpen } from "lucide-react";
 import type { Course } from "@/data/mockData";
 
 interface CourseCardProps {
@@ -24,7 +24,7 @@ const CourseCard = ({ course }: CourseCardProps) => (
     </div>
 
     {/* Thumbnail area */}
-    <div className="relative aspect-[16/10] bg-muted flex items-center justify-center overflow-hidden">
+    <div className="relative aspect-[16/10] bg-gradient-to-br from-primary/10 via-muted to-accent/10 flex items-center justify-center overflow-hidden">
       {course.thumbnail ? (
         <img
           src={course.thumbnail}
@@ -33,7 +33,14 @@ const CourseCard = ({ course }: CourseCardProps) => (
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
-        <div className="text-4xl opacity-30">📚</div>
+        <div className="flex flex-col items-center gap-2 px-4 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <BookOpen className="h-6 w-6" />
+          </div>
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground line-clamp-2">
+            {course.category}
+          </span>
+        </div>
       )}
       {/* Certificate badge */}
       {course.hasCertificate && (
