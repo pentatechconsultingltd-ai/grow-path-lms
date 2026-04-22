@@ -1,3 +1,5 @@
+import webDevBootcampThumb from "@/assets/web-development-bootcamp.png";
+
 export interface Course {
   id: string;
   title: string;
@@ -41,7 +43,7 @@ export const courses: Course[] = [
     description: "Learn HTML, CSS, JavaScript, React, Node.js and more. Build real-world projects from scratch.",
     instructor: "Sarah Kimani",
     category: "Development",
-    thumbnail: "",
+    thumbnail: webDevBootcampThumb,
     price: 2500,
     rating: 4.8,
     students: 12450,
