@@ -12,8 +12,7 @@ import NewsFeed from "@/components/student/NewsFeed";
 import Appointments from "@/components/student/Appointments";
 import CertificatesList from "@/components/student/CertificatesList";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import SearchBar from "@/components/search/SearchBar";
 
 interface EnrolledCourse {
   id: string;
@@ -126,12 +125,6 @@ const StudentDashboard = () => {
   const [searchParams] = useSearchParams();
   const currentTab = searchParams.get("tab") || "courses";
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    navigate(q ? `/courses?q=${encodeURIComponent(q)}` : "/courses");
-  };
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
 
   // Compute streak (simple approximation: based on most recent lesson completion days)
@@ -209,15 +202,8 @@ const StudentDashboard = () => {
               <span className="text-sm font-semibold text-foreground">Learning Hub</span>
             </div>
           </div>
-          <form onSubmit={handleSearch} className="relative flex-1 max-w-md hidden sm:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <Input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search courses..."
-              className="h-9 pl-9 rounded-full bg-muted/50 border-border focus-visible:ring-primary"
-            />
+          <form onSubmit={(e) => e.preventDefault()} className="relative flex-1 max-w-md hidden sm:block">
+            <SearchBar />
           </form>
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">

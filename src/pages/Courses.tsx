@@ -1,97 +1,81 @@
 import { useEffect, useState, useMemo } from "react";
-import { Input } from "@/components/ui/input";
+import { useSearchParams } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CourseCard from "@/components/courses/CourseCard";
-import { supabase } from "@/integrations/supabase/client";
 import { categories } from "@/data/mockData";
-
-interface CourseRow {
-  id: string;
-  title: string;
-  description: string | null;
-  category: string;
-  price: number;
-  level: string;
-  rating: number | null;
-  students_count: number | null;
-  thumbnail_url: string | null;
-  instructor_id: string;
-}
+import SearchBar from "@/components/search/SearchBar";
+import { useCourseSearch } from "@/hooks/useCourseSearch";
 
 const ITEMS_PER_PAGE_OPTIONS = [8, 12, 16];
 
 const Courses = () => {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [level, setLevel] = useState("all");
-  const [dbCourses, setDbCourses] = useState<CourseRow[]>([]);
-  const [instructorNames, setInstructorNames] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
+  const urlCategory = searchParams.get("category") || "all";
+  const urlLevel = searchParams.get("level") || "all";
+
+  const [search, setSearch] = useState(urlQuery);
+  const [category, setCategory] = useState(urlCategory);
+  const [level, setLevel] = useState(urlLevel);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(8);
   const [catScrollIndex, setCatScrollIndex] = useState(0);
 
+  // Sync local state when URL changes (e.g. navigating from navbar search)
   useEffect(() => {
-    const fetchCourses = async () => {
-      const { data } = await supabase
-        .from("courses")
-        .select("id, title, description, category, price, level, rating, students_count, thumbnail_url, instructor_id")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false });
+    setSearch(urlQuery);
+  }, [urlQuery]);
 
-      if (data && data.length > 0) {
-        setDbCourses(data);
-        // Fetch instructor names from profiles
-        const instructorIds = [...new Set(data.map((c) => c.instructor_id))];
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("user_id, full_name")
-          .in("user_id", instructorIds);
-        if (profiles) {
-          const map: Record<string, string> = {};
-          profiles.forEach((p) => { map[p.user_id] = p.full_name || "Instructor"; });
-          setInstructorNames(map);
-        }
-      }
-      setLoading(false);
-    };
-    fetchCourses();
-  }, []);
+  // Persist filters to URL so navigation preserves search state
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (search.trim()) next.set("q", search.trim());
+    else next.delete("q");
+    if (category !== "all") next.set("category", category);
+    else next.delete("category");
+    if (level !== "all") next.set("level", level);
+    else next.delete("level");
+    setSearchParams(next, { replace: true });
+  }, [search, category, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const allCourses = useMemo(() => {
-    return dbCourses.map((c) => ({
-      id: c.id,
-      title: c.title,
-      description: c.description || "",
-      instructor: instructorNames[c.instructor_id] || "Instructor",
-      category: c.category,
-      thumbnail: c.thumbnail_url || "",
-      price: c.price,
-      rating: c.rating || 0,
-      students: c.students_count || 0,
-      lessons: 0,
-      duration: "",
-      level: c.level as "Beginner" | "Intermediate" | "Advanced",
-      likes: c.students_count || 0,
-      hasCertificate: true,
-    }));
-  }, [dbCourses, instructorNames]);
+  const filters = useMemo(() => ({ category, level }), [category, level]);
 
-  const filtered = useMemo(() => {
-    return allCourses.filter((c) => {
-      const matchSearch = c.title.toLowerCase().includes(search.toLowerCase()) ||
-        c.description.toLowerCase().includes(search.toLowerCase());
-      const matchCat = category === "all" || c.category === category;
-      const matchLevel = level === "all" || c.level === level;
-      return matchSearch && matchCat && matchLevel;
-    });
-  }, [allCourses, search, category, level]);
+  const { data, isLoading } = useCourseSearch({
+    query: search,
+    filters,
+    page,
+    perPage,
+  });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const rows = data?.rows || [];
+  const total = data?.total || 0;
+  const instructorNames = data?.instructorNames || {};
+
+  const courses = useMemo(
+    () =>
+      rows.map((c) => ({
+        id: c.id,
+        title: c.title,
+        description: c.description || "",
+        instructor: instructorNames[c.instructor_id] || "Instructor",
+        category: c.category,
+        thumbnail: c.thumbnail_url || "",
+        price: c.price,
+        rating: c.rating || 0,
+        students: c.students_count || 0,
+        lessons: 0,
+        duration: "",
+        level: c.level as "Beginner" | "Intermediate" | "Advanced",
+        likes: c.students_count || 0,
+        hasCertificate: true,
+      })),
+    [rows, instructorNames]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
   const currentPage = Math.min(page, totalPages);
-  const paginated = filtered.slice((currentPage - 1) * perPage, currentPage * perPage);
 
   useEffect(() => { setPage(1); }, [search, category, level, perPage]);
 
@@ -193,35 +177,29 @@ const Courses = () => {
               </SelectContent>
             </Select>
           </div>
-          <div className="relative w-full sm:w-72">
-            <Input
+          <div className="w-full sm:w-72">
+            <SearchBar
               placeholder="Search for courses..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pr-10"
+              autoFillLast={false}
+              onSubmitOverride={(q) => setSearch(q)}
             />
-            <div className="absolute right-0 top-0 h-full flex items-center">
-              <Button size="icon" variant="default" className="h-full rounded-l-none">
-                <Search className="h-4 w-4" />
-              </Button>
-            </div>
           </div>
         </div>
 
         {/* Course grid */}
-        {loading ? (
+        {isLoading ? (
           <div className="flex justify-center py-16">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           </div>
         ) : (
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {paginated.map((course) => (
+            {courses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>
         )}
 
-        {!loading && filtered.length === 0 && (
+        {!isLoading && courses.length === 0 && (
           <div className="mt-12 text-center text-muted-foreground">
             <p className="text-lg font-medium">No courses found</p>
             <p className="text-sm">Try adjusting your filters</p>
@@ -229,10 +207,10 @@ const Courses = () => {
         )}
 
         {/* Pagination */}
-        {!loading && filtered.length > 0 && (
+        {!isLoading && total > 0 && (
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-primary font-medium">
-              Showing <span className="font-bold">{(currentPage - 1) * perPage + 1} - {Math.min(currentPage * perPage, filtered.length)}</span> of <span className="font-bold">{filtered.length}</span>
+              Showing <span className="font-bold">{(currentPage - 1) * perPage + 1} - {Math.min(currentPage * perPage, total)}</span> of <span className="font-bold">{total}</span>
             </p>
 
             <div className="flex items-center gap-1">
