@@ -19,9 +19,22 @@ const Navbar = () => {
     { to: "/", label: "Home" },
     { to: "/courses", label: "Courses" },
     { to: "/categories", label: "Categories" },
+    { to: "/#contact", label: "Contact Us" },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    if (path.includes("#")) return false;
+    return location.pathname === path;
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
+    if (to === "/#contact") {
+      if (location.pathname === "/") {
+        e.preventDefault();
+        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
