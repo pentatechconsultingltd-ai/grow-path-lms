@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Menu, X, GraduationCap, LogOut, LayoutDashboard, Search } from "lucide-react";
+import { Menu, X, GraduationCap, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import SearchBar from "@/components/search/SearchBar";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -30,14 +30,6 @@ const Navbar = () => {
 
   const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : userRole === "admin" ? "/admin/dashboard" : "/dashboard";
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    navigate(q ? `/courses?q=${encodeURIComponent(q)}` : "/courses");
-    setMobileOpen(false);
-  };
-
   return (
     <header className="sticky top-0 z-50 gradient-dark">
       <div className="container flex h-16 items-center justify-between md:h-[72px]">
@@ -62,16 +54,7 @@ const Navbar = () => {
           ))}
         </nav>
 
-        <form onSubmit={handleSearch} className="hidden lg:flex relative w-64 xl:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary-foreground/60 pointer-events-none" />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search courses..."
-            className="h-9 pl-9 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/60 focus-visible:ring-accent rounded-full"
-          />
-        </form>
+        <SearchBar variant="dark" className="hidden lg:block w-64 xl:w-80" />
 
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
