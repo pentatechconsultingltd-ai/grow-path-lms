@@ -2,16 +2,26 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Quote, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PricingTiers from "./PricingTiers";
-import { AudienceConfig } from "@/data/businessPlans";
+import BookDemoButton from "./BookDemoButton";
+import { AudienceConfig, AudienceKey } from "@/data/businessPlans";
+import type { DemoUserType } from "@/lib/demoRequests";
 import { cn } from "@/lib/utils";
 
 interface BusinessAudiencePageProps {
   audience: AudienceConfig;
 }
 
+const audienceToDemoType: Record<AudienceKey, DemoUserType> = {
+  institutions: "institution",
+  ngos: "ngo",
+  corporates: "corporate",
+  individuals: "individual",
+};
+
 const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
   const Icon = audience.icon;
   const t = audience.theme;
+  const demoUserType = audienceToDemoType[audience.key];
 
   return (
     <div>
@@ -31,15 +41,12 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
               <h1 className="text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">{audience.heroHeadline}</h1>
               <p className="mt-5 text-base text-white/85 md:text-lg max-w-xl">{audience.heroSubtext}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button
+                <BookDemoButton
+                  userType={demoUserType}
                   size="lg"
                   className={cn("rounded-full px-7 shadow-lg", t.ctaBg, t.ctaHover, t.ctaText)}
-                  asChild
-                >
-                  <Link to={audience.heroCta.to}>
-                    {audience.heroCta.label} <ArrowRight className="ml-1 h-4 w-4" />
-                  </Link>
-                </Button>
+                  label={audience.heroCta.label}
+                />
                 <Button
                   size="lg"
                   variant="outline"
