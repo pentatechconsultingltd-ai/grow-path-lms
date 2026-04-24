@@ -40,6 +40,10 @@ import CourseLearning from "./pages/CourseLearning";
 import StudentCourses from "./pages/StudentCourses";
 import StudentProfile from "./pages/StudentProfile";
 import Checkout from "./pages/Checkout";
+import Institutions from "./pages/business/Institutions";
+import NGOs from "./pages/business/NGOs";
+import Corporates from "./pages/business/Corporates";
+import Individuals from "./pages/business/Individuals";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -62,6 +66,10 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/business/institutions" element={<Institutions />} />
+              <Route path="/business/ngos" element={<NGOs />} />
+              <Route path="/business/corporates" element={<Corporates />} />
+              <Route path="/business/individuals" element={<Individuals />} />
             </Route>
 
             {/* Public invitation acceptance (no layout) */}
