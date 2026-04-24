@@ -252,15 +252,12 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
               <h2 className="text-3xl font-bold md:text-4xl">{audience.finalCtaTitle}</h2>
               <p className="mt-4 text-white/85">{audience.finalCtaBody}</p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button
+                <BookDemoButton
+                  userType={demoUserType}
                   size="lg"
                   className={cn("rounded-full px-8 shadow-lg", t.ctaBg, t.ctaHover, t.ctaText)}
-                  asChild
-                >
-                  <Link to={audience.finalCtaTo}>
-                    {audience.finalCtaLabel} <ArrowRight className="ml-1 h-4 w-4" />
-                  </Link>
-                </Button>
+                  label={audience.finalCtaLabel}
+                />
                 <Button
                   size="lg"
                   variant="outline"
