@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, Users, Award, Globe, CheckCircle, Play, GraduationCap, Palette, BarChart3, Briefcase, Mail, Phone, MessageCircle } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CourseCard from "@/components/courses/CourseCard";
+import HomePlansSection from "@/components/business/HomePlansSection";
 import { categories } from "@/data/mockData";
 import { supabase } from "@/integrations/supabase/client";
 import heroLearner from "@/assets/hero-learner.png";
@@ -368,6 +369,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Plans for every audience */}
+      <HomePlansSection />
 
       {/* Contact Us */}
       <section id="contact" className="bg-muted/50 py-16 md:py-20">
