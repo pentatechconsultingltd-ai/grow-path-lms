@@ -162,6 +162,23 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
+            <div className="mt-2 border-t border-primary-foreground/10 pt-2">
+              <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary-foreground/50">For Business</p>
+              {businessCategories.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <Link
+                    key={cat.to}
+                    to={cat.to}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  >
+                    <Icon className="h-4 w-4 text-accent" />
+                    {cat.label}
+                  </Link>
+                );
+              })}
+            </div>
             <div className="mt-3 flex flex-col gap-2 border-t border-primary-foreground/10 pt-3">
               {user ? (
                 <>
