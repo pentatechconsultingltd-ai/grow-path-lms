@@ -30,6 +30,7 @@ import AdminReports from "./pages/AdminReports";
 import AdminCourseAssignment from "./pages/AdminCourseAssignment";
 import AdminInvitations from "./pages/AdminInvitations";
 import AdminSettings from "./pages/AdminSettings";
+import AdminDemoRequests from "./pages/AdminDemoRequests";
 import AcceptInvitation from "./pages/AcceptInvitation";
 import Unsubscribe from "./pages/Unsubscribe";
 import Login from "./pages/Login";
@@ -139,6 +140,7 @@ const App = () => (
               <Route path="/admin/assignments" element={<AdminCourseAssignment />} />
               <Route path="/admin/invitations" element={<AdminInvitations />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/demo-requests" element={<AdminDemoRequests />} />
               <Route path="/admin/create-course" element={<InstructorCreateCourse />} />
               <Route path="/admin/course/:courseId/curriculum" element={<InstructorCurriculum />} />
               <Route path="/admin/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
