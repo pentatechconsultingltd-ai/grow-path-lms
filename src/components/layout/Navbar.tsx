@@ -1,10 +1,23 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, GraduationCap, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, X, GraduationCap, LogOut, LayoutDashboard, ChevronDown, Building2, HeartHandshake, Briefcase, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SearchBar from "@/components/search/SearchBar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const businessCategories = [
+  { to: "/business/institutions", label: "Institutions", description: "Universities, TVETs & Colleges", icon: Building2 },
+  { to: "/business/ngos", label: "NGOs", description: "Community & social impact orgs", icon: HeartHandshake },
+  { to: "/business/corporates", label: "Corporates", description: "Seat-based team training", icon: Briefcase },
+  { to: "/business/individuals", label: "Individual Learners", description: "Personal subscriptions", icon: User },
+];
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
