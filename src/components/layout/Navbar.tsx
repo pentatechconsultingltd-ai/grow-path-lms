@@ -1,10 +1,23 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, GraduationCap, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, X, GraduationCap, LogOut, LayoutDashboard, ChevronDown, Building2, HeartHandshake, Briefcase, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SearchBar from "@/components/search/SearchBar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const businessCategories = [
+  { to: "/business/institutions", label: "Institutions", description: "Universities, TVETs & Colleges", icon: Building2 },
+  { to: "/business/ngos", label: "NGOs", description: "Community & social impact orgs", icon: HeartHandshake },
+  { to: "/business/corporates", label: "Corporates", description: "Seat-based team training", icon: Briefcase },
+  { to: "/business/individuals", label: "Individual Learners", description: "Personal subscriptions", icon: User },
+];
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -66,6 +79,29 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-primary-foreground/80 transition-colors hover:text-accent focus:outline-none">
+              For Business <ChevronDown className="h-4 w-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72 bg-popover">
+              {businessCategories.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <DropdownMenuItem key={cat.to} asChild className="cursor-pointer">
+                    <Link to={cat.to} className="flex items-start gap-3 py-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10">
+                        <Icon className="h-4 w-4 text-accent" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-foreground">{cat.label}</span>
+                        <span className="text-xs text-muted-foreground">{cat.description}</span>
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         <SearchBar variant="dark" className="hidden lg:block w-64 xl:w-80" />
@@ -126,6 +162,23 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
+            <div className="mt-2 border-t border-primary-foreground/10 pt-2">
+              <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary-foreground/50">For Business</p>
+              {businessCategories.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <Link
+                    key={cat.to}
+                    to={cat.to}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                  >
+                    <Icon className="h-4 w-4 text-accent" />
+                    {cat.label}
+                  </Link>
+                );
+              })}
+            </div>
             <div className="mt-3 flex flex-col gap-2 border-t border-primary-foreground/10 pt-3">
               {user ? (
                 <>
