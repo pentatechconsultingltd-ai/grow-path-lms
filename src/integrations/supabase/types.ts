@@ -129,6 +129,60 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_requests: {
+        Row: {
+          assigned_to: string | null
+          contact_method: Database["public"]["Enums"]["demo_contact_method"]
+          country: string
+          created_at: string
+          email: string
+          extra_details: Json
+          full_name: string
+          id: string
+          message: string | null
+          organization_name: string | null
+          phone: string
+          preferred_demo_date: string | null
+          status: Database["public"]["Enums"]["demo_request_status"]
+          updated_at: string
+          user_type: Database["public"]["Enums"]["demo_user_type"]
+        }
+        Insert: {
+          assigned_to?: string | null
+          contact_method?: Database["public"]["Enums"]["demo_contact_method"]
+          country: string
+          created_at?: string
+          email: string
+          extra_details?: Json
+          full_name: string
+          id?: string
+          message?: string | null
+          organization_name?: string | null
+          phone: string
+          preferred_demo_date?: string | null
+          status?: Database["public"]["Enums"]["demo_request_status"]
+          updated_at?: string
+          user_type: Database["public"]["Enums"]["demo_user_type"]
+        }
+        Update: {
+          assigned_to?: string | null
+          contact_method?: Database["public"]["Enums"]["demo_contact_method"]
+          country?: string
+          created_at?: string
+          email?: string
+          extra_details?: Json
+          full_name?: string
+          id?: string
+          message?: string | null
+          organization_name?: string | null
+          phone?: string
+          preferred_demo_date?: string | null
+          status?: Database["public"]["Enums"]["demo_request_status"]
+          updated_at?: string
+          user_type?: Database["public"]["Enums"]["demo_user_type"]
+        }
+        Relationships: []
+      }
       discussions: {
         Row: {
           content: string
@@ -901,6 +955,14 @@ export type Database = {
     }
     Enums: {
       app_role: "student" | "instructor" | "admin"
+      demo_contact_method: "email" | "phone" | "whatsapp"
+      demo_request_status:
+        | "pending"
+        | "contacted"
+        | "scheduled"
+        | "completed"
+        | "rejected"
+      demo_user_type: "institution" | "ngo" | "corporate" | "individual"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
     }
     CompositeTypes: {
@@ -1030,6 +1092,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["student", "instructor", "admin"],
+      demo_contact_method: ["email", "phone", "whatsapp"],
+      demo_request_status: [
+        "pending",
+        "contacted",
+        "scheduled",
+        "completed",
+        "rejected",
+      ],
+      demo_user_type: ["institution", "ngo", "corporate", "individual"],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
     },
   },
