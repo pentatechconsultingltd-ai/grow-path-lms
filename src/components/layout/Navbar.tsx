@@ -79,6 +79,29 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-primary-foreground/80 transition-colors hover:text-accent focus:outline-none">
+              For Business <ChevronDown className="h-4 w-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72 bg-popover">
+              {businessCategories.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <DropdownMenuItem key={cat.to} asChild className="cursor-pointer">
+                    <Link to={cat.to} className="flex items-start gap-3 py-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10">
+                        <Icon className="h-4 w-4 text-accent" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-foreground">{cat.label}</span>
+                        <span className="text-xs text-muted-foreground">{cat.description}</span>
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         <SearchBar variant="dark" className="hidden lg:block w-64 xl:w-80" />
