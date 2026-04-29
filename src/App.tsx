@@ -7,6 +7,13 @@ import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import RouteProgress from "@/components/layout/RouteProgress";
+import { useAuth } from "@/contexts/AuthContext";
+
+// DEV-only auth debug panel. Hard-gated by import.meta.env.DEV at the call site
+// so the production bundle never includes it (Vite tree-shakes the dynamic import).
+const AuthDebugPanel = import.meta.env.DEV
+  ? lazy(() => import("@/components/dev/AuthDebugPanel"))
+  : null;
 
 // Eager: tiny landing-critical pages
 import Index from "./pages/Index";
