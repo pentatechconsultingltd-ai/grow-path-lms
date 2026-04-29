@@ -70,13 +70,16 @@ const StudentSidebar = () => {
                 key={item.href}
                 to={item.href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all ${
                   active
-                    ? "bg-primary text-primary-foreground font-medium"
+                    ? "bg-primary/10 text-primary font-semibold"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <item.icon className="h-4 w-4" />
+                {active && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-primary" />
+                )}
+                <item.icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} />
                 {item.label}
               </Link>
             );
