@@ -21,39 +21,39 @@ interface DashboardHeroProps {
 }
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+  <p className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
     {children}
   </p>
 );
 
 const MetricChip = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="rounded-lg bg-muted px-3 py-2 flex-1 min-w-0">
-    <p className="text-[11px] text-muted-foreground truncate">{label}</p>
-    <p className="text-lg font-semibold tabular-nums text-foreground">{value}</p>
+  <div className="rounded-md bg-muted px-2 py-1 flex-1 min-w-0">
+    <p className="text-[9px] text-muted-foreground truncate leading-tight">{label}</p>
+    <p className="text-xs font-semibold tabular-nums text-foreground leading-tight">{value}</p>
   </div>
 );
 
 const DashboardHero = ({ studentName, streakDays, primaryCourse, stats }: DashboardHeroProps) => {
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
+    <section className="grid gap-2 lg:grid-cols-2">
       {/* LEFT — Welcome card */}
-      <div className="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col gap-5 animate-fade-in">
-        <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-amber/10 px-2.5 py-1 border border-amber/20">
-          <Flame className="h-3.5 w-3.5 text-amber" />
-          <span className="text-[11px] font-medium text-amber">{streakDays}-day streak</span>
+      <div className="rounded-lg border border-border bg-card p-3 shadow-sm flex flex-col gap-2.5 animate-fade-in">
+        <div className="inline-flex items-center gap-1 self-start rounded-full bg-amber/10 px-1.5 py-0.5 border border-amber/20">
+          <Flame className="h-2.5 w-2.5 text-amber" />
+          <span className="text-[9px] font-medium text-amber">{streakDays}-day streak</span>
         </div>
 
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-sm font-semibold tracking-tight text-foreground">
             Welcome back, {studentName}.
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+          <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
             Small steps every day add up. Let's keep the momentum going.
           </p>
         </div>
 
         {stats && (
-          <div className="flex items-stretch gap-2 mt-auto">
+          <div className="flex items-stretch gap-1 mt-auto">
             <MetricChip label="Enrolled" value={stats.enrolled} />
             <MetricChip label="Certificates" value={stats.certificates} />
             <MetricChip label="Avg. progress" value={`${stats.avgProgress}%`} />
@@ -62,29 +62,29 @@ const DashboardHero = ({ studentName, streakDays, primaryCourse, stats }: Dashbo
       </div>
 
       {/* RIGHT — Continue Learning card */}
-      <div className="rounded-xl border border-border border-l-4 border-l-primary bg-card p-6 shadow-sm flex flex-col animate-fade-in">
+      <div className="rounded-lg border border-border border-l-4 border-l-primary bg-card p-3 shadow-sm flex flex-col animate-fade-in">
         {primaryCourse ? (
           <>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-1">
               <Eyebrow>Continue learning</Eyebrow>
-              <span className="text-[11px] font-medium text-teal tabular-nums">
+              <span className="text-[9px] font-medium text-teal tabular-nums">
                 {primaryCourse.progress}% complete
               </span>
             </div>
 
-            <h2 className="text-lg font-semibold tracking-tight text-foreground line-clamp-2">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground line-clamp-2">
               {primaryCourse.title}
             </h2>
 
-            <div className="mt-4">
+            <div className="mt-2">
               <Progress
                 value={primaryCourse.progress}
-                className="h-1.5 bg-muted [&>div]:bg-teal"
+                className="h-1 bg-muted [&>div]:bg-teal"
               />
             </div>
 
             {(primaryCourse.nextLiveClass || primaryCourse.nextDeadline) && (
-              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted-foreground">
                 {primaryCourse.nextLiveClass && (
                   <span>
                     Next class:{" "}
@@ -100,9 +100,9 @@ const DashboardHero = ({ studentName, streakDays, primaryCourse, stats }: Dashbo
               </div>
             )}
 
-            <Button asChild size="sm" className="mt-5 self-start">
+            <Button asChild size="sm" className="mt-2.5 self-start h-7 px-2.5 text-xs">
               <Link to={`/course/${primaryCourse.id}/learn`}>
-                <Play className="h-4 w-4 mr-1.5 fill-current" />
+                <Play className="h-3 w-3 mr-1 fill-current" />
                 Resume lesson
               </Link>
             </Button>
@@ -110,16 +110,16 @@ const DashboardHero = ({ studentName, streakDays, primaryCourse, stats }: Dashbo
         ) : (
           <div className="flex flex-col h-full justify-center">
             <Eyebrow>Get started</Eyebrow>
-            <h2 className="text-lg font-semibold tracking-tight text-foreground mt-1">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground mt-0.5">
               Start your learning journey
             </h2>
-            <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+            <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
               Browse the catalog and enroll in your first course.
             </p>
-            <Button asChild size="sm" className="mt-4 self-start">
+            <Button asChild size="sm" className="mt-2 self-start h-7 px-2.5 text-xs">
               <Link to="/courses">
                 Explore courses
-                <ArrowRight className="h-4 w-4 ml-1.5" />
+                <ArrowRight className="h-3 w-3 ml-1" />
               </Link>
             </Button>
           </div>
