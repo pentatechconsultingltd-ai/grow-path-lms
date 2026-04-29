@@ -6,10 +6,10 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-import { PageLoading } from "@/components/ui/skeletons";
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar,
 } from "recharts";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface CourseRow {
   id: string;

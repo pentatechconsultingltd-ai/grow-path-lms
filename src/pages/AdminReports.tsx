@@ -6,10 +6,10 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-import { PageLoading } from "@/components/ui/skeletons";
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LineChart, Line,
 } from "recharts";
+import { PageLoading } from "@/components/ui/skeletons";
 
 const COLORS = [
   "hsl(210, 80%, 52%)", "hsl(256, 65%, 45%)", "hsl(42, 95%, 55%)",

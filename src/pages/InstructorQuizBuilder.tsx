@@ -13,9 +13,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import {
-import { PageLoading } from "@/components/ui/skeletons";
   ArrowLeft, Plus, Trash2, Edit2, Save, HelpCircle, CheckCircle, XCircle
 } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Quiz {
   id: string;

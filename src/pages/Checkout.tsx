@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-import { PageLoading } from "@/components/ui/skeletons";
   BookOpen, CreditCard, Smartphone, CheckCircle, ArrowLeft, ShieldCheck, Lock,
 } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 const Checkout = () => {
   const { courseId } = useParams();

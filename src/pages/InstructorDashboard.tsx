@@ -10,10 +10,10 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
-import { PageLoading } from "@/components/ui/skeletons";
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
 } from "recharts";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface InstructorCourse {
   id: string;
