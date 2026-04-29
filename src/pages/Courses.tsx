@@ -7,6 +7,7 @@ import CourseCard from "@/components/courses/CourseCard";
 import { categories } from "@/data/mockData";
 import SearchBar from "@/components/search/SearchBar";
 import { useCourseSearch } from "@/hooks/useCourseSearch";
+import { PageLoading } from "@/components/ui/skeletons";
 
 const ITEMS_PER_PAGE_OPTIONS = [8, 12, 16];
 
@@ -189,7 +190,7 @@ const Courses = () => {
         {/* Course grid */}
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            <PageLoading />
           </div>
         ) : (
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -9,6 +9,7 @@ import { categories } from "@/data/mockData";
 import { supabase } from "@/integrations/supabase/client";
 import heroLearner from "@/assets/hero-learner.png";
 import SearchBar from "@/components/search/SearchBar";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface FeaturedCourse {
   id: string;
@@ -226,7 +227,7 @@ const Index = () => {
 
           {loadingCourses ? (
             <div className="flex justify-center py-12">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <PageLoading />
             </div>
           ) : featuredCourses.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">

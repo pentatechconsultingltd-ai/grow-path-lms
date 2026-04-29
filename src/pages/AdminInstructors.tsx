@@ -16,6 +16,7 @@ import { Search, Pencil, Trash2, GraduationCap, BookOpen, Plus, Ban, ShieldOff }
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Instructor {
   user_id: string;
@@ -139,9 +140,7 @@ const AdminInstructors = () => {
   );
 
   if (loading) return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-    </div>
+    <PageLoading />
   );
 
   return (

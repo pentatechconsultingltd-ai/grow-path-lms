@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Plus, Star, Users, Eye, Edit2, ImagePlus, Loader2 } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface CourseRow {
   id: string;
@@ -88,9 +89,7 @@ const InstructorCourses = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

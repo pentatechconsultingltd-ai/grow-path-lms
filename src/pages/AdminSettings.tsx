@@ -11,6 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Settings, Globe, CreditCard, ToggleRight, Save, Loader2, Mail } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface SettingsMap {
   platform_name: string;
@@ -97,7 +98,7 @@ const AdminSettings = () => {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <PageLoading />
       </div>
     );
   }

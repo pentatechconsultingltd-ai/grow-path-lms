@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import {
+import { PageLoading } from "@/components/ui/skeletons";
   ArrowLeft, Plus, Trash2, Edit2, Save, HelpCircle, CheckCircle, XCircle
 } from "lucide-react";
 
@@ -217,9 +218,7 @@ const InstructorQuizBuilder = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

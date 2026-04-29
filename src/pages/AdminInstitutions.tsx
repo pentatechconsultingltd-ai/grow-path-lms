@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Building2, Plus, Trash2, UserPlus, BookPlus, Users, BookOpen } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Institution {
   id: string;
@@ -284,7 +285,7 @@ const AdminInstitutions = () => {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <PageLoading />
       </div>
     );
   }

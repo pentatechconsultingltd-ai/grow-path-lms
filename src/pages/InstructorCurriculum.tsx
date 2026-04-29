@@ -18,6 +18,7 @@ import {
   Trash2, Edit2, Video, FileText, Headphones, BookOpen, Save, Layers
 } from "lucide-react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Module {
   id: string;
@@ -263,9 +264,7 @@ const InstructorCurriculum = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

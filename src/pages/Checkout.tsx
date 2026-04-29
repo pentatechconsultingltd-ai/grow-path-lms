@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+import { PageLoading } from "@/components/ui/skeletons";
   BookOpen, CreditCard, Smartphone, CheckCircle, ArrowLeft, ShieldCheck, Lock,
 } from "lucide-react";
 
@@ -97,7 +98,7 @@ const Checkout = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/30">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <PageLoading />
       </div>
     );
   }

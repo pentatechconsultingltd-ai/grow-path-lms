@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import CourseReviews from "@/components/learning/CourseReviews";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Course {
   id: string;
@@ -123,9 +124,7 @@ const CourseDetail = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

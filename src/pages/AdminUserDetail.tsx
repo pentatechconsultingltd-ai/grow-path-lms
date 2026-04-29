@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, BookOpen, Calendar, CheckCircle2, CreditCard, Mail, Clock } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Profile {
   user_id: string;
@@ -125,9 +126,7 @@ const AdminUserDetail = () => {
   }, [userId]);
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-    </div>;
+    return <PageLoading />;
   }
 
   if (!profile) {
