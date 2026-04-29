@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import StudentSidebar from "@/components/student/StudentSidebar";
 import ProfileMenu from "@/components/student/ProfileMenu";
+import NotificationBell from "@/components/student/NotificationBell";
 import DashboardHero from "@/components/student/DashboardHero";
 import DashboardTabs from "@/components/student/DashboardTabs";
 import EnrolledCourses from "@/components/student/EnrolledCourses";
@@ -210,6 +211,7 @@ const StudentDashboard = () => {
               <p className="text-xs text-muted-foreground">Signed in as</p>
               <p className="text-sm font-medium text-foreground truncate max-w-[180px]">{displayName}</p>
             </div>
+            <NotificationBell />
             <ProfileMenu />
           </div>
         </header>

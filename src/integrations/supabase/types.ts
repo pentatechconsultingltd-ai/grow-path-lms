@@ -572,6 +572,45 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          id: string
+          link: string | null
+          message: string
+          metadata: Json
+          read_at: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          message: string
+          metadata?: Json
+          read_at?: string | null
+          title: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          message?: string
+          metadata?: Json
+          read_at?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       platform_settings: {
         Row: {
           id: string
@@ -916,6 +955,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      generate_inactivity_notifications: { Args: never; Returns: number }
       get_invitation_by_token: {
         Args: { _token: string }
         Returns: {
@@ -964,6 +1004,7 @@ export type Database = {
         | "rejected"
       demo_user_type: "institution" | "ngo" | "corporate" | "individual"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
+      notification_type: "course_completed" | "course_inactive" | "general"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1102,6 +1143,7 @@ export const Constants = {
       ],
       demo_user_type: ["institution", "ngo", "corporate", "individual"],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
+      notification_type: ["course_completed", "course_inactive", "general"],
     },
   },
 } as const
