@@ -106,10 +106,10 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
               </div>
 
               <div className="p-5">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="text-[10px] font-medium uppercase tracking-widest text-primary mb-2">
                   {e.courses.category}
                 </p>
-                <h3 className="font-semibold text-base text-foreground line-clamp-2 mb-2">
+                <h3 className="font-semibold tracking-tight text-base text-foreground line-clamp-2 mb-2">
                   {e.courses.title}
                 </h3>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
@@ -120,9 +120,9 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
                 <div className="mb-4">
                   <div className="flex items-center justify-between mb-1.5 text-xs">
                     <span className="text-muted-foreground">Progress</span>
-                    <span className="font-semibold text-foreground">{progress}%</span>
+                    <span className="font-semibold tabular-nums text-foreground">{progress}%</span>
                   </div>
-                  <Progress value={progress} className="h-1.5" />
+                  <Progress value={progress} className="h-1.5 [&>div]:bg-teal" />
                 </div>
 
                 <Button asChild size="sm" variant={status.label === "Completed" ? "outline" : "default"} className="w-full">
