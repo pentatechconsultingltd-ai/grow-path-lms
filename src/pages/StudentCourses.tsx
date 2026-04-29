@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import StudentSidebar from "@/components/student/StudentSidebar";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface CourseRow {
   id: string;
@@ -306,7 +307,7 @@ const StudentCourses = () => {
           {/* Course Grid */}
           {loading ? (
             <div className="flex justify-center py-16">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <PageLoading />
             </div>
           ) : filtered.length === 0 ? (
             <div className="rounded-xl border border-border bg-card p-12 text-center">

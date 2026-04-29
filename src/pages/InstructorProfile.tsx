@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Save, Upload, User, Globe, Twitter, Linkedin, Github } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 const InstructorProfile = () => {
   const { user } = useAuth();
@@ -84,9 +85,7 @@ const InstructorProfile = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

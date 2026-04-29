@@ -15,6 +15,7 @@ import LessonDiscussion from "@/components/learning/LessonDiscussion";
 import LessonQuiz from "@/components/learning/LessonQuiz";
 import LessonResources from "@/components/learning/LessonResources";
 import CertificateGenerator from "@/components/learning/CertificateGenerator";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Lesson {
   id: string;
@@ -176,9 +177,7 @@ const CourseLearning = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

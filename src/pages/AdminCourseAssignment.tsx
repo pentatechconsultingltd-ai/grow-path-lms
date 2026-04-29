@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, UserPlus, Building2, BookOpen, Users, CheckCircle2 } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface StudentRow {
   user_id: string;
@@ -161,7 +162,7 @@ const AdminCourseAssignment = () => {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <PageLoading />
       </div>
     );
   }

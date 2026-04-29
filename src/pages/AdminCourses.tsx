@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Course {
   id: string;
@@ -139,7 +140,7 @@ const AdminCourses = () => {
     c.category.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+  if (loading) return <PageLoading />;
 
   return (
     <div className="space-y-6">

@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface UserRow {
   user_id: string;
@@ -138,7 +139,7 @@ const AdminUsers = () => {
     return matchSearch && matchRole;
   });
 
-  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
+  if (loading) return <PageLoading />;
 
   return (
     <div className="space-y-6">

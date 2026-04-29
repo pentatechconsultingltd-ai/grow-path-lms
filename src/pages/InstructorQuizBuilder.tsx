@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   ArrowLeft, Plus, Trash2, Edit2, Save, HelpCircle, CheckCircle, XCircle
 } from "lucide-react";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface Quiz {
   id: string;
@@ -217,9 +218,7 @@ const InstructorQuizBuilder = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

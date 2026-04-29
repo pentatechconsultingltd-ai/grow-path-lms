@@ -14,6 +14,7 @@ import Appointments from "@/components/student/Appointments";
 import CertificatesList from "@/components/student/CertificatesList";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SearchBar from "@/components/search/SearchBar";
+import { PageLoading } from "@/components/ui/skeletons";
 
 interface EnrolledCourse {
   id: string;
@@ -151,9 +152,7 @@ const StudentDashboard = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 

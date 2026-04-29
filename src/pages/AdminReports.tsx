@@ -9,6 +9,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LineChart, Line,
 } from "recharts";
+import { PageLoading } from "@/components/ui/skeletons";
 
 const COLORS = [
   "hsl(210, 80%, 52%)", "hsl(256, 65%, 45%)", "hsl(42, 95%, 55%)",
@@ -100,9 +101,7 @@ const AdminReports = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <PageLoading />
     );
   }
 
