@@ -13,6 +13,9 @@ interface Profile {
 interface AuthContextType {
   user: User | null;
   session: Session | null;
+  /** True ONLY on first app load while no cached session exists. */
+  initialising: boolean;
+  /** @deprecated kept for backwards compat; mirrors `initialising`. */
   loading: boolean;
   roleLoading: boolean;
   userRole: UserRole | null;
@@ -33,16 +36,42 @@ export const dashboardPathFor = (role: UserRole | null): string => {
   return "/dashboard";
 };
 
+/**
+ * Synchronously read the cached session from localStorage so the app can
+ * render the authenticated UI on first paint (no spinner flash).
+ * Supabase v2 stores the session under `sb-<projectRef>-auth-token`.
+ */
+const readCachedSession = (): Session | null => {
+  try {
+    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+    if (!url) return null;
+    const ref = url.match(/https?:\/\/([^.]+)\./)?.[1];
+    if (!ref) return null;
+    const raw = localStorage.getItem(`sb-${ref}-auth-token`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // Newer SDKs wrap session under `currentSession`; older store it flat.
+    const session: Session | null = parsed?.currentSession ?? parsed ?? null;
+    if (!session?.access_token || !session?.user) return null;
+    // If expired, ignore (background refresh will replace it).
+    if (session.expires_at && session.expires_at * 1000 < Date.now()) return null;
+    return session;
+  } catch {
+    return null;
+  }
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [roleLoading, setRoleLoading] = useState(true);
+  const cached = readCachedSession();
+  const [session, setSession] = useState<Session | null>(cached);
+  const [user, setUser] = useState<User | null>(cached?.user ?? null);
+  // Only "initialising" if we have NO cached session — otherwise render instantly.
+  const [initialising, setInitialising] = useState<boolean>(!cached);
+  const [roleLoading, setRoleLoading] = useState<boolean>(!!cached); // load role for cached user in bg
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
 
   const fetchUserRole = async (userId: string) => {
-    setRoleLoading(true);
     const { data } = await supabase
       .from("user_roles")
       .select("role")
@@ -66,39 +95,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
+    // Listener set up ONCE; never torn down during navigation.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+      setUser(newSession?.user ?? null);
+      if (newSession?.user) {
         setRoleLoading(true);
+        // Defer to avoid deadlocks inside the auth callback.
         setTimeout(() => {
-          fetchUserRole(session.user.id);
-          fetchProfile(session.user.id);
+          fetchUserRole(newSession.user.id);
+          fetchProfile(newSession.user.id);
         }, 0);
       } else {
         setUserRole(null);
         setProfile(null);
         setRoleLoading(false);
       }
-      setLoading(false);
+      setInitialising(false);
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserRole(session.user.id);
-        fetchProfile(session.user.id);
+    // Background refresh — validates the cached session and updates state.
+    supabase.auth.getSession().then(({ data: { session: fresh } }) => {
+      setSession(fresh);
+      setUser(fresh?.user ?? null);
+      if (fresh?.user) {
+        fetchUserRole(fresh.user.id);
+        fetchProfile(fresh.user.id);
       } else {
         setRoleLoading(false);
       }
-      setLoading(false);
+      setInitialising(false);
     });
 
     return () => subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Listen for cross-component profile updates (e.g. avatar upload)
+  // Cross-component profile updates (e.g. avatar upload).
   useEffect(() => {
     const handler = () => { if (user) fetchProfile(user.id); };
     window.addEventListener("profile:updated", handler);
@@ -143,7 +176,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, roleLoading, userRole, profile, refreshProfile, signUp, signIn, signOut, resetPassword, updatePassword }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        initialising,
+        loading: initialising,
+        roleLoading,
+        userRole,
+        profile,
+        refreshProfile,
+        signUp,
+        signIn,
+        signOut,
+        resetPassword,
+        updatePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
