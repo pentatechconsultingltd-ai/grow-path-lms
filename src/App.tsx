@@ -59,21 +59,58 @@ const Corporates = lazy(() => import("./pages/business/Corporates"));
 const Individuals = lazy(() => import("./pages/business/Individuals"));
 
 /**
- * Prefetch the most likely post-login destinations during browser idle time
- * so first navigation never shows a Suspense fallback.
+ * Prefetch lightweight, audience-agnostic routes during idle time.
+ * Role-specific prefetching happens in `RolePrefetcher` once the cached
+ * session resolves, so each user only downloads chunks they actually need.
  */
 const prefetchCommonRoutes = () => {
   const idle: (cb: () => void) => void =
     (window as any).requestIdleCallback?.bind(window) ??
-    ((cb: () => void) => window.setTimeout(cb, 800));
+    ((cb: () => void) => window.setTimeout(cb, 200));
   idle(() => {
-    import("./pages/StudentDashboard");
     import("./pages/Courses");
     import("./pages/CourseDetail");
-    import("./pages/StudentCourses");
-    import("./pages/InstructorDashboard");
-    import("./pages/AdminDashboard");
   });
+};
+
+/**
+ * Role → primary post-login destination. Mapping mirrors `dashboardPathFor`
+ * in AuthContext but is also used to drive idle-time prefetching of the
+ * route component (and its direct children) before any navigation happens.
+ */
+const ROLE_PREFETCH: Record<string, () => Promise<unknown>[]> = {
+  admin: () => [
+    import("./pages/AdminDashboard"),
+    import("./pages/AdminUsers"),
+    import("./pages/AdminCourses"),
+  ],
+  // tenant_admin shares the admin dashboard for now; kept as a separate key
+  // so the mapping stays explicit and easy to split later.
+  tenant_admin: () => [import("./pages/AdminDashboard")],
+  super_admin: () => [import("./pages/AdminDashboard")],
+  instructor: () => [
+    import("./pages/InstructorDashboard"),
+    import("./pages/InstructorCourses"),
+  ],
+  student: () => [
+    import("./pages/StudentDashboard"),
+    import("./pages/StudentCourses"),
+    import("./pages/CourseLearning"),
+  ],
+};
+
+const RolePrefetcher = () => {
+  const { userRole } = useAuth();
+  useEffect(() => {
+    if (!userRole) return;
+    const loader = ROLE_PREFETCH[userRole];
+    if (!loader) return;
+    const idle: (cb: () => void) => void =
+      (window as any).requestIdleCallback?.bind(window) ??
+      ((cb: () => void) => window.setTimeout(cb, 200));
+    idle(() => { loader(); });
+  }, [userRole]);
+  return null;
 };
 
 const App = () => {
@@ -86,6 +123,12 @@ const App = () => {
       <Toaster />
       <Sonner />
       <RouteProgress />
+      <RolePrefetcher />
+      {import.meta.env.DEV && AuthDebugPanel && (
+        <Suspense fallback={null}>
+          <AuthDebugPanel />
+        </Suspense>
+      )}
       <Suspense fallback={null}>
         <Routes>
           {/* Public + student routes with navbar/footer */}
