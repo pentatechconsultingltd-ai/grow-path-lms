@@ -150,6 +150,16 @@ const StudentDashboard = () => {
 
   const completedCount = enrollments.filter((e) => e.completed_at).length;
 
+  const avgProgress = enrollments.length
+    ? Math.round(
+        enrollments.reduce((acc, e) => {
+          const p = progressMap[e.id];
+          if (!p || p.total === 0) return acc;
+          return acc + (p.completed / p.total) * 100;
+        }, 0) / enrollments.length
+      )
+    : 0;
+
   if (loading) {
     return (
       <PageLoading />
@@ -168,7 +178,16 @@ const StudentDashboard = () => {
 
     return (
       <div className="space-y-8">
-        <DashboardHero studentName={displayName} streakDays={streakDays} primaryCourse={primaryCourse} />
+        <DashboardHero
+          studentName={displayName}
+          streakDays={streakDays}
+          primaryCourse={primaryCourse}
+          stats={{
+            enrolled: enrollments.length,
+            certificates: certificateCount,
+            avgProgress,
+          }}
+        />
         <DashboardTabs active={currentTab} />
 
         <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
