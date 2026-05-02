@@ -218,12 +218,9 @@ const StudentDashboard = () => {
         <DashboardHero
           studentName={displayName}
           streakDays={streakDays}
+          xp={xp}
+          levelName={levelName}
           primaryCourse={primaryCourse}
-          stats={{
-            enrolled: enrollments.length,
-            certificates: certificateCount,
-            avgProgress,
-          }}
         />
         <DashboardTabs active={currentTab} />
 
