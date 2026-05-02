@@ -8,22 +8,21 @@ const newsItems = [
 ];
 
 const NewsFeed = () => (
-  <div className="rounded-xl border border-border bg-card shadow-sm">
-    <div className="flex items-center justify-between px-4 pt-4 pb-2">
-      <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+  <div className="w-full max-w-[280px]">
+    <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
+      <h3 className="text-[10px] font-medium uppercase tracking-widest text-primary/70 flex items-center gap-1.5">
         <Newspaper className="h-3.5 w-3.5" />
         News
       </h3>
       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
     </div>
-    <div className="divide-y divide-border max-h-[260px] overflow-y-auto">
+    <div className="divide-y divide-border/60 max-h-[260px] overflow-y-auto">
       {newsItems.map((n) => (
-        <div key={n.title} className="px-4 py-3 hover:bg-muted/50 cursor-pointer transition-colors">
+        <div key={n.title} className="py-2.5 hover:bg-muted/40 cursor-pointer transition-colors -mx-2 px-2 rounded">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-medium text-foreground line-clamp-1">{n.title}</p>
-            <span className="text-[10px] text-muted-foreground whitespace-nowrap">{n.date}</span>
+            <p className="text-xs font-medium text-foreground/90 line-clamp-1">{n.title}</p>
+            <span className="text-[10px] text-muted-foreground whitespace-nowrap tabular-nums">{n.date}</span>
           </div>
-          <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">{n.excerpt}</p>
         </div>
       ))}
     </div>
