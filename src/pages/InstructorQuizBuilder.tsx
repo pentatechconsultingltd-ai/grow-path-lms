@@ -190,26 +190,23 @@ const InstructorQuizBuilder = () => {
         position: editingQuestion ? editingQuestion.position : (quiz?.questions.length ?? 0),
       };
 
-      if (editingQuestion) {
-        await supabase.from("quiz_questions").update(payload).eq("id", editingQuestion.id);
-      } else {
-        await supabase.from("quiz_questions").insert(payload);
-      }
+      const { error } = editingQuestion
+        ? await supabase.from("quiz_questions").update(payload).eq("id", editingQuestion.id)
+        : await supabase.from("quiz_questions").insert(payload);
+      if (error) throw error;
 
       toast({ title: editingQuestion ? "Question Updated" : "Question Added" });
       setQuestionDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save question"), variant: "destructive" });
     }
   };
 
   const deleteQuestion = async (id: string) => {
-    // quiz_questions has no DELETE policy, so we need admin — but instructors should be able to manage their own.
-    // For now we'll try; it may require a migration to add delete policy.
     const { error } = await supabase.from("quiz_questions").delete().eq("id", id);
     if (error) {
-      toast({ title: "Cannot delete", description: "Missing permissions", variant: "destructive" });
+      toast({ title: "Cannot delete", description: mapSupabaseError(error, "delete question"), variant: "destructive" });
       return;
     }
     toast({ title: "Question Deleted" });
