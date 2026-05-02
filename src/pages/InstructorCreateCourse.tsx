@@ -49,6 +49,46 @@ const InstructorCreateCourse = () => {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string>("");
 
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [addCatOpen, setAddCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("courses").select("category");
+      if (!active || !data) return;
+      const fromDb = data.map((r: any) => r.category).filter(Boolean) as string[];
+      const merged = Array.from(new Set([...DEFAULT_CATEGORIES, ...fromDb])).sort((a, b) => a.localeCompare(b));
+      setCategories(merged);
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const handleCategoryChange = (v: string) => {
+    if (v === ADD_NEW_SENTINEL) {
+      setNewCatName("");
+      setAddCatOpen(true);
+      return;
+    }
+    updateField("category", v);
+  };
+
+  const confirmAddCategory = () => {
+    const name = newCatName.trim();
+    if (!name) {
+      toast({ title: "Category name required", variant: "destructive" });
+      return;
+    }
+    const exists = categories.find((c) => c.toLowerCase() === name.toLowerCase());
+    const finalName = exists ?? name;
+    if (!exists) setCategories((prev) => Array.from(new Set([...prev, finalName])).sort((a, b) => a.localeCompare(b)));
+    updateField("category", finalName);
+    setAddCatOpen(false);
+    setNewCatName("");
+    toast({ title: exists ? "Category selected" : "Category added", description: finalName });
+  };
+
   const updateField = (key: string, value: string | number) =>
     setForm((f) => ({ ...f, [key]: value }));
 
