@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,17 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectSeparator } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
-  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award,
+  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle,
 } from "lucide-react";
 
-const categories = [
+const DEFAULT_CATEGORIES = [
   "Web Development", "Mobile Development", "Data Science", "Machine Learning",
   "Business", "Design", "Marketing", "Photography", "Music", "Health & Fitness",
 ];
+
+const ADD_NEW_SENTINEL = "__add_new_category__";
 
 const levels = ["Beginner", "Intermediate", "Advanced"];
 const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
