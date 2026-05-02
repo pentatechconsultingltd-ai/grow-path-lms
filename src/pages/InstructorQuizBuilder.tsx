@@ -130,24 +130,23 @@ const InstructorQuizBuilder = () => {
       return;
     }
     try {
-      if (editingQuiz) {
-        await supabase.from("quizzes").update({
-          title: quizForm.title,
-          lesson_id: quizForm.lesson_id,
-          passing_score: quizForm.passing_score,
-        }).eq("id", editingQuiz.id);
-      } else {
-        await supabase.from("quizzes").insert({
-          title: quizForm.title,
-          lesson_id: quizForm.lesson_id,
-          passing_score: quizForm.passing_score,
-        });
-      }
+      const { error } = editingQuiz
+        ? await supabase.from("quizzes").update({
+            title: quizForm.title,
+            lesson_id: quizForm.lesson_id,
+            passing_score: quizForm.passing_score,
+          }).eq("id", editingQuiz.id)
+        : await supabase.from("quizzes").insert({
+            title: quizForm.title,
+            lesson_id: quizForm.lesson_id,
+            passing_score: quizForm.passing_score,
+          });
+      if (error) throw error;
       toast({ title: editingQuiz ? "Quiz Updated" : "Quiz Created" });
       setQuizDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save quiz"), variant: "destructive" });
     }
   };
 
