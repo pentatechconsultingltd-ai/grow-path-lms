@@ -203,23 +203,26 @@ const InstructorCurriculum = () => {
         position: editingLesson ? editingLesson.position : (mod?.lessons.length ?? 0),
       };
 
-      if (editingLesson) {
-        await supabase.from("lessons").update(payload).eq("id", editingLesson.id);
-      } else {
-        await supabase.from("lessons").insert(payload);
-      }
+      const { error } = editingLesson
+        ? await supabase.from("lessons").update(payload).eq("id", editingLesson.id)
+        : await supabase.from("lessons").insert(payload);
+      if (error) throw error;
 
       toast({ title: editingLesson ? "Lesson Updated" : "Lesson Created" });
       setLessonDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save lesson"), variant: "destructive" });
     }
   };
 
   const deleteLesson = async (id: string) => {
     if (!confirm("Delete this lesson?")) return;
-    await supabase.from("lessons").delete().eq("id", id);
+    const { error } = await supabase.from("lessons").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Delete failed", description: mapSupabaseError(error, "delete lesson"), variant: "destructive" });
+      return;
+    }
     toast({ title: "Lesson Deleted" });
     fetchData();
   };
