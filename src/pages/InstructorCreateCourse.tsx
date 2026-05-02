@@ -225,10 +225,16 @@ const InstructorCreateCourse = () => {
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <Label>Category *</Label>
-              <Select value={form.category} onValueChange={(v) => updateField("category", v)}>
+              <Select value={form.category} onValueChange={handleCategoryChange}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  <SelectSeparator />
+                  <SelectItem value={ADD_NEW_SENTINEL} className="text-primary font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <PlusCircle className="h-4 w-4" /> Add new category…
+                    </span>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
