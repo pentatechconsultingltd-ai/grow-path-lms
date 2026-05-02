@@ -351,6 +351,35 @@ const InstructorCreateCourse = () => {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Add new category dialog */}
+      <Dialog open={addCatOpen} onOpenChange={setAddCatOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add new category</DialogTitle>
+            <DialogDescription>
+              Create a new course category. It will be saved with this course and become available for future courses too.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="new-cat">Category name</Label>
+            <Input
+              id="new-cat"
+              autoFocus
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmAddCategory(); } }}
+              placeholder="e.g. Cybersecurity"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddCatOpen(false)}>Cancel</Button>
+            <Button onClick={confirmAddCategory}>
+              <PlusCircle className="mr-1 h-4 w-4" /> Add category
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
