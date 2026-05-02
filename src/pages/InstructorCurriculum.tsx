@@ -127,37 +127,39 @@ const InstructorCurriculum = () => {
   const saveModule = async () => {
     if (!courseId || !moduleForm.title) return;
     try {
-      if (editingModule) {
-        await supabase.from("modules").update({
-          title: moduleForm.title,
-          description: moduleForm.description || null,
-        }).eq("id", editingModule.id);
-      } else {
-        await supabase.from("modules").insert({
-          course_id: courseId,
-          title: moduleForm.title,
-          description: moduleForm.description || null,
-          position: modules.length,
-        });
-      }
+      const { error } = editingModule
+        ? await supabase.from("modules").update({
+            title: moduleForm.title,
+            description: moduleForm.description || null,
+          }).eq("id", editingModule.id)
+        : await supabase.from("modules").insert({
+            course_id: courseId,
+            title: moduleForm.title,
+            description: moduleForm.description || null,
+            position: modules.length,
+          });
+      if (error) throw error;
       toast({ title: editingModule ? "Module Updated" : "Module Created" });
       setModuleDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save module"), variant: "destructive" });
     }
   };
 
   const deleteModule = async (id: string) => {
     if (!confirm("Delete this module and all its lessons?")) return;
-    // Delete lessons first
-    await supabase.from("lessons").delete().eq("module_id", id);
-    await supabase.from("modules").delete().eq("id", id);
-    toast({ title: "Module Deleted" });
-    fetchData();
+    try {
+      const { error: e1 } = await supabase.from("lessons").delete().eq("module_id", id);
+      if (e1) throw e1;
+      const { error: e2 } = await supabase.from("modules").delete().eq("id", id);
+      if (e2) throw e2;
+      toast({ title: "Module Deleted" });
+      fetchData();
+    } catch (err) {
+      toast({ title: "Delete failed", description: mapSupabaseError(err, "delete module"), variant: "destructive" });
+    }
   };
-
-  // Lesson CRUD
   const openLessonDialog = (moduleId: string, lesson?: Lesson) => {
     setLessonModuleId(moduleId);
     if (lesson) {
