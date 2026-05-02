@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,17 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectSeparator } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
-  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award,
+  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle,
 } from "lucide-react";
 
-const categories = [
+const DEFAULT_CATEGORIES = [
   "Web Development", "Mobile Development", "Data Science", "Machine Learning",
   "Business", "Design", "Marketing", "Photography", "Music", "Health & Fitness",
 ];
+
+const ADD_NEW_SENTINEL = "__add_new_category__";
 
 const levels = ["Beginner", "Intermediate", "Advanced"];
 const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
@@ -46,8 +49,49 @@ const InstructorCreateCourse = () => {
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string>("");
 
+  const [categories, setCategories] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [addCatOpen, setAddCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+
   const updateField = (key: string, value: string | number) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("courses").select("category");
+      if (!active || !data) return;
+      const fromDb = data.map((r: any) => r.category).filter(Boolean) as string[];
+      const merged = Array.from(new Set([...DEFAULT_CATEGORIES, ...fromDb])).sort((a, b) => a.localeCompare(b));
+      setCategories(merged);
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const handleCategoryChange = (v: string) => {
+    if (v === ADD_NEW_SENTINEL) {
+      setNewCatName("");
+      setAddCatOpen(true);
+      return;
+    }
+    updateField("category", v);
+  };
+
+  const confirmAddCategory = () => {
+    const name = newCatName.trim();
+    if (!name) {
+      toast({ title: "Category name required", variant: "destructive" });
+      return;
+    }
+    const exists = categories.find((c) => c.toLowerCase() === name.toLowerCase());
+    const finalName = exists ?? name;
+    if (!exists) setCategories((prev) => Array.from(new Set([...prev, finalName])).sort((a, b) => a.localeCompare(b)));
+    updateField("category", finalName);
+    setAddCatOpen(false);
+    setNewCatName("");
+    toast({ title: exists ? "Category selected" : "Category added", description: finalName });
+  };
+
 
   const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -181,10 +225,16 @@ const InstructorCreateCourse = () => {
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <Label>Category *</Label>
-              <Select value={form.category} onValueChange={(v) => updateField("category", v)}>
+              <Select value={form.category} onValueChange={handleCategoryChange}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  <SelectSeparator />
+                  <SelectItem value={ADD_NEW_SENTINEL} className="text-primary font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <PlusCircle className="h-4 w-4" /> Add new category…
+                    </span>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -301,6 +351,35 @@ const InstructorCreateCourse = () => {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Add new category dialog */}
+      <Dialog open={addCatOpen} onOpenChange={setAddCatOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add new category</DialogTitle>
+            <DialogDescription>
+              Create a new course category. It will be saved with this course and become available for future courses too.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="new-cat">Category name</Label>
+            <Input
+              id="new-cat"
+              autoFocus
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmAddCategory(); } }}
+              placeholder="e.g. Cybersecurity"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddCatOpen(false)}>Cancel</Button>
+            <Button onClick={confirmAddCategory}>
+              <PlusCircle className="mr-1 h-4 w-4" /> Add category
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
