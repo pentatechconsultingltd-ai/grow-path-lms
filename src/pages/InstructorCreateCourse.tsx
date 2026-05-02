@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { requireAuth, mapSupabaseError } from "@/lib/authz";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,7 +116,6 @@ const InstructorCreateCourse = () => {
   ) => setter((prev) => prev.filter((_, i) => i !== index));
 
   const handleSubmit = async (publish: boolean) => {
-    if (!user) return;
     if (!form.title || !form.category) {
       toast({ title: "Missing fields", description: "Title and Category are required.", variant: "destructive" });
       return;
@@ -123,10 +123,17 @@ const InstructorCreateCourse = () => {
 
     setSaving(true);
     try {
+      const ctx = await requireAuth();
+      // Admins or instructors may create courses. Both satisfy RLS:
+      //  - instructor: instructor_id = auth.uid()
+      //  - admin: admin policy allows any instructor_id
+      // eslint-disable-next-line no-console
+      console.debug("[create course] ctx", { userId: ctx.userId, role: ctx.role, publish });
+
       let thumbnailUrl: string | null = null;
       if (thumbnailFile) {
         const ext = thumbnailFile.name.split(".").pop();
-        const path = `thumbnails/${user.id}/${Date.now()}.${ext}`;
+        const path = `thumbnails/${ctx.userId}/${Date.now()}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from("course-content")
           .upload(path, thumbnailFile);
@@ -153,7 +160,7 @@ const InstructorCreateCourse = () => {
           category: form.category,
           level: form.level,
           price: form.price,
-          instructor_id: user.id,
+          instructor_id: ctx.userId,
           is_published: publish,
           thumbnail_url: thumbnailUrl,
         })
@@ -164,8 +171,8 @@ const InstructorCreateCourse = () => {
 
       toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
       navigate(`${basePath}/course/${data.id}/curriculum`);
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "create the course"), variant: "destructive" });
     } finally {
       setSaving(false);
     }

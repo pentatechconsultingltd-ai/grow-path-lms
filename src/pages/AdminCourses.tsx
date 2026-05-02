@@ -22,6 +22,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { PageLoading } from "@/components/ui/skeletons";
+import { requireAuth, mapSupabaseError } from "@/lib/authz";
 
 interface Course {
   id: string;
@@ -98,36 +99,53 @@ const AdminCourses = () => {
     if (!form.title.trim()) { toast({ title: "Title is required", variant: "destructive" }); return; }
     if (!form.instructor_id) { toast({ title: "Select an instructor", variant: "destructive" }); return; }
 
-    const payload = {
-      title: form.title.trim(),
-      description: form.description.trim() || null,
-      category: form.category,
-      level: form.level,
-      price: parseFloat(form.price) || 0,
-      is_published: form.is_published,
-      instructor_id: form.instructor_id,
-    };
+    try {
+      const ctx = await requireAuth();
+      if (!ctx.isAdmin) {
+        toast({ title: "Admin access required", variant: "destructive" });
+        return;
+      }
+      // eslint-disable-next-line no-console
+      console.debug("[admin courses] save", { userId: ctx.userId, role: ctx.role, editing: !!editing });
 
-    if (editing) {
-      const { error } = await supabase.from("courses").update(payload).eq("id", editing.id);
-      if (error) { toast({ title: "Update failed", description: error.message, variant: "destructive" }); return; }
-      toast({ title: "Course updated" });
-    } else {
-      const { error } = await supabase.from("courses").insert(payload);
-      if (error) { toast({ title: "Create failed", description: error.message, variant: "destructive" }); return; }
-      toast({ title: "Course created" });
+      const payload = {
+        title: form.title.trim(),
+        description: form.description.trim() || null,
+        category: form.category,
+        level: form.level,
+        price: parseFloat(form.price) || 0,
+        is_published: form.is_published,
+        instructor_id: form.instructor_id, // admin policy allows any value
+      };
+
+      if (editing) {
+        const { error } = await supabase.from("courses").update(payload).eq("id", editing.id);
+        if (error) throw error;
+        toast({ title: "Course updated" });
+      } else {
+        const { error } = await supabase.from("courses").insert(payload);
+        if (error) throw error;
+        toast({ title: "Course created" });
+      }
+      setDialogOpen(false);
+      fetchCourses();
+    } catch (error) {
+      toast({ title: editing ? "Update failed" : "Create failed", description: mapSupabaseError(error), variant: "destructive" });
     }
-    setDialogOpen(false);
-    fetchCourses();
   };
 
   const handleDelete = async () => {
     if (!deleteId) return;
-    const { error } = await supabase.from("courses").delete().eq("id", deleteId);
-    if (error) { toast({ title: "Delete failed", description: error.message, variant: "destructive" }); return; }
-    toast({ title: "Course deleted" });
-    setDeleteId(null);
-    fetchCourses();
+    try {
+      await requireAuth();
+      const { error } = await supabase.from("courses").delete().eq("id", deleteId);
+      if (error) throw error;
+      toast({ title: "Course deleted" });
+      setDeleteId(null);
+      fetchCourses();
+    } catch (error) {
+      toast({ title: "Delete failed", description: mapSupabaseError(error), variant: "destructive" });
+    }
   };
 
   const togglePublish = async (course: Course) => {

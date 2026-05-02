@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { PageLoading } from "@/components/ui/skeletons";
+import { mapSupabaseError } from "@/lib/authz";
 
 interface UserRow {
   user_id: string;
@@ -77,10 +78,11 @@ const AdminUsers = () => {
       bio: editForm.bio.trim() || null,
     }).eq("user_id", editUser.user_id);
 
-    if (profileErr) { toast({ title: "Update failed", description: profileErr.message, variant: "destructive" }); return; }
+    if (profileErr) { toast({ title: "Update failed", description: mapSupabaseError(profileErr, "update profile"), variant: "destructive" }); return; }
 
     if (editForm.role !== editUser.role) {
-      await supabase.from("user_roles").update({ role: editForm.role as any }).eq("user_id", editUser.user_id);
+      const { error: roleErr } = await supabase.from("user_roles").update({ role: editForm.role as any }).eq("user_id", editUser.user_id);
+      if (roleErr) { toast({ title: "Role update failed", description: mapSupabaseError(roleErr, "update role"), variant: "destructive" }); return; }
     }
 
     toast({ title: "User updated" });
@@ -90,8 +92,10 @@ const AdminUsers = () => {
 
   const handleDelete = async () => {
     if (!deleteUser) return;
-    await supabase.from("user_roles").delete().eq("user_id", deleteUser.user_id);
-    await supabase.from("profiles").delete().eq("user_id", deleteUser.user_id);
+    const { error: e1 } = await supabase.from("user_roles").delete().eq("user_id", deleteUser.user_id);
+    if (e1) { toast({ title: "Delete failed", description: mapSupabaseError(e1, "remove user"), variant: "destructive" }); return; }
+    const { error: e2 } = await supabase.from("profiles").delete().eq("user_id", deleteUser.user_id);
+    if (e2) { toast({ title: "Delete failed", description: mapSupabaseError(e2, "remove user"), variant: "destructive" }); return; }
     toast({ title: "User removed" });
     setDeleteUser(null);
     fetchUsers();

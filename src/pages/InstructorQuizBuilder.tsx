@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { mapSupabaseError } from "@/lib/authz";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,24 +130,23 @@ const InstructorQuizBuilder = () => {
       return;
     }
     try {
-      if (editingQuiz) {
-        await supabase.from("quizzes").update({
-          title: quizForm.title,
-          lesson_id: quizForm.lesson_id,
-          passing_score: quizForm.passing_score,
-        }).eq("id", editingQuiz.id);
-      } else {
-        await supabase.from("quizzes").insert({
-          title: quizForm.title,
-          lesson_id: quizForm.lesson_id,
-          passing_score: quizForm.passing_score,
-        });
-      }
+      const { error } = editingQuiz
+        ? await supabase.from("quizzes").update({
+            title: quizForm.title,
+            lesson_id: quizForm.lesson_id,
+            passing_score: quizForm.passing_score,
+          }).eq("id", editingQuiz.id)
+        : await supabase.from("quizzes").insert({
+            title: quizForm.title,
+            lesson_id: quizForm.lesson_id,
+            passing_score: quizForm.passing_score,
+          });
+      if (error) throw error;
       toast({ title: editingQuiz ? "Quiz Updated" : "Quiz Created" });
       setQuizDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save quiz"), variant: "destructive" });
     }
   };
 
@@ -190,26 +190,23 @@ const InstructorQuizBuilder = () => {
         position: editingQuestion ? editingQuestion.position : (quiz?.questions.length ?? 0),
       };
 
-      if (editingQuestion) {
-        await supabase.from("quiz_questions").update(payload).eq("id", editingQuestion.id);
-      } else {
-        await supabase.from("quiz_questions").insert(payload);
-      }
+      const { error } = editingQuestion
+        ? await supabase.from("quiz_questions").update(payload).eq("id", editingQuestion.id)
+        : await supabase.from("quiz_questions").insert(payload);
+      if (error) throw error;
 
       toast({ title: editingQuestion ? "Question Updated" : "Question Added" });
       setQuestionDialogOpen(false);
       fetchData();
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Error", description: mapSupabaseError(err, "save question"), variant: "destructive" });
     }
   };
 
   const deleteQuestion = async (id: string) => {
-    // quiz_questions has no DELETE policy, so we need admin — but instructors should be able to manage their own.
-    // For now we'll try; it may require a migration to add delete policy.
     const { error } = await supabase.from("quiz_questions").delete().eq("id", id);
     if (error) {
-      toast({ title: "Cannot delete", description: "Missing permissions", variant: "destructive" });
+      toast({ title: "Cannot delete", description: mapSupabaseError(error, "delete question"), variant: "destructive" });
       return;
     }
     toast({ title: "Question Deleted" });
