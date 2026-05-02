@@ -44,6 +44,8 @@ const StudentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
   const [certificateCount, setCertificateCount] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
+  const [completedLessonCount, setCompletedLessonCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -88,6 +90,34 @@ const StudentDashboard = () => {
         .eq("user_id", user.id);
       setCertificateCount(count || 0);
 
+      // Streak: distinct consecutive days (ending today or yesterday) with completed lessons
+      const { data: completedRows } = await supabase
+        .from("lesson_progress")
+        .select("completed_at")
+        .eq("user_id", user.id)
+        .eq("completed", true)
+        .not("completed_at", "is", null)
+        .order("completed_at", { ascending: false })
+        .limit(500);
+
+      setCompletedLessonCount(completedRows?.length || 0);
+
+      const daySet = new Set<string>();
+      (completedRows || []).forEach((r: any) => {
+        if (r.completed_at) daySet.add(new Date(r.completed_at).toDateString());
+      });
+      let streak = 0;
+      const cursor = new Date();
+      // allow today OR yesterday as streak start
+      if (!daySet.has(cursor.toDateString())) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (daySet.has(cursor.toDateString())) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      setStreakDays(streak);
+
       // Lesson progress
       if (enrollments.length > 0) {
         const enrollmentIds = enrollments.map((e) => e.id);
@@ -129,8 +159,15 @@ const StudentDashboard = () => {
   const navigate = useNavigate();
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Student";
 
-  // Compute streak (simple approximation: based on most recent lesson completion days)
-  const streakDays = 7; // TODO: compute from lesson_progress completed_at
+  // Compute streak from lesson_progress completed_at (handled in fetchData)
+
+  // XP: 10 per lesson, 100 per certificate, 50 streak bonus if streak >= 7
+  const xp = completedLessonCount * 10 + certificateCount * 100 + (streakDays >= 7 ? 50 : 0);
+  const levelName =
+    xp >= 2000 ? "Master" :
+    xp >= 1000 ? "Expert" :
+    xp >= 400 ? "Practitioner" :
+    xp >= 100 ? "Scholar" : "Learner";
 
   // Pick primary course = most recent in-progress
   const primaryEnrollment = enrollments.find((e) => !e.completed_at) || enrollments[0];
