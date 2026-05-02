@@ -53,6 +53,9 @@ const InstructorCreateCourse = () => {
   const [addCatOpen, setAddCatOpen] = useState(false);
   const [newCatName, setNewCatName] = useState("");
 
+  const updateField = (key: string, value: string | number) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -89,8 +92,6 @@ const InstructorCreateCourse = () => {
     toast({ title: exists ? "Category selected" : "Category added", description: finalName });
   };
 
-  const updateField = (key: string, value: string | number) =>
-    setForm((f) => ({ ...f, [key]: value }));
 
   const handleThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
