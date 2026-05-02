@@ -106,9 +106,6 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
               </div>
 
               <div className="p-5">
-                <p className="text-[10px] font-medium uppercase tracking-widest text-primary mb-2">
-                  {e.courses.category}
-                </p>
                 <h3 className="font-semibold tracking-tight text-base text-foreground line-clamp-2 mb-2">
                   {e.courses.title}
                 </h3>
@@ -125,9 +122,22 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
                   <Progress value={progress} className="h-1.5 [&>div]:bg-teal" />
                 </div>
 
-                <Button asChild size="sm" variant={status.label === "Completed" ? "outline" : "default"} className="w-full">
+                <Button
+                  asChild
+                  size="sm"
+                  variant={status.label === "Completed" ? "outline" : "default"}
+                  className={
+                    status.label === "Completed"
+                      ? "w-full"
+                      : "w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                  }
+                >
                   <Link to={`/course/${e.course_id}/learn`}>
-                    {getActionLabel(status.label)}
+                    {status.label === "Completed"
+                      ? "View Certificate"
+                      : status.label === "In Progress"
+                      ? "Continue"
+                      : "Start"}
                     <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                   </Link>
                 </Button>

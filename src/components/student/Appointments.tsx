@@ -8,22 +8,24 @@ const appointments = [
 ];
 
 const Appointments = () => (
-  <div className="rounded-xl border border-border bg-card shadow-sm">
-    <div className="flex items-center justify-between px-4 pt-4 pb-2">
-      <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+  <div className="w-full max-w-[280px]">
+    <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
+      <h3 className="text-[10px] font-medium uppercase tracking-widest text-primary/70 flex items-center gap-1.5">
         <CalendarDays className="h-3.5 w-3.5" />
         Appointments
       </h3>
       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
     </div>
-    <div className="divide-y divide-border max-h-[260px] overflow-y-auto">
+    <div className="divide-y divide-border/60 max-h-[260px] overflow-y-auto">
       {appointments.map((a) => (
-        <div key={a.title} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/50 cursor-pointer transition-colors">
-          <CalendarDays className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
-          <div>
-            <p className="text-xs font-medium text-foreground line-clamp-2">{a.title}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">{a.datetime}</p>
+        <div key={a.title} className="flex items-start justify-between gap-2 py-2.5 hover:bg-muted/40 cursor-pointer transition-colors -mx-2 px-2 rounded">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-foreground/90 line-clamp-1">{a.title}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5 tabular-nums">{a.datetime}</p>
           </div>
+          <button className="text-[10px] font-medium text-primary hover:underline shrink-0 mt-0.5">
+            Join
+          </button>
         </div>
       ))}
     </div>
