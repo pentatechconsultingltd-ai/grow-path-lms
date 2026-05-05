@@ -85,14 +85,24 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          created_by: string | null
           description: string | null
           id: string
           instructor_id: string
           is_published: boolean
+          language: string
+          learning_outcomes: string[]
           level: string
           price: number
+          promo_video_url: string | null
           rating: number | null
+          requirements: string[]
+          short_description: string | null
+          status: string
           students_count: number | null
+          subtitle: string | null
+          tags: string[]
+          target_audience: string[]
           thumbnail_url: string | null
           title: string
           updated_at: string
@@ -100,14 +110,24 @@ export type Database = {
         Insert: {
           category: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           instructor_id: string
           is_published?: boolean
+          language?: string
+          learning_outcomes?: string[]
           level?: string
           price?: number
+          promo_video_url?: string | null
           rating?: number | null
+          requirements?: string[]
+          short_description?: string | null
+          status?: string
           students_count?: number | null
+          subtitle?: string | null
+          tags?: string[]
+          target_audience?: string[]
           thumbnail_url?: string | null
           title: string
           updated_at?: string
@@ -115,14 +135,24 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           instructor_id?: string
           is_published?: boolean
+          language?: string
+          learning_outcomes?: string[]
           level?: string
           price?: number
+          promo_video_url?: string | null
           rating?: number | null
+          requirements?: string[]
+          short_description?: string | null
+          status?: string
           students_count?: number | null
+          subtitle?: string | null
+          tags?: string[]
+          target_audience?: string[]
           thumbnail_url?: string | null
           title?: string
           updated_at?: string
