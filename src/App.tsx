@@ -30,6 +30,7 @@ const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const StudentProfile = lazy(() => import("./pages/StudentProfile"));
 const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
 const InstructorCourses = lazy(() => import("./pages/InstructorCourses"));
+const InstructorStudents = lazy(() => import("./pages/InstructorStudents"));
 const InstructorCreateCourse = lazy(() => import("./pages/InstructorCreateCourse"));
 const InstructorCurriculum = lazy(() => import("./pages/InstructorCurriculum"));
 const InstructorQuizBuilder = lazy(() => import("./pages/InstructorQuizBuilder"));
@@ -187,6 +188,7 @@ const App = () => {
           >
             <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
             <Route path="/instructor/courses" element={<InstructorCourses />} />
+            <Route path="/instructor/students" element={<InstructorStudents />} />
             <Route path="/instructor/create-course" element={<InstructorCreateCourse />} />
             <Route path="/instructor/course/:courseId/curriculum" element={<InstructorCurriculum />} />
             <Route path="/instructor/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
