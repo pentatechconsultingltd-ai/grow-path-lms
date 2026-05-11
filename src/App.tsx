@@ -188,6 +188,7 @@ const App = () => {
           >
             <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
             <Route path="/instructor/courses" element={<InstructorCourses />} />
+            <Route path="/instructor/students" element={<InstructorStudents />} />
             <Route path="/instructor/create-course" element={<InstructorCreateCourse />} />
             <Route path="/instructor/course/:courseId/curriculum" element={<InstructorCurriculum />} />
             <Route path="/instructor/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
