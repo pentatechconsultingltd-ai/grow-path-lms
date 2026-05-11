@@ -30,6 +30,7 @@ const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const StudentProfile = lazy(() => import("./pages/StudentProfile"));
 const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
 const InstructorCourses = lazy(() => import("./pages/InstructorCourses"));
+const InstructorStudents = lazy(() => import("./pages/InstructorStudents"));
 const InstructorCreateCourse = lazy(() => import("./pages/InstructorCreateCourse"));
 const InstructorCurriculum = lazy(() => import("./pages/InstructorCurriculum"));
 const InstructorQuizBuilder = lazy(() => import("./pages/InstructorQuizBuilder"));
