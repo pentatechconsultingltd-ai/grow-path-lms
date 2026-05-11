@@ -134,13 +134,13 @@ const InstructorStudents = () => {
     }
     const { data: profs } = await supabase
       .from("profiles")
-      .select("user_id, full_name, email")
+      .select("user_id, full_name")
       .in("user_id", ids);
     setAllStudents(
       (profs || []).map(p => ({
         user_id: p.user_id,
         full_name: p.full_name || "Unnamed",
-        email: (p as any).email ?? null,
+        email: null,
       })),
     );
     setLoading(false);
