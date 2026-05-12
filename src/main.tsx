@@ -47,9 +47,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <TenantProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </TenantProvider>
     </BrowserRouter>
   </QueryClientProvider>
 );
