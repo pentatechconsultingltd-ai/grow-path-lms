@@ -263,7 +263,7 @@ const CourseLearning = () => {
                         <div dangerouslySetInnerHTML={{ __html: currentLesson.content }} />
                       </div>
                     )}
-                    {currentLesson.file_url && (
+                    {currentLesson.file_url && currentLesson.lesson_type !== "video" && (
                       <div className="mt-4">
                         <Button variant="outline" size="sm" asChild>
                           <a href={currentLesson.file_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
