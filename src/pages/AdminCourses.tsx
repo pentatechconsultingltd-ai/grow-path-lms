@@ -160,9 +160,9 @@ const AdminCourses = () => {
         price: parseFloat(form.price) || 0,
         is_published: publish,
         status: publish ? "published" : "draft",
-        // If no instructor assigned, attribute to the admin creator
         instructor_id: form.instructor_id || ctx.userId,
         created_by: ctx.userId,
+        ...(tenant?.id ? { tenant_id: tenant.id } : {}),
       };
       const { data, error } = await supabase
         .from("courses")
