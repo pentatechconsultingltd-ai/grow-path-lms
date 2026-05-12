@@ -180,7 +180,7 @@ const AdminCourses = () => {
     }
   };
 
-  const handleChangeStatus = async (courseId: string, next: "draft" | "published" | "archived") => {
+  const handleChangeStatus = async (courseId: string, next: "draft" | "under_review" | "published" | "archived") => {
     const { error } = await supabase
       .from("courses")
       .update({ status: next, is_published: next === "published" })
