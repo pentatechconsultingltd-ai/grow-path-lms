@@ -35,6 +35,7 @@ const instructorNav: NavItem[] = [
 
 const adminNav: NavItem[] = [
   { label: "Dashboard", icon: Home, href: "/admin/dashboard" },
+  { label: "Tenants", icon: Building2, href: "/admin/tenants" },
   { label: "Users", icon: Users, href: "/admin/users" },
   { label: "Courses", icon: BookOpen, href: "/admin/courses" },
   { label: "Instructors", icon: GraduationCap, href: "/admin/instructors" },

@@ -1,0 +1,307 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, ArrowRight, Building2, Briefcase, HeartHandshake, User, Check, Loader2 } from "lucide-react";
+import { RESERVED_SUBDOMAINS, SLUG_REGEX, TENANT_TYPE_LABEL } from "@/lib/tenant";
+
+type TenantType = "institution" | "corporate" | "ngo" | "individual";
+type Plan = "freemium" | "growth" | "enterprise" | "custom";
+
+const ROOT_DOMAIN = "cloudproject.click";
+
+const TYPE_OPTIONS: { value: TenantType; title: string; desc: string; icon: any }[] = [
+  { value: "institution", title: "Institution", desc: "University, TVET, college", icon: Building2 },
+  { value: "corporate", title: "Corporate", desc: "Employee training, seats", icon: Briefcase },
+  { value: "ngo", title: "NGO / Org", desc: "Community, women-focused, rural", icon: HeartHandshake },
+  { value: "individual", title: "Individual", desc: "Subscription learner portal", icon: User },
+];
+
+const PLAN_OPTIONS: { value: Plan; price: string; seats: string; desc?: string }[] = [
+  { value: "freemium", price: "KES 0", seats: "Up to 50 learners" },
+  { value: "growth", price: "KES 8,500/mo", seats: "Up to 500 learners" },
+  { value: "enterprise", price: "Custom", seats: "Unlimited learners", desc: "Recommended" },
+  { value: "custom", price: "Custom", seats: "Custom seats" },
+];
+
+const STEPS = ["Org type", "Identity", "Subdomain", "Plan & features", "Review"];
+
+const AdminTenantNew = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [type, setType] = useState<TenantType>("institution");
+  const [name, setName] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [brandColor, setBrandColor] = useState("#534AB7");
+  const [slug, setSlug] = useState("");
+  const [customDomain, setCustomDomain] = useState("");
+  const [plan, setPlan] = useState<Plan>("enterprise");
+  const [flags, setFlags] = useState({
+    certificates: true,
+    analytics: true,
+    white_label: true,
+    consulting: false,
+  });
+
+  const slugError = (() => {
+    if (!slug) return null;
+    if (RESERVED_SUBDOMAINS.has(slug.toLowerCase())) return "This subdomain is reserved";
+    if (!SLUG_REGEX.test(slug.toLowerCase())) return "Use lowercase letters, numbers, and hyphens (3–32 chars)";
+    return null;
+  })();
+
+  const canNext = (() => {
+    if (step === 0) return !!type;
+    if (step === 1) return name.trim().length > 1 && /\S+@\S+\.\S+/.test(adminEmail);
+    if (step === 2) return slug && !slugError;
+    if (step === 3) return !!plan;
+    return true;
+  })();
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    const seatMap = { freemium: 50, growth: 500, enterprise: 10000, custom: 100 };
+    const priceMap = { freemium: 0, growth: 8500, enterprise: 48000, custom: 0 };
+    const { data, error } = await supabase
+      .from("tenants")
+      .insert({
+        name,
+        slug: slug.toLowerCase(),
+        type,
+        admin_email: adminEmail,
+        brand_color: brandColor,
+        custom_domain: customDomain || null,
+        plan,
+        seat_limit: seatMap[plan],
+        monthly_amount: priceMap[plan],
+        feature_flags: flags,
+        created_by: user?.id,
+      })
+      .select()
+      .single();
+    setSubmitting(false);
+    if (error) {
+      toast({ title: "Could not create tenant", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Tenant created", description: `${name} is live at ${slug}.${ROOT_DOMAIN}` });
+    navigate(`/admin/tenants/${data.id}`);
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <Button variant="ghost" size="sm" onClick={() => navigate("/admin/tenants")}>
+        <ArrowLeft className="h-4 w-4 mr-1" />Back to tenants
+      </Button>
+
+      {/* Stepper */}
+      <div className="flex items-center justify-between text-xs">
+        {STEPS.map((label, i) => (
+          <div key={label} className="flex-1 flex items-center">
+            <div className={`flex items-center gap-2 ${i === step ? "text-primary font-medium" : i < step ? "text-foreground" : "text-muted-foreground"}`}>
+              <div className={`h-6 w-6 rounded-full flex items-center justify-center text-[10px] ${i === step ? "bg-primary text-primary-foreground" : i < step ? "bg-primary/20 text-primary" : "bg-muted"}`}>
+                {i < step ? <Check className="h-3 w-3" /> : i + 1}
+              </div>
+              <span className="hidden sm:inline">{label}</span>
+            </div>
+            {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border mx-2" />}
+          </div>
+        ))}
+      </div>
+
+      <Card>
+        <CardContent className="p-6">
+          {step === 0 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-bold">What type of organisation is this tenant?</h2>
+                <p className="text-sm text-muted-foreground">This determines the default flow and recommended plan.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {TYPE_OPTIONS.map((opt) => {
+                  const active = type === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => setType(opt.value)}
+                      className={`text-left p-4 rounded-lg border-2 transition-colors ${active ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
+                    >
+                      <opt.icon className={`h-5 w-5 mb-2 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                      <p className="font-semibold">{opt.title}</p>
+                      <p className="text-xs text-muted-foreground">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-bold">Tenant identity</h2>
+                <p className="text-sm text-muted-foreground">Set up the name, admin contact, and branding.</p>
+              </div>
+              <div className="space-y-2">
+                <Label>Organisation name</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Strathmore University" />
+              </div>
+              <div className="space-y-2">
+                <Label>Admin email</Label>
+                <Input type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="admin@strathmore.ac.ke" />
+                <p className="text-xs text-muted-foreground">This person becomes the tenant admin.</p>
+              </div>
+              <div className="space-y-2">
+                <Label>Brand color</Label>
+                <div className="flex items-center gap-3">
+                  <input type="color" value={brandColor} onChange={(e) => setBrandColor(e.target.value)} className="h-10 w-16 rounded border border-input" />
+                  <Input value={brandColor} onChange={(e) => setBrandColor(e.target.value)} className="font-mono w-32" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-bold">Subdomain &amp; white-label</h2>
+                <p className="text-sm text-muted-foreground">Each tenant gets their own branded URL.</p>
+              </div>
+              <div className="space-y-2">
+                <Label>Subdomain</Label>
+                <div className="flex items-center gap-2">
+                  <Input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} placeholder="strathmore" className="font-mono" />
+                  <span className="text-sm text-muted-foreground font-mono">.{ROOT_DOMAIN}</span>
+                </div>
+                {slug && !slugError && (
+                  <p className="text-xs text-muted-foreground">Preview: <span className="font-mono text-foreground">{slug}.{ROOT_DOMAIN}</span></p>
+                )}
+                {slugError && <p className="text-xs text-destructive">{slugError}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label>Custom domain (optional)</Label>
+                <Input value={customDomain} onChange={(e) => setCustomDomain(e.target.value)} placeholder="learn.strathmore.ac.ke" />
+                <p className="text-xs text-muted-foreground">Requires a CNAME record pointing to our platform.</p>
+              </div>
+              <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+                <p className="font-semibold mb-1">How routing works</p>
+                <p className="text-muted-foreground font-mono">
+                  {slug || "yourtenant"}.{ROOT_DOMAIN} → routing middleware → tenant config → branded UI served
+                </p>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-bold">Plan &amp; features</h2>
+                <p className="text-sm text-muted-foreground">Choose the billing plan and toggle individual features.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {PLAN_OPTIONS.map((p) => {
+                  const active = plan === p.value;
+                  return (
+                    <button
+                      key={p.value}
+                      onClick={() => setPlan(p.value)}
+                      className={`text-left p-4 rounded-lg border-2 relative transition-colors ${active ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
+                    >
+                      {p.desc && <Badge className="absolute -top-2 right-2">{p.desc}</Badge>}
+                      <p className="font-semibold capitalize">{p.value}</p>
+                      <p className="text-lg font-bold">{p.price}</p>
+                      <p className="text-xs text-muted-foreground">{p.seats}</p>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm font-semibold">Feature flags</p>
+                {[
+                  { key: "certificates" as const, label: "Certificates & badges", desc: "Issue verified completion certificates" },
+                  { key: "analytics" as const, label: "Analytics dashboard", desc: "Learner progress and engagement metrics" },
+                  { key: "white_label" as const, label: "White-label branding", desc: "Remove platform logo from tenant UI" },
+                  { key: "consulting" as const, label: "Consulting module", desc: "Enable consultant role and project workflows" },
+                ].map((f) => (
+                  <div key={f.key} className="flex items-center justify-between p-3 rounded-lg border">
+                    <div>
+                      <p className="text-sm font-medium">{f.label}</p>
+                      <p className="text-xs text-muted-foreground">{f.desc}</p>
+                    </div>
+                    <Switch checked={flags[f.key]} onCheckedChange={(v) => setFlags((s) => ({ ...s, [f.key]: v }))} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-bold">Review &amp; launch</h2>
+                <p className="text-sm text-muted-foreground">Confirm everything looks right before creating this tenant.</p>
+              </div>
+              <ReviewSection title="Identity" items={[
+                ["Org name", name],
+                ["Admin email", adminEmail],
+                ["Org type", TENANT_TYPE_LABEL[type]],
+                ["Brand color", brandColor],
+              ]} />
+              <ReviewSection title="Subdomain" items={[
+                ["Primary URL", `${slug}.${ROOT_DOMAIN}`],
+                ...(customDomain ? [["Custom domain", customDomain] as [string, string]] : []),
+              ]} />
+              <ReviewSection title="Plan & features" items={[
+                ["Plan", plan],
+                ...Object.entries(flags).map(([k, v]) => [k.replace("_", " "), v ? "On" : "Off"] as [string, string]),
+              ]} />
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="flex justify-between">
+        <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>
+          <ArrowLeft className="h-4 w-4 mr-1" />Back
+        </Button>
+        {step < STEPS.length - 1 ? (
+          <Button disabled={!canNext} onClick={() => setStep(step + 1)}>
+            Next<ArrowRight className="h-4 w-4 ml-1" />
+          </Button>
+        ) : (
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}
+            Create tenant
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ReviewSection = ({ title, items }: { title: string; items: [string, string][] }) => (
+  <div>
+    <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wider mb-2">{title}</p>
+    <div className="rounded-lg border divide-y">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex justify-between p-3 text-sm">
+          <span className="text-muted-foreground capitalize">{k}</span>
+          <span className="font-medium">{v}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+export default AdminTenantNew;

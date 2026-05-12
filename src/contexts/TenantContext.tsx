@@ -1,0 +1,90 @@
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { applyBrandColor, clearBrandColor, resolveTenantSlug } from "@/lib/tenant";
+
+export interface Tenant {
+  id: string;
+  name: string;
+  slug: string;
+  type: "institution" | "corporate" | "ngo" | "individual";
+  status: "active" | "suspended" | "trial";
+  plan: "freemium" | "growth" | "enterprise" | "custom";
+  admin_email: string;
+  custom_domain: string | null;
+  logo_url: string | null;
+  brand_color: string;
+  seat_limit: number;
+  instructor_limit: number;
+  storage_limit_gb: number;
+  feature_flags: {
+    certificates?: boolean;
+    analytics?: boolean;
+    white_label?: boolean;
+    consulting?: boolean;
+  };
+  monthly_amount: number;
+  currency: string;
+  next_renewal: string | null;
+  created_at: string;
+}
+
+interface TenantContextValue {
+  tenant: Tenant | null;
+  loading: boolean;
+  isWhiteLabel: boolean;
+  refresh: () => Promise<void>;
+}
+
+const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+
+export const TenantProvider = ({ children }: { children: ReactNode }) => {
+  const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    const slug = resolveTenantSlug();
+    if (!slug) {
+      setTenant(null);
+      clearBrandColor();
+      setLoading(false);
+      return;
+    }
+    const { data } = await supabase
+      .from("tenants")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (data) {
+      setTenant(data as unknown as Tenant);
+      applyBrandColor(data.brand_color);
+    } else {
+      setTenant(null);
+      clearBrandColor();
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <TenantContext.Provider
+      value={{
+        tenant,
+        loading,
+        isWhiteLabel: !!tenant?.feature_flags?.white_label,
+        refresh: load,
+      }}
+    >
+      {children}
+    </TenantContext.Provider>
+  );
+};
+
+export const useTenant = () => {
+  const ctx = useContext(TenantContext);
+  if (!ctx) throw new Error("useTenant must be used within TenantProvider");
+  return ctx;
+};

@@ -48,6 +48,9 @@ const AdminCourseAssignment = lazy(() => import("./pages/AdminCourseAssignment")
 const AdminInvitations = lazy(() => import("./pages/AdminInvitations"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const AdminDemoRequests = lazy(() => import("./pages/AdminDemoRequests"));
+const AdminTenants = lazy(() => import("./pages/AdminTenants"));
+const AdminTenantNew = lazy(() => import("./pages/AdminTenantNew"));
+const AdminTenantDetail = lazy(() => import("./pages/AdminTenantDetail"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -220,6 +223,9 @@ const App = () => {
             <Route path="/admin/create-course" element={<InstructorCreateCourse />} />
             <Route path="/admin/course/:courseId/curriculum" element={<InstructorCurriculum />} />
             <Route path="/admin/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
+            <Route path="/admin/tenants" element={<AdminTenants />} />
+            <Route path="/admin/tenants/new" element={<AdminTenantNew />} />
+            <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
           <Route

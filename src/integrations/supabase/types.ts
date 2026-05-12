@@ -103,6 +103,7 @@ export type Database = {
           subtitle: string | null
           tags: string[]
           target_audience: string[]
+          tenant_id: string | null
           thumbnail_url: string | null
           title: string
           updated_at: string
@@ -128,6 +129,7 @@ export type Database = {
           subtitle?: string | null
           tags?: string[]
           target_audience?: string[]
+          tenant_id?: string | null
           thumbnail_url?: string | null
           title: string
           updated_at?: string
@@ -153,11 +155,20 @@ export type Database = {
           subtitle?: string | null
           tags?: string[]
           target_audience?: string[]
+          tenant_id?: string | null
           thumbnail_url?: string | null
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "courses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       demo_requests: {
         Row: {
@@ -673,6 +684,7 @@ export type Database = {
           full_name: string | null
           id: string
           is_suspended: boolean
+          tenant_id: string | null
           updated_at: string
           user_id: string
         }
@@ -683,6 +695,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          tenant_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -693,10 +706,19 @@ export type Database = {
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          tenant_id?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       purchases: {
         Row: {
@@ -957,23 +979,138 @@ export type Database = {
         }
         Relationships: []
       }
+      tenant_admins: {
+        Row: {
+          created_at: string
+          id: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_admins_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          admin_email: string
+          billing_cycle: string
+          brand_color: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          custom_domain: string | null
+          feature_flags: Json
+          id: string
+          instructor_limit: number
+          logo_url: string | null
+          monthly_amount: number
+          name: string
+          next_renewal: string | null
+          payment_method: string | null
+          plan: Database["public"]["Enums"]["tenant_plan"]
+          seat_limit: number
+          slug: string
+          status: Database["public"]["Enums"]["tenant_status"]
+          storage_limit_gb: number
+          type: Database["public"]["Enums"]["tenant_type"]
+          updated_at: string
+        }
+        Insert: {
+          admin_email: string
+          billing_cycle?: string
+          brand_color?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          custom_domain?: string | null
+          feature_flags?: Json
+          id?: string
+          instructor_limit?: number
+          logo_url?: string | null
+          monthly_amount?: number
+          name: string
+          next_renewal?: string | null
+          payment_method?: string | null
+          plan?: Database["public"]["Enums"]["tenant_plan"]
+          seat_limit?: number
+          slug: string
+          status?: Database["public"]["Enums"]["tenant_status"]
+          storage_limit_gb?: number
+          type: Database["public"]["Enums"]["tenant_type"]
+          updated_at?: string
+        }
+        Update: {
+          admin_email?: string
+          billing_cycle?: string
+          brand_color?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          custom_domain?: string | null
+          feature_flags?: Json
+          id?: string
+          instructor_limit?: number
+          logo_url?: string | null
+          monthly_amount?: number
+          name?: string
+          next_renewal?: string | null
+          payment_method?: string | null
+          plan?: Database["public"]["Enums"]["tenant_plan"]
+          seat_limit?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["tenant_status"]
+          storage_limit_gb?: number
+          type?: Database["public"]["Enums"]["tenant_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          tenant_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1008,6 +1145,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_tenant_admin: {
+        Args: { _tenant_id: string; _user_id: string }
+        Returns: boolean
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1027,7 +1168,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "student" | "instructor" | "admin"
+      app_role:
+        | "student"
+        | "instructor"
+        | "admin"
+        | "tenant_admin"
+        | "consultant"
       demo_contact_method: "email" | "phone" | "whatsapp"
       demo_request_status:
         | "pending"
@@ -1038,6 +1184,9 @@ export type Database = {
       demo_user_type: "institution" | "ngo" | "corporate" | "individual"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
       notification_type: "course_completed" | "course_inactive" | "general"
+      tenant_plan: "freemium" | "growth" | "enterprise" | "custom"
+      tenant_status: "active" | "suspended" | "trial"
+      tenant_type: "institution" | "corporate" | "ngo" | "individual"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1165,7 +1314,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["student", "instructor", "admin"],
+      app_role: [
+        "student",
+        "instructor",
+        "admin",
+        "tenant_admin",
+        "consultant",
+      ],
       demo_contact_method: ["email", "phone", "whatsapp"],
       demo_request_status: [
         "pending",
@@ -1177,6 +1332,9 @@ export const Constants = {
       demo_user_type: ["institution", "ngo", "corporate", "individual"],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
       notification_type: ["course_completed", "course_inactive", "general"],
+      tenant_plan: ["freemium", "growth", "enterprise", "custom"],
+      tenant_status: ["active", "suspended", "trial"],
+      tenant_type: ["institution", "corporate", "ngo", "individual"],
     },
   },
 } as const
