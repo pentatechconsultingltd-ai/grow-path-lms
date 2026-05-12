@@ -16,6 +16,51 @@ const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const isEmbedUrl = (url: string) =>
   /youtube\.com|youtu\.be|vimeo\.com|player\.vimeo|loom\.com|wistia/i.test(url);
 
+// Convert common video share URLs to their embeddable iframe form.
+const toEmbedSrc = (url: string): string => {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+
+    // YouTube
+    if (host === "youtu.be") {
+      const id = u.pathname.slice(1).split("/")[0];
+      return id ? `https://www.youtube.com/embed/${id}${u.search.replace(/^\?/, "?") || ""}` : url;
+    }
+    if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+      // Already an embed
+      if (u.pathname.startsWith("/embed/")) return url;
+      // Shorts: /shorts/<id>
+      if (u.pathname.startsWith("/shorts/")) {
+        const id = u.pathname.split("/")[2];
+        return id ? `https://www.youtube.com/embed/${id}` : url;
+      }
+      // Watch: /watch?v=<id>
+      const id = u.searchParams.get("v");
+      if (id) {
+        const t = u.searchParams.get("t") || u.searchParams.get("start");
+        const start = t ? `?start=${parseInt(t, 10) || 0}` : "";
+        return `https://www.youtube.com/embed/${id}${start}`;
+      }
+    }
+
+    // Vimeo
+    if (host.endsWith("vimeo.com") && !host.startsWith("player.")) {
+      const id = u.pathname.split("/").filter(Boolean)[0];
+      if (id && /^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}`;
+    }
+
+    // Loom
+    if (host.endsWith("loom.com") && u.pathname.startsWith("/share/")) {
+      const id = u.pathname.split("/")[2];
+      if (id) return `https://www.loom.com/embed/${id}`;
+    }
+  } catch {
+    /* fallthrough */
+  }
+  return url;
+};
+
 const POS_KEY = (id: string) => `lesson-video-pos:${id}`;
 const SPEED_KEY = "lesson-video-speed";
 
