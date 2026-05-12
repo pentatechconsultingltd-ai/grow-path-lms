@@ -263,6 +263,21 @@ const App = () => {
             <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
+          {/* Tenant Admin (separate sidebar/dashboard, scoped to one tenant) */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <TenantAdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/tenant/dashboard" element={<TenantAdminDashboard />} />
+            <Route path="/tenant/users" element={<TenantAdminUsers />} />
+            <Route path="/tenant/courses" element={<TenantAdminCourses />} />
+            <Route path="/tenant/reports" element={<TenantAdminReports />} />
+            <Route path="/tenant/settings" element={<TenantAdminSettings />} />
+          </Route>
+
           <Route
             path="/checkout/:courseId"
             element={
@@ -284,6 +299,7 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </SubdomainGate>
     </TooltipProvider>
   );
 };
