@@ -21,6 +21,10 @@ interface EnrolledCourse {
   course_id: string;
   enrolled_at: string;
   completed_at: string | null;
+  last_accessed_at?: string | null;
+  course_id: string;
+  enrolled_at: string;
+  completed_at: string | null;
   instructor_name?: string;
   courses: {
     id: string;
