@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
-  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle,
+  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle, Send,
 } from "lucide-react";
 
 const DEFAULT_CATEGORIES = [
