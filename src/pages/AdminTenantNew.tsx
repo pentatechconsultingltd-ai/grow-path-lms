@@ -5,16 +5,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { logTenantActivity } from "@/lib/activityLog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, ArrowRight, Building2, Briefcase, HeartHandshake, User, Check, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, Building2, Briefcase, HeartHandshake, User, Check, Loader2, Copy, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { RESERVED_SUBDOMAINS, SLUG_REGEX, TENANT_TYPE_LABEL } from "@/lib/tenant";
 
 type TenantType = "institution" | "corporate" | "ngo" | "individual";
 type Plan = "freemium" | "growth" | "enterprise" | "custom";
+type PwMode = "generated" | "manual";
 
 const ROOT_DOMAIN = "cloudproject.click";
 
@@ -32,7 +34,19 @@ const PLAN_OPTIONS: { value: Plan; price: string; seats: string; desc?: string }
   { value: "custom", price: "Custom", seats: "Custom seats" },
 ];
 
-const STEPS = ["Org type", "Identity", "Subdomain", "Plan & features", "Review"];
+const STEPS = ["Org type", "Identity & access", "Subdomain", "Plan & features", "Review"];
+
+function generatePassword(length = 14) {
+  const upper = "ABCDEFGHJKMNPQRSTUVWXYZ";
+  const lower = "abcdefghjkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#$%&*?";
+  const all = upper + lower + digits + symbols;
+  const pick = (s: string) => s[Math.floor(Math.random() * s.length)];
+  let out = pick(upper) + pick(lower) + pick(digits) + pick(symbols);
+  for (let i = out.length; i < length; i++) out += pick(all);
+  return out.split("").sort(() => Math.random() - 0.5).join("");
+}
 
 const AdminTenantNew = () => {
   const { user } = useAuth();
@@ -44,16 +58,22 @@ const AdminTenantNew = () => {
   const [type, setType] = useState<TenantType>("institution");
   const [name, setName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
+  const [adminName, setAdminName] = useState("");
+  const [pwMode, setPwMode] = useState<PwMode>("generated");
+  const [generatedPw, setGeneratedPw] = useState<string>(generatePassword());
+  const [manualPw, setManualPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [brandColor, setBrandColor] = useState("#534AB7");
   const [slug, setSlug] = useState("");
   const [customDomain, setCustomDomain] = useState("");
   const [plan, setPlan] = useState<Plan>("enterprise");
   const [flags, setFlags] = useState({
-    certificates: true,
-    analytics: true,
-    white_label: true,
-    consulting: false,
+    certificates: true, analytics: true, white_label: true, consulting: false,
   });
+
+  const [resultDialog, setResultDialog] = useState<null | {
+    tenantId: string; email: string; password: string; loginUrl: string; created: boolean;
+  }>(null);
 
   const slugError = (() => {
     if (!slug) return null;
@@ -62,13 +82,20 @@ const AdminTenantNew = () => {
     return null;
   })();
 
+  const passwordValid = pwMode === "generated" ? generatedPw.length >= 8 : manualPw.length >= 8;
+
   const canNext = (() => {
     if (step === 0) return !!type;
-    if (step === 1) return name.trim().length > 1 && /\S+@\S+\.\S+/.test(adminEmail);
+    if (step === 1) return name.trim().length > 1 && /\S+@\S+\.\S+/.test(adminEmail) && passwordValid;
     if (step === 2) return slug && !slugError;
     if (step === 3) return !!plan;
     return true;
   })();
+
+  const copy = (val: string, label = "Copied") => {
+    navigator.clipboard.writeText(val);
+    toast({ title: label });
+  };
 
   const handleSubmit = async () => {
     setSubmitting(true);
@@ -91,16 +118,48 @@ const AdminTenantNew = () => {
       })
       .select()
       .single();
-    setSubmitting(false);
-    if (error) {
-      toast({ title: "Could not create tenant", description: error.message, variant: "destructive" });
+
+    if (error || !data) {
+      setSubmitting(false);
+      toast({ title: "Could not create tenant", description: error?.message, variant: "destructive" });
       return;
     }
+
     await logTenantActivity(data.id, "tenant.created", {
       targetType: "tenant", targetId: data.id, metadata: { name, plan, slug },
     });
-    toast({ title: "Tenant created", description: `${name} is live at ${slug}.${ROOT_DOMAIN}` });
-    navigate(`/admin/tenants/${data.id}`);
+
+    // Provision tenant admin
+    const password = pwMode === "generated" ? generatedPw : manualPw;
+    const { data: provRes, error: provErr } = await supabase.functions.invoke("create-tenant-admin", {
+      body: {
+        tenant_id: data.id,
+        email: adminEmail,
+        full_name: adminName || name,
+        password,
+        mode: pwMode,
+      },
+    });
+
+    setSubmitting(false);
+
+    if (provErr || (provRes as any)?.error) {
+      toast({
+        title: "Tenant created but admin not provisioned",
+        description: (provRes as any)?.error || provErr?.message || "Try again from the tenant detail page.",
+        variant: "destructive",
+      });
+      navigate(`/admin/tenants/${data.id}`);
+      return;
+    }
+
+    setResultDialog({
+      tenantId: data.id,
+      email: (provRes as any).email,
+      password: (provRes as any).password,
+      loginUrl: (provRes as any).login_url,
+      created: (provRes as any).created,
+    });
   };
 
   return (
@@ -152,20 +211,91 @@ const AdminTenantNew = () => {
           )}
 
           {step === 1 && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <h2 className="text-xl font-bold">Tenant identity</h2>
-                <p className="text-sm text-muted-foreground">Set up the name, admin contact, and branding.</p>
+                <h2 className="text-xl font-bold">Identity &amp; tenant admin</h2>
+                <p className="text-sm text-muted-foreground">Set up the org details and provision the tenant admin login in one step.</p>
               </div>
               <div className="space-y-2">
                 <Label>Organisation name</Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Strathmore University" />
               </div>
-              <div className="space-y-2">
-                <Label>Admin email</Label>
-                <Input type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="admin@strathmore.ac.ke" />
-                <p className="text-xs text-muted-foreground">This person becomes the tenant admin.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Tenant admin name</Label>
+                  <Input value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Jane Doe" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Tenant admin email</Label>
+                  <Input type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="admin@strathmore.ac.ke" />
+                </div>
               </div>
+
+              <div className="rounded-lg border p-4 space-y-3 bg-muted/20">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold">Admin password</p>
+                    <p className="text-xs text-muted-foreground">Choose how you'd like to set the first password.</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPwMode("generated")}
+                    className={`text-left p-3 rounded-md border-2 transition-colors ${pwMode === "generated" ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
+                  >
+                    <p className="text-sm font-medium">Generate strong password</p>
+                    <p className="text-xs text-muted-foreground">Recommended — 14 chars, mixed</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPwMode("manual")}
+                    className={`text-left p-3 rounded-md border-2 transition-colors ${pwMode === "manual" ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
+                  >
+                    <p className="text-sm font-medium">Set manually</p>
+                    <p className="text-xs text-muted-foreground">At least 8 characters</p>
+                  </button>
+                </div>
+
+                {pwMode === "generated" ? (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      readOnly
+                      value={showPw ? generatedPw : "•".repeat(generatedPw.length)}
+                      className="font-mono"
+                    />
+                    <Button type="button" variant="outline" size="icon" onClick={() => setShowPw((s) => !s)} title={showPw ? "Hide" : "Show"}>
+                      {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                    <Button type="button" variant="outline" size="icon" onClick={() => setGeneratedPw(generatePassword())} title="Regenerate">
+                      <RefreshCw className="h-4 w-4" />
+                    </Button>
+                    <Button type="button" variant="outline" size="icon" onClick={() => copy(generatedPw, "Password copied")} title="Copy">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type={showPw ? "text" : "password"}
+                      value={manualPw}
+                      onChange={(e) => setManualPw(e.target.value)}
+                      placeholder="At least 8 characters"
+                      className="font-mono"
+                    />
+                    <Button type="button" variant="outline" size="icon" onClick={() => setShowPw((s) => !s)}>
+                      {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                )}
+                {!passwordValid && (
+                  <p className="text-xs text-destructive">Password must be at least 8 characters.</p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  You'll see the final credentials on the next screen — copy them safely. The admin can change their password after first login.
+                </p>
+              </div>
+
               <div className="space-y-2">
                 <Label>Brand color</Label>
                 <div className="flex items-center gap-3">
@@ -258,7 +388,9 @@ const AdminTenantNew = () => {
               </div>
               <ReviewSection title="Identity" items={[
                 ["Org name", name],
+                ["Admin name", adminName || "—"],
                 ["Admin email", adminEmail],
+                ["Password mode", pwMode === "generated" ? "Auto-generated" : "Manually set"],
                 ["Org type", TENANT_TYPE_LABEL[type]],
                 ["Brand color", brandColor],
               ]} />
@@ -286,10 +418,44 @@ const AdminTenantNew = () => {
         ) : (
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}
-            Create tenant
+            Create tenant &amp; admin
           </Button>
         )}
       </div>
+
+      {/* One-time credentials reveal */}
+      <Dialog open={!!resultDialog} onOpenChange={(o) => { if (!o && resultDialog) navigate(`/admin/tenants/${resultDialog.tenantId}`); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Tenant admin {resultDialog?.created ? "created" : "updated"}</DialogTitle>
+            <DialogDescription>
+              Copy these credentials now — the password won't be shown again. Share them securely with the tenant admin.
+            </DialogDescription>
+          </DialogHeader>
+          {resultDialog && (
+            <div className="space-y-3">
+              <CredRow label="Login URL" value={resultDialog.loginUrl} onCopy={() => copy(resultDialog.loginUrl, "URL copied")} />
+              <CredRow label="Email" value={resultDialog.email} onCopy={() => copy(resultDialog.email, "Email copied")} />
+              <CredRow label="Password" value={resultDialog.password} mono onCopy={() => copy(resultDialog.password, "Password copied")} />
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => copy(
+                  `Login: ${resultDialog.loginUrl}\nEmail: ${resultDialog.email}\nPassword: ${resultDialog.password}`,
+                  "All credentials copied"
+                )}
+              >
+                <Copy className="h-4 w-4 mr-1" />Copy all
+              </Button>
+            </div>
+          )}
+          <DialogFooter>
+            <Button onClick={() => resultDialog && navigate(`/admin/tenants/${resultDialog.tenantId}`)}>
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -304,6 +470,18 @@ const ReviewSection = ({ title, items }: { title: string; items: [string, string
           <span className="font-medium">{v}</span>
         </div>
       ))}
+    </div>
+  </div>
+);
+
+const CredRow = ({ label, value, mono, onCopy }: { label: string; value: string; mono?: boolean; onCopy: () => void }) => (
+  <div>
+    <Label className="text-xs">{label}</Label>
+    <div className="flex items-center gap-2 mt-1">
+      <Input readOnly value={value} className={mono ? "font-mono" : ""} />
+      <Button type="button" variant="outline" size="icon" onClick={onCopy}>
+        <Copy className="h-4 w-4" />
+      </Button>
     </div>
   </div>
 );
