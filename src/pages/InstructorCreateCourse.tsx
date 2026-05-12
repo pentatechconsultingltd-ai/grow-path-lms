@@ -122,14 +122,15 @@ const InstructorCreateCourse = () => {
       return;
     }
 
+    // Instructors cannot publish — coerce to draft/under_review
+    const effectivePublish = isAdmin ? publish : false;
+    const submitForReview = !isAdmin && publish;
+
     setSaving(true);
     try {
       const ctx = await requireAuth();
-      // Admins or instructors may create courses. Both satisfy RLS:
-      //  - instructor: instructor_id = auth.uid()
-      //  - admin: admin policy allows any instructor_id
       // eslint-disable-next-line no-console
-      console.debug("[create course] ctx", { userId: ctx.userId, role: ctx.role, publish });
+      console.debug("[create course] ctx", { userId: ctx.userId, role: ctx.role, publish: effectivePublish, submitForReview });
 
       let thumbnailUrl: string | null = null;
       if (thumbnailFile) {
@@ -153,24 +154,38 @@ const InstructorCreateCourse = () => {
           : "",
       ].join("");
 
+      const status = effectivePublish ? "published" : submitForReview ? "under_review" : "draft";
+
       const { data, error } = await supabase
         .from("courses")
         .insert({
           title: form.title,
+          subtitle: form.subtitle || null,
+          short_description: form.shortDescription || null,
           description: fullDescription || form.shortDescription,
           category: form.category,
           level: form.level,
-          price: form.price,
+          language: form.language,
+          price: isAdmin ? form.price : 0,
           instructor_id: ctx.userId,
-          is_published: publish,
+          created_by: ctx.userId,
+          is_published: effectivePublish,
+          status,
           thumbnail_url: thumbnailUrl,
+          learning_outcomes: learningOutcomes.filter(Boolean),
+          tags: skills.filter(Boolean),
         })
         .select("id")
         .single();
 
       if (error) throw error;
 
-      toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
+      const successTitle = effectivePublish
+        ? "Course Published!"
+        : submitForReview
+          ? "Submitted for Review"
+          : "Draft Saved";
+      toast({ title: successTitle, description: "Your course has been created." });
       navigate(`${basePath}/course/${data.id}/curriculum`);
     } catch (err) {
       toast({ title: "Error", description: mapSupabaseError(err, "create the course"), variant: "destructive" });
