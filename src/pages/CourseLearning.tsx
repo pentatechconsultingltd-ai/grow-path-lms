@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import LessonDiscussion from "@/components/learning/LessonDiscussion";
 import LessonQuiz from "@/components/learning/LessonQuiz";
 import LessonResources from "@/components/learning/LessonResources";
+import VideoPlayer from "@/components/learning/VideoPlayer";
 import CertificateGenerator from "@/components/learning/CertificateGenerator";
 import { PageLoading } from "@/components/ui/skeletons";
 
