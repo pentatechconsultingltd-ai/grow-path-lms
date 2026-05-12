@@ -14,7 +14,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, ExternalLink, Save, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity, Copy, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 import { logTenantActivity } from "@/lib/activityLog";
@@ -30,6 +31,11 @@ const AdminTenantDetail = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [stats, setStats] = useState({ learners: 0, instructors: 0, courses: 0 });
+  const [regenerating, setRegenerating] = useState(false);
+  const [credentialDialog, setCredentialDialog] = useState<null | {
+    email: string; password: string; loginUrl: string; created: boolean;
+  }>(null);
+  const [activityVersion, setActivityVersion] = useState(0);
 
   useEffect(() => { load(); }, [id]);
 
@@ -80,6 +86,56 @@ const AdminTenantDetail = () => {
 
   const suspend = () => update({ status: tenant?.status === "active" ? "suspended" : "active" });
 
+  const copyText = (val: string, label = "Copied") => {
+    navigator.clipboard.writeText(val);
+    toast({ title: label });
+  };
+
+  const regeneratePassword = async () => {
+    if (!tenant) return;
+    setRegenerating(true);
+    const { data, error } = await supabase.functions.invoke("create-tenant-admin", {
+      body: {
+        tenant_id: tenant.id,
+        email: tenant.admin_email,
+        full_name: tenant.name,
+        mode: "generated",
+      },
+    });
+    setRegenerating(false);
+    if (error || (data as any)?.error) {
+      toast({
+        title: "Could not regenerate password",
+        description: (data as any)?.error || error?.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    setCredentialDialog({
+      email: (data as any).email,
+      password: (data as any).password,
+      loginUrl: (data as any).login_url,
+      created: (data as any).created,
+    });
+    setActivityVersion((v) => v + 1);
+  };
+
+  const sendResetEmail = async () => {
+    if (!tenant) return;
+    const { error } = await supabase.auth.resetPasswordForEmail(tenant.admin_email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast({ title: "Could not send", description: error.message, variant: "destructive" });
+      return;
+    }
+    await logTenantActivity(tenant.id, "tenant_admin.reset_email_sent", {
+      targetType: "user", metadata: { email: tenant.admin_email },
+    });
+    toast({ title: "Reset link sent", description: tenant.admin_email });
+    setActivityVersion((v) => v + 1);
+  };
+
   if (loading || !tenant) return <div className="flex justify-center py-16"><PageLoading /></div>;
 
   const seatPct = Math.min(100, Math.round((stats.learners / tenant.seat_limit) * 100));
@@ -128,11 +184,12 @@ const AdminTenantDetail = () => {
       </div>
 
       <Tabs defaultValue="overview">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="branding">Branding &amp; domain</TabsTrigger>
           <TabsTrigger value="plan">Plan &amp; billing</TabsTrigger>
           <TabsTrigger value="features">Features</TabsTrigger>
+          <TabsTrigger value="access"><ShieldCheck className="h-3 w-3 mr-1" />Admin access</TabsTrigger>
           <TabsTrigger value="activity"><Activity className="h-3 w-3 mr-1" />Activity</TabsTrigger>
           <TabsTrigger value="danger">Danger zone</TabsTrigger>
         </TabsList>
@@ -255,8 +312,72 @@ const AdminTenantDetail = () => {
           </Card>
         </TabsContent>
 
+        <TabsContent value="access" className="space-y-4 mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Tenant admin access</CardTitle>
+              <CardDescription>
+                Manage credentials for <span className="font-mono">{tenant.admin_email}</span>.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="rounded-lg border p-4 flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-md">
+                  <p className="text-sm font-medium flex items-center gap-2">
+                    <RefreshCw className="h-4 w-4" />Regenerate password
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Generates a new strong password for this admin (same email). The current password
+                    stops working immediately. You'll see the new password once — copy it before closing.
+                  </p>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button size="sm" disabled={regenerating}>
+                      {regenerating ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+                      Regenerate password
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Regenerate admin password?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will immediately replace the password for <strong>{tenant.admin_email}</strong>.
+                        Their existing sessions will continue to work, but they will need the new password to sign in again.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={regeneratePassword}>Regenerate</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+
+              <div className="rounded-lg border p-4 flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-md">
+                  <p className="text-sm font-medium flex items-center gap-2">
+                    <KeyRound className="h-4 w-4" />Send password reset email
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Lets the admin choose their own new password via the standard "forgot password" link.
+                    Use this if you'd rather not handle the password yourself.
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" onClick={sendResetEmail}>
+                  <KeyRound className="h-3 w-3 mr-1" />Send reset link
+                </Button>
+              </div>
+
+              <div className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
+                Login URL: <span className="font-mono text-foreground">https://{tenant.slug}.{ROOT_DOMAIN}/login</span>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="activity" className="space-y-4 mt-4">
-          <ActivityLog tenantId={tenant.id} />
+          <ActivityLog tenantId={tenant.id} version={activityVersion} />
         </TabsContent>
 
         <TabsContent value="danger" className="space-y-4 mt-4">
@@ -272,20 +393,6 @@ const AdminTenantDetail = () => {
                 button={
                   <Button variant="outline" size="sm" onClick={suspend}>
                     {tenant.status === "active" ? <><Pause className="h-3 w-3 mr-1" />Suspend</> : <><Play className="h-3 w-3 mr-1" />Reactivate</>}
-                  </Button>
-                }
-              />
-              <DangerRow
-                label="Force admin password reset"
-                desc="Sends a reset link to the tenant admin email."
-                button={
-                  <Button variant="outline" size="sm" onClick={async () => {
-                    await supabase.auth.resetPasswordForEmail(tenant.admin_email, {
-                      redirectTo: `${window.location.origin}/reset-password`,
-                    });
-                    toast({ title: "Reset link sent", description: tenant.admin_email });
-                  }}>
-                    <KeyRound className="h-3 w-3 mr-1" />Reset admin
                   </Button>
                 }
               />
@@ -324,6 +431,38 @@ const AdminTenantDetail = () => {
           <Loader2 className="h-3 w-3 animate-spin" />Saving…
         </div>
       )}
+
+      {/* One-time credential reveal dialog */}
+      <Dialog open={!!credentialDialog} onOpenChange={(o) => { if (!o) setCredentialDialog(null); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>New password generated</DialogTitle>
+            <DialogDescription>
+              Copy these credentials now — the password won't be shown again. Share them securely with the tenant admin.
+            </DialogDescription>
+          </DialogHeader>
+          {credentialDialog && (
+            <div className="space-y-3">
+              <CredRow label="Login URL" value={credentialDialog.loginUrl} onCopy={() => copyText(credentialDialog.loginUrl, "URL copied")} />
+              <CredRow label="Email" value={credentialDialog.email} onCopy={() => copyText(credentialDialog.email, "Email copied")} />
+              <CredRow label="New password" value={credentialDialog.password} mono onCopy={() => copyText(credentialDialog.password, "Password copied")} />
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => copyText(
+                  `Login: ${credentialDialog.loginUrl}\nEmail: ${credentialDialog.email}\nPassword: ${credentialDialog.password}`,
+                  "All credentials copied"
+                )}
+              >
+                <Copy className="h-4 w-4 mr-1" />Copy all
+              </Button>
+            </div>
+          )}
+          <DialogFooter>
+            <Button onClick={() => setCredentialDialog(null)}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -352,6 +491,18 @@ const DangerRow = ({ label, desc, button }: { label: string; desc: string; butto
   </div>
 );
 
+const CredRow = ({ label, value, mono, onCopy }: { label: string; value: string; mono?: boolean; onCopy: () => void }) => (
+  <div>
+    <Label className="text-xs">{label}</Label>
+    <div className="flex items-center gap-2 mt-1">
+      <Input readOnly value={value} className={mono ? "font-mono" : ""} />
+      <Button type="button" variant="outline" size="icon" onClick={onCopy}>
+        <Copy className="h-4 w-4" />
+      </Button>
+    </div>
+  </div>
+);
+
 interface ActivityRow {
   id: string;
   action: string;
@@ -361,42 +512,95 @@ interface ActivityRow {
   created_at: string;
 }
 
-const ActivityLog = ({ tenantId }: { tenantId: string }) => {
+const ACTION_LABEL: Record<string, { label: string; icon: any; tone: string }> = {
+  "tenant.created": { label: "Tenant created", icon: UserPlus, tone: "text-emerald-600" },
+  "tenant.updated": { label: "Tenant settings updated", icon: Activity, tone: "text-muted-foreground" },
+  "tenant.deleted": { label: "Tenant deleted", icon: Trash2, tone: "text-destructive" },
+  "tenant_admin.created": { label: "Tenant admin created", icon: UserPlus, tone: "text-emerald-600" },
+  "tenant_admin.password_reset": { label: "Admin password regenerated", icon: RefreshCw, tone: "text-orange-600" },
+  "tenant_admin.reset_email_sent": { label: "Password reset email sent", icon: KeyRound, tone: "text-blue-600" },
+};
+
+const ActivityLog = ({ tenantId, version }: { tenantId: string; version: number }) => {
   const [rows, setRows] = useState<ActivityRow[]>([]);
+  const [actors, setActors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "credentials">("all");
+
   useEffect(() => {
     (async () => {
+      setLoading(true);
       const { data } = await supabase
         .from("tenant_activity_log")
         .select("id, action, actor_id, target_type, metadata, created_at")
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false })
-        .limit(100);
-      setRows((data as ActivityRow[]) || []);
+        .limit(200);
+      const list = (data as ActivityRow[]) || [];
+      setRows(list);
+
+      const ids = Array.from(new Set(list.map((r) => r.actor_id).filter(Boolean))) as string[];
+      if (ids.length) {
+        const { data: profs } = await supabase
+          .from("profiles").select("user_id, full_name").in("user_id", ids);
+        const map: Record<string, string> = {};
+        (profs || []).forEach((p: any) => { map[p.user_id] = p.full_name || "—"; });
+        setActors(map);
+      } else {
+        setActors({});
+      }
       setLoading(false);
     })();
-  }, [tenantId]);
+  }, [tenantId, version]);
+
+  const filtered = filter === "credentials"
+    ? rows.filter((r) => r.action.startsWith("tenant_admin."))
+    : rows;
+
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Recent activity</CardTitle></CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+        <div>
+          <CardTitle className="text-base">Activity log</CardTitle>
+          <CardDescription>Audit trail of admin actions including credential changes.</CardDescription>
+        </div>
+        <div className="flex gap-1">
+          <Button size="sm" variant={filter === "all" ? "default" : "outline"} onClick={() => setFilter("all")}>All</Button>
+          <Button size="sm" variant={filter === "credentials" ? "default" : "outline"} onClick={() => setFilter("credentials")}>
+            Credentials
+          </Button>
+        </div>
+      </CardHeader>
       <CardContent>
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : rows.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No activity yet.</p>
         ) : (
           <div className="divide-y">
-            {rows.map((r) => (
-              <div key={r.id} className="py-2 flex items-center justify-between text-sm">
-                <div>
-                  <p className="font-mono text-xs">{r.action}</p>
-                  {r.target_type && (
-                    <p className="text-xs text-muted-foreground">on {r.target_type}</p>
-                  )}
+            {filtered.map((r) => {
+              const meta = ACTION_LABEL[r.action] ?? { label: r.action, icon: Activity, tone: "text-muted-foreground" };
+              const Icon = meta.icon;
+              const actor = r.actor_id ? actors[r.actor_id] || "Unknown user" : "System";
+              const targetEmail = (r.metadata as any)?.email;
+              return (
+                <div key={r.id} className="py-3 flex items-start justify-between gap-3 text-sm">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${meta.tone}`} />
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{meta.label}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        by <span className="text-foreground">{actor}</span>
+                        {targetEmail && <> · target <span className="font-mono">{targetEmail}</span></>}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground whitespace-nowrap">
+                    {new Date(r.created_at).toLocaleString()}
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>
