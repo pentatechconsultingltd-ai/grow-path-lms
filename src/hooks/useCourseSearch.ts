@@ -10,6 +10,7 @@ import {
   searchCourses,
 } from "@/lib/searchService";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
 
 interface UseCourseSearchOptions {
   query: string;
@@ -29,6 +30,7 @@ export const useCourseSearch = ({
   enabled = true,
 }: UseCourseSearchOptions) => {
   const { user } = useAuth();
+  const { tenant } = useTenant();
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const lastRecordedRef = useRef<string>("");
 
@@ -38,8 +40,8 @@ export const useCourseSearch = ({
   }, [query, debounceMs]);
 
   const params: SearchParams = useMemo(
-    () => ({ query: debouncedQuery, filters, page, perPage }),
-    [debouncedQuery, filters, page, perPage]
+    () => ({ query: debouncedQuery, filters, page, perPage, tenantId: tenant?.id ?? null }),
+    [debouncedQuery, filters, page, perPage, tenant?.id]
   );
 
   const cacheKey = buildCacheKey(params);
