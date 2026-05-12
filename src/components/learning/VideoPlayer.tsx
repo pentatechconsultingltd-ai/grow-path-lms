@@ -79,7 +79,7 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
     return (
       <div className="mx-auto max-w-5xl aspect-video bg-black">
         <iframe
-          src={src}
+          src={toEmbedSrc(src)}
           className="w-full h-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
