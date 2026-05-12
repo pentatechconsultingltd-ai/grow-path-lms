@@ -351,6 +351,7 @@ export type Database = {
           course_id: string
           enrolled_at: string
           id: string
+          last_accessed_at: string | null
           user_id: string
         }
         Insert: {
@@ -358,6 +359,7 @@ export type Database = {
           course_id: string
           enrolled_at?: string
           id?: string
+          last_accessed_at?: string | null
           user_id: string
         }
         Update: {
@@ -365,6 +367,7 @@ export type Database = {
           course_id?: string
           enrolled_at?: string
           id?: string
+          last_accessed_at?: string | null
           user_id?: string
         }
         Relationships: [

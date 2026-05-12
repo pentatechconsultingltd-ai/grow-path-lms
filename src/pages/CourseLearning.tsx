@@ -82,6 +82,13 @@ const CourseLearning = () => {
       }
       setEnrollment(enrollData);
 
+      // Stamp last accessed for "Continue" on dashboard
+      supabase
+        .from("enrollments")
+        .update({ last_accessed_at: new Date().toISOString() })
+        .eq("id", enrollData.id)
+        .then(() => {});
+
       const { data: profileData } = await supabase
         .from("profiles")
         .select("full_name")
