@@ -10,6 +10,8 @@ export interface SearchParams {
   filters: SearchFilters;
   page: number;
   perPage: number;
+  /** When set, restrict results to this tenant (and shared/no-tenant courses). */
+  tenantId?: string | null;
 }
 
 export interface CourseSearchRow {
@@ -52,6 +54,7 @@ export const buildCacheKey = (p: SearchParams): string =>
     l: p.filters.level || "all",
     page: p.page,
     pp: p.perPage,
+    t: p.tenantId || "platform",
   });
 
 const readLocalCache = (key: string): CacheEntry | null => {
@@ -122,6 +125,12 @@ export const searchCourses = async (p: SearchParams): Promise<SearchResult> => {
     }
     if (p.filters.level && p.filters.level !== "all") {
       query = query.eq("level", p.filters.level);
+    }
+    // Tenant scoping: when on a tenant subdomain, show that tenant's courses
+    // PLUS shared platform courses (tenant_id IS NULL). On the root site
+    // (tenantId not provided), show everything that's published.
+    if (p.tenantId) {
+      query = query.or(`tenant_id.eq.${p.tenantId},tenant_id.is.null`);
     }
 
     query = query.order("created_at", { ascending: false }).range(from, to);

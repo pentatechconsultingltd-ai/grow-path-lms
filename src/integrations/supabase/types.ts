@@ -979,6 +979,42 @@ export type Database = {
         }
         Relationships: []
       }
+      tenant_activity_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          target_id: string | null
+          target_type: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          target_id?: string | null
+          target_type?: string | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          target_id?: string | null
+          target_type?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       tenant_admins: {
         Row: {
           created_at: string
@@ -1149,6 +1185,16 @@ export type Database = {
         Args: { _tenant_id: string; _user_id: string }
         Returns: boolean
       }
+      log_tenant_activity: {
+        Args: {
+          _action: string
+          _metadata?: Json
+          _target_id?: string
+          _target_type?: string
+          _tenant_id: string
+        }
+        Returns: string
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -1166,6 +1212,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      user_tenant_id: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       app_role:

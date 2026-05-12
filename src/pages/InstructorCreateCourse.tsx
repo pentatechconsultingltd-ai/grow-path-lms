@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { requireAuth, mapSupabaseError } from "@/lib/authz";
@@ -29,6 +30,7 @@ const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
 
 const InstructorCreateCourse = () => {
   const { user, userRole } = useAuth();
+  const { tenant } = useTenant();
   const navigate = useNavigate();
   const location = useLocation();
   const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
@@ -174,6 +176,7 @@ const InstructorCreateCourse = () => {
           thumbnail_url: thumbnailUrl,
           learning_outcomes: learningOutcomes.filter(Boolean),
           tags: skills.filter(Boolean),
+          ...(tenant?.id ? { tenant_id: tenant.id } : {}),
         })
         .select("id")
         .single();

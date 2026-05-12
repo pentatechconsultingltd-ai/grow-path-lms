@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { PageLoading } from "@/components/ui/skeletons";
 import { requireAuth, mapSupabaseError } from "@/lib/authz";
+import { useTenant } from "@/contexts/TenantContext";
 import CourseNameLink from "@/components/courses/CourseNameLink";
 import CourseThumbnail from "@/components/courses/CourseThumbnail";
 import InstructorCell from "@/components/courses/InstructorCell";
@@ -55,6 +56,7 @@ const levels = ["Beginner", "Intermediate", "Advanced"];
 
 const AdminCourses = () => {
   const navigate = useNavigate();
+  const { tenant } = useTenant();
   const [courses, setCourses] = useState<CourseRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -74,10 +76,12 @@ const AdminCourses = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const fetchCourses = async () => {
-    const { data } = await supabase
+    let q = supabase
       .from("courses")
-      .select("id, title, subtitle, category, level, price, status, is_published, students_count, thumbnail_url, instructor_id, created_by")
+      .select("id, title, subtitle, category, level, price, status, is_published, students_count, thumbnail_url, instructor_id, created_by, tenant_id")
       .order("created_at", { ascending: false });
+    if (tenant?.id) q = q.eq("tenant_id", tenant.id);
+    const { data } = await q;
     if (!data) { setLoading(false); return; }
 
     const userIds = Array.from(new Set([
@@ -122,7 +126,7 @@ const AdminCourses = () => {
     setInstructors((profiles || []).map((p) => ({ user_id: p.user_id, full_name: p.full_name || "Unnamed" })));
   };
 
-  useEffect(() => { fetchCourses(); fetchInstructors(); }, []);
+  useEffect(() => { fetchCourses(); fetchInstructors(); }, [tenant?.id]);
 
   const openQuickAdd = () => {
     setForm({
@@ -156,9 +160,9 @@ const AdminCourses = () => {
         price: parseFloat(form.price) || 0,
         is_published: publish,
         status: publish ? "published" : "draft",
-        // If no instructor assigned, attribute to the admin creator
         instructor_id: form.instructor_id || ctx.userId,
         created_by: ctx.userId,
+        ...(tenant?.id ? { tenant_id: tenant.id } : {}),
       };
       const { data, error } = await supabase
         .from("courses")

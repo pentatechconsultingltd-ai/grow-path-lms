@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { logTenantActivity } from "@/lib/activityLog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -95,6 +96,9 @@ const AdminTenantNew = () => {
       toast({ title: "Could not create tenant", description: error.message, variant: "destructive" });
       return;
     }
+    await logTenantActivity(data.id, "tenant.created", {
+      targetType: "tenant", targetId: data.id, metadata: { name, plan, slug },
+    });
     toast({ title: "Tenant created", description: `${name} is live at ${slug}.${ROOT_DOMAIN}` });
     navigate(`/admin/tenants/${data.id}`);
   };
