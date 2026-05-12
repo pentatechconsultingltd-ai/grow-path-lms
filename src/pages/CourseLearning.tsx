@@ -208,23 +208,34 @@ const CourseLearning = () => {
           {currentLesson ? (
             <>
               {/* Video */}
-              <div className="bg-black">
-                {currentLesson.video_url ? (
-                  <VideoPlayer
-                    src={currentLesson.video_url}
-                    lessonId={currentLesson.id}
-                    title={currentLesson.title}
-                    onCompleteThreshold={() => markLessonComplete(currentLesson.id)}
-                  />
-                ) : (
-                  <div className="mx-auto max-w-5xl aspect-video flex items-center justify-center">
-                    <div className="text-center text-white/60">
-                      <BookOpen className="h-12 w-12 mx-auto mb-2" />
-                      <p className="text-sm">Text Lesson</p>
-                    </div>
+              {(() => {
+                const isVideoFile = (u?: string | null) =>
+                  !!u && (/\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(u) ||
+                  /youtube\.com|youtu\.be|vimeo\.com|player\.vimeo|loom\.com|wistia/i.test(u));
+                const videoSrc =
+                  currentLesson.video_url ||
+                  (currentLesson.lesson_type === "video" ? currentLesson.file_url : null) ||
+                  (isVideoFile(currentLesson.file_url) ? currentLesson.file_url : null);
+                return (
+                  <div className="bg-black">
+                    {videoSrc ? (
+                      <VideoPlayer
+                        src={videoSrc}
+                        lessonId={currentLesson.id}
+                        title={currentLesson.title}
+                        onCompleteThreshold={() => markLessonComplete(currentLesson.id)}
+                      />
+                    ) : (
+                      <div className="mx-auto max-w-5xl aspect-video flex items-center justify-center">
+                        <div className="text-center text-white/60">
+                          <BookOpen className="h-12 w-12 mx-auto mb-2" />
+                          <p className="text-sm">Text Lesson</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                );
+              })()}
 
               {/* Lesson info + tabs */}
               <div className="p-4 md:p-6 max-w-5xl mx-auto w-full">
