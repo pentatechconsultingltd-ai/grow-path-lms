@@ -1,0 +1,2 @@
+ALTER TABLE public.lessons DROP CONSTRAINT IF EXISTS lessons_lesson_type_check;
+ALTER TABLE public.lessons ADD CONSTRAINT lessons_lesson_type_check CHECK (lesson_type = ANY (ARRAY['video'::text,'text'::text,'file'::text,'pdf'::text,'audio'::text,'quiz'::text,'live'::text]));
