@@ -14,9 +14,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, ExternalLink, Save, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play } from "lucide-react";
+import { ArrowLeft, ExternalLink, Save, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity } from "lucide-react";
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
+import { logTenantActivity } from "@/lib/activityLog";
 import type { Tenant } from "@/contexts/TenantContext";
 
 const ROOT_DOMAIN = "cloudproject.click";
@@ -56,10 +57,18 @@ const AdminTenantDetail = () => {
       return;
     }
     setTenant({ ...tenant, ...patch });
+    await logTenantActivity(tenant.id, "tenant.updated", {
+      targetType: "tenant", targetId: tenant.id, metadata: { fields: Object.keys(patch) },
+    });
     toast({ title: "Saved" });
   };
 
   const remove = async () => {
+    if (tenant) {
+      await logTenantActivity(tenant.id, "tenant.deleted", {
+        targetType: "tenant", targetId: tenant.id, metadata: { name: tenant.name },
+      });
+    }
     const { error } = await supabase.from("tenants").delete().eq("id", id!);
     if (error) {
       toast({ title: "Delete failed", description: error.message, variant: "destructive" });
@@ -124,6 +133,7 @@ const AdminTenantDetail = () => {
           <TabsTrigger value="branding">Branding &amp; domain</TabsTrigger>
           <TabsTrigger value="plan">Plan &amp; billing</TabsTrigger>
           <TabsTrigger value="features">Features</TabsTrigger>
+          <TabsTrigger value="activity"><Activity className="h-3 w-3 mr-1" />Activity</TabsTrigger>
           <TabsTrigger value="danger">Danger zone</TabsTrigger>
         </TabsList>
 
