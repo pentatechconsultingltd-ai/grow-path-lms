@@ -171,7 +171,13 @@ const StudentDashboard = () => {
     xp >= 100 ? "Scholar" : "Learner";
 
   // Pick primary course = most recent in-progress
-  const primaryEnrollment = enrollments.find((e) => !e.completed_at) || enrollments[0];
+  const tsOf = (e: EnrolledCourse) =>
+    new Date(e.last_accessed_at || e.enrolled_at).getTime();
+  const sortedByRecent = [...enrollments].sort((a, b) => tsOf(b) - tsOf(a));
+  const primaryEnrollment =
+    sortedByRecent.find((e) => e.last_accessed_at) ||
+    sortedByRecent.find((e) => !e.completed_at) ||
+    sortedByRecent[0];
   const primaryProgress = primaryEnrollment ? (() => {
     const p = progressMap[primaryEnrollment.id];
     if (!p || p.total === 0) return 0;
