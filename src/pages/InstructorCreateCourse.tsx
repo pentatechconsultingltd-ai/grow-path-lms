@@ -28,10 +28,11 @@ const levels = ["Beginner", "Intermediate", "Advanced"];
 const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
 
 const InstructorCreateCourse = () => {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
+  const isAdmin = userRole === "admin";
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
