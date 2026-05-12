@@ -210,9 +210,12 @@ const CourseLearning = () => {
               {/* Video */}
               <div className="bg-black">
                 {currentLesson.video_url ? (
-                  <div className="mx-auto max-w-5xl aspect-video">
-                    <iframe src={currentLesson.video_url} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title={currentLesson.title} />
-                  </div>
+                  <VideoPlayer
+                    src={currentLesson.video_url}
+                    lessonId={currentLesson.id}
+                    title={currentLesson.title}
+                    onCompleteThreshold={() => markLessonComplete(currentLesson.id)}
+                  />
                 ) : (
                   <div className="mx-auto max-w-5xl aspect-video flex items-center justify-center">
                     <div className="text-center text-white/60">
