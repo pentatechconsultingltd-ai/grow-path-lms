@@ -12,6 +12,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+import { useTenant } from "@/contexts/TenantContext";
 import NotificationBell from "@/components/student/NotificationBell";
 
 interface NavItem {
@@ -54,6 +56,7 @@ interface DashboardLayoutProps {
 
 const DashboardLayout = ({ role }: DashboardLayoutProps) => {
   const { user, signOut } = useAuth();
+  const { tenant } = useTenant();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -155,6 +158,13 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            {tenant && (
+              <Badge variant="outline" className="hidden sm:inline-flex items-center gap-1.5">
+                <Building2 className="h-3 w-3" />
+                <span className="font-mono text-[11px]">{tenant.slug}</span>
+                <span className="text-muted-foreground">scope</span>
+              </Badge>
+            )}
             <NotificationBell />
 
             <DropdownMenu>
