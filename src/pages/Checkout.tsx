@@ -87,7 +87,12 @@ const Checkout = () => {
     setProcessing(false);
 
     if (enrollError && enrollError.code !== "23505") {
-      toast({ title: "Enrollment failed", description: enrollError.message, variant: "destructive" });
+      const isLimit = (enrollError.message || "").toLowerCase().includes("seat limit");
+      toast({
+        title: isLimit ? "Tenant seat limit reached" : "Enrollment failed",
+        description: enrollError.message,
+        variant: "destructive",
+      });
       return;
     }
 
