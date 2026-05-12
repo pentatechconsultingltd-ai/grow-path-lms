@@ -27,6 +27,7 @@ const LessonResources = ({ courseId }: { courseId: string }) => {
           .from("lessons")
           .select("id, title, file_url, lesson_type")
           .in("module_id", moduleIds)
+          .neq("lesson_type", "video")
           .not("file_url", "is", null);
 
         setResources((lessons || []) as Resource[]);

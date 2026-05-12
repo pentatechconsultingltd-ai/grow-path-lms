@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import LessonDiscussion from "@/components/learning/LessonDiscussion";
 import LessonQuiz from "@/components/learning/LessonQuiz";
 import LessonResources from "@/components/learning/LessonResources";
+import VideoPlayer from "@/components/learning/VideoPlayer";
 import CertificateGenerator from "@/components/learning/CertificateGenerator";
 import { PageLoading } from "@/components/ui/skeletons";
 
@@ -209,9 +210,12 @@ const CourseLearning = () => {
               {/* Video */}
               <div className="bg-black">
                 {currentLesson.video_url ? (
-                  <div className="mx-auto max-w-5xl aspect-video">
-                    <iframe src={currentLesson.video_url} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title={currentLesson.title} />
-                  </div>
+                  <VideoPlayer
+                    src={currentLesson.video_url}
+                    lessonId={currentLesson.id}
+                    title={currentLesson.title}
+                    onCompleteThreshold={() => markLessonComplete(currentLesson.id)}
+                  />
                 ) : (
                   <div className="mx-auto max-w-5xl aspect-video flex items-center justify-center">
                     <div className="text-center text-white/60">
@@ -259,7 +263,7 @@ const CourseLearning = () => {
                         <div dangerouslySetInnerHTML={{ __html: currentLesson.content }} />
                       </div>
                     )}
-                    {currentLesson.file_url && (
+                    {currentLesson.file_url && currentLesson.lesson_type !== "video" && (
                       <div className="mt-4">
                         <Button variant="outline" size="sm" asChild>
                           <a href={currentLesson.file_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
