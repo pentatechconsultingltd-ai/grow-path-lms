@@ -1,67 +1,116 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link, useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
-} from "@/components/ui/dialog";
+  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  BookOpen, Plus, Search, Pencil, Trash2, Star, Eye, EyeOff
-} from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { BookOpen, Plus, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { PageLoading } from "@/components/ui/skeletons";
 import { requireAuth, mapSupabaseError } from "@/lib/authz";
+import CourseNameLink from "@/components/courses/CourseNameLink";
+import CourseThumbnail from "@/components/courses/CourseThumbnail";
+import InstructorCell from "@/components/courses/InstructorCell";
+import StatusBadge from "@/components/courses/StatusBadge";
+import CourseActionsMenu from "@/components/courses/CourseActionsMenu";
 
 interface Course {
   id: string;
   title: string;
-  description: string | null;
+  subtitle: string | null;
   category: string;
   level: string;
   price: number;
+  status: string;
   is_published: boolean;
   students_count: number | null;
-  rating: number | null;
+  thumbnail_url: string | null;
   instructor_id: string;
-  instructor_name?: string;
+  created_by: string | null;
 }
 
-const categories = ["Web Development", "Data Science", "Design", "Business", "Marketing", "Mobile Development", "Cloud Computing", "Cybersecurity"];
+interface CourseRow extends Course {
+  instructor_name: string | null;
+  creator_name: string | null;
+  creator_role: "admin" | "instructor" | null;
+}
+
+const categories = [
+  "Web Development", "Data Science", "Design", "Business", "Marketing",
+  "Mobile Development", "Cloud Computing", "Cybersecurity",
+];
 const levels = ["Beginner", "Intermediate", "Advanced"];
 
 const AdminCourses = () => {
-  const [courses, setCourses] = useState<Course[]>([]);
+  const navigate = useNavigate();
+  const [courses, setCourses] = useState<CourseRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Course | null>(null);
-
-  const [form, setForm] = useState({
-    title: "", description: "", category: "Web Development", level: "Beginner", price: "0", is_published: false, instructor_id: ""
-  });
-
   const [instructors, setInstructors] = useState<{ user_id: string; full_name: string }[]>([]);
 
+  const [form, setForm] = useState({
+    title: "",
+    category: "Web Development",
+    level: "Beginner",
+    instructor_id: "",
+    price: "0",
+    publishNow: "draft" as "draft" | "publish",
+  });
+  const [submitting, setSubmitting] = useState(false);
+
   const fetchCourses = async () => {
-    const { data } = await supabase.from("courses").select("*").order("created_at", { ascending: false });
-    if (!data) return;
-    const instructorIds = [...new Set(data.map((c) => c.instructor_id))];
-    const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", instructorIds);
-    const nameMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p.full_name || "Unknown"]));
-    setCourses(data.map((c) => ({ ...c, instructor_name: nameMap[c.instructor_id] || "Unknown" })));
+    const { data } = await supabase
+      .from("courses")
+      .select("id, title, subtitle, category, level, price, status, is_published, students_count, thumbnail_url, instructor_id, created_by")
+      .order("created_at", { ascending: false });
+    if (!data) { setLoading(false); return; }
+
+    const userIds = Array.from(new Set([
+      ...data.map((c) => c.instructor_id).filter(Boolean),
+      ...data.map((c) => c.created_by).filter(Boolean) as string[],
+    ]));
+
+    const [{ data: profiles }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("user_id, full_name").in("user_id", userIds),
+      supabase.from("user_roles").select("user_id, role").in("user_id", userIds),
+    ]);
+    const nameMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p.full_name || null]));
+    const roleMap: Record<string, "admin" | "instructor"> = {};
+    (roles || []).forEach((r: any) => {
+      // admin wins over instructor for attribution
+      if (roleMap[r.user_id] === "admin") return;
+      if (r.role === "admin" || r.role === "instructor") roleMap[r.user_id] = r.role;
+    });
+
+    setCourses(
+      data.map((c) => {
+        const creatorId = c.created_by || c.instructor_id;
+        const instructorRole = roleMap[c.instructor_id];
+        const assignedName =
+          c.instructor_id && instructorRole === "instructor" ? nameMap[c.instructor_id] : null;
+        return {
+          ...c,
+          instructor_name: assignedName,
+          creator_name: creatorId ? nameMap[creatorId] || null : null,
+          creator_role: creatorId ? roleMap[creatorId] || null : null,
+        } as CourseRow;
+      })
+    );
     setLoading(false);
   };
 
@@ -70,87 +119,114 @@ const AdminCourses = () => {
     if (!roles?.length) return;
     const ids = roles.map((r) => r.user_id);
     const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", ids);
-    setInstructors((profiles || []).map((p) => ({ user_id: p.user_id, full_name: p.full_name || "Unknown" })));
+    setInstructors((profiles || []).map((p) => ({ user_id: p.user_id, full_name: p.full_name || "Unnamed" })));
   };
 
   useEffect(() => { fetchCourses(); fetchInstructors(); }, []);
 
-  const openCreate = () => {
-    setEditing(null);
-    setForm({ title: "", description: "", category: "Web Development", level: "Beginner", price: "0", is_published: false, instructor_id: instructors[0]?.user_id || "" });
-    setDialogOpen(true);
-  };
-
-  const openEdit = (course: Course) => {
-    setEditing(course);
+  const openQuickAdd = () => {
     setForm({
-      title: course.title,
-      description: course.description || "",
-      category: course.category,
-      level: course.level,
-      price: String(course.price),
-      is_published: course.is_published,
-      instructor_id: course.instructor_id,
+      title: "",
+      category: "Web Development",
+      level: "Beginner",
+      instructor_id: "",
+      price: "0",
+      publishNow: "draft",
     });
-    setDialogOpen(true);
+    setSheetOpen(true);
   };
 
-  const handleSave = async () => {
-    if (!form.title.trim()) { toast({ title: "Title is required", variant: "destructive" }); return; }
-    if (!form.instructor_id) { toast({ title: "Select an instructor", variant: "destructive" }); return; }
-
+  const handleQuickAdd = async () => {
+    if (!form.title.trim()) {
+      toast({ title: "Title is required", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
     try {
       const ctx = await requireAuth();
       if (!ctx.isAdmin) {
         toast({ title: "Admin access required", variant: "destructive" });
         return;
       }
-      // eslint-disable-next-line no-console
-      console.debug("[admin courses] save", { userId: ctx.userId, role: ctx.role, editing: !!editing });
-
-      const payload = {
+      const publish = form.publishNow === "publish";
+      const payload: any = {
         title: form.title.trim(),
-        description: form.description.trim() || null,
         category: form.category,
         level: form.level,
         price: parseFloat(form.price) || 0,
-        is_published: form.is_published,
-        instructor_id: form.instructor_id, // admin policy allows any value
+        is_published: publish,
+        status: publish ? "published" : "draft",
+        // If no instructor assigned, attribute to the admin creator
+        instructor_id: form.instructor_id || ctx.userId,
+        created_by: ctx.userId,
       };
+      const { data, error } = await supabase
+        .from("courses")
+        .insert(payload)
+        .select("id")
+        .single();
+      if (error) throw error;
+      toast({ title: "Course created", description: "Opening the course builder…" });
+      setSheetOpen(false);
+      navigate(`/admin/course/${data.id}/curriculum`);
+    } catch (err) {
+      toast({
+        title: "Create failed",
+        description: mapSupabaseError(err, "create the course"),
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-      if (editing) {
-        const { error } = await supabase.from("courses").update(payload).eq("id", editing.id);
-        if (error) throw error;
-        toast({ title: "Course updated" });
-      } else {
-        const { error } = await supabase.from("courses").insert(payload);
-        if (error) throw error;
-        toast({ title: "Course created" });
-      }
-      setDialogOpen(false);
+  const handleChangeStatus = async (courseId: string, next: "draft" | "published" | "archived") => {
+    const { error } = await supabase
+      .from("courses")
+      .update({ status: next, is_published: next === "published" })
+      .eq("id", courseId);
+    if (error) {
+      toast({ title: "Update failed", description: mapSupabaseError(error), variant: "destructive" });
+      return;
+    }
+    toast({ title: `Status set to ${next}` });
+    fetchCourses();
+  };
+
+  const handleDuplicate = async (course: CourseRow) => {
+    try {
+      const ctx = await requireAuth();
+      const { error } = await supabase.from("courses").insert({
+        title: `${course.title} (Copy)`,
+        subtitle: course.subtitle,
+        category: course.category,
+        level: course.level,
+        price: course.price,
+        is_published: false,
+        status: "draft",
+        instructor_id: course.instructor_id,
+        created_by: ctx.userId,
+        thumbnail_url: course.thumbnail_url,
+      });
+      if (error) throw error;
+      toast({ title: "Course duplicated" });
       fetchCourses();
-    } catch (error) {
-      toast({ title: editing ? "Update failed" : "Create failed", description: mapSupabaseError(error), variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Duplicate failed", description: mapSupabaseError(err), variant: "destructive" });
     }
   };
 
   const handleDelete = async () => {
     if (!deleteId) return;
     try {
-      await requireAuth();
       const { error } = await supabase.from("courses").delete().eq("id", deleteId);
       if (error) throw error;
       toast({ title: "Course deleted" });
       setDeleteId(null);
       fetchCourses();
-    } catch (error) {
-      toast({ title: "Delete failed", description: mapSupabaseError(error), variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Delete failed", description: mapSupabaseError(err), variant: "destructive" });
     }
-  };
-
-  const togglePublish = async (course: Course) => {
-    await supabase.from("courses").update({ is_published: !course.is_published }).eq("id", course.id);
-    fetchCourses();
   };
 
   const filtered = courses.filter((c) =>
@@ -162,14 +238,16 @@ const AdminCourses = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Courses</h1>
           <p className="text-sm text-muted-foreground">Manage all platform courses</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild><Link to="/admin/create-course"><Plus className="mr-2 h-4 w-4" />Full Course Builder</Link></Button>
-          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" />Quick Add</Button>
+          <Button variant="outline" asChild>
+            <Link to="/admin/create-course"><BookOpen className="mr-2 h-4 w-4" />Full Course Builder</Link>
+          </Button>
+          <Button onClick={openQuickAdd}><Plus className="mr-2 h-4 w-4" />Quick Add</Button>
         </div>
       </div>
 
@@ -191,50 +269,66 @@ const AdminCourses = () => {
                   <th className="p-4 font-medium text-muted-foreground">Price</th>
                   <th className="p-4 font-medium text-muted-foreground">Students</th>
                   <th className="p-4 font-medium text-muted-foreground">Status</th>
-                  <th className="p-4 font-medium text-muted-foreground">Actions</th>
+                  <th className="p-4 w-12" />
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((course) => (
-                  <tr key={course.id} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
+                  <tr key={course.id} className="group border-b border-border/50 last:border-0 hover:bg-muted/40 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg gradient-hero">
-                          <BookOpen className="h-4 w-4 text-primary-foreground" />
+                        <CourseThumbnail title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
+                        <div className="min-w-0 max-w-[260px]">
+                          <CourseNameLink
+                            courseId={course.id}
+                            title={course.title}
+                            subtitle={course.subtitle}
+                            basePath="/admin"
+                          />
                         </div>
-                        <span className="font-medium truncate max-w-[200px]">{course.title}</span>
                       </div>
                     </td>
-                    <td className="p-4 text-muted-foreground">{course.instructor_name}</td>
-                    <td className="p-4 text-muted-foreground">{course.category}</td>
-                    <td className="p-4"><Badge variant="outline">{course.level}</Badge></td>
-                    <td className="p-4">KES {course.price.toLocaleString()}</td>
-                    <td className="p-4">{course.students_count || 0}</td>
                     <td className="p-4">
-                      <Badge className={course.is_published ? "bg-success/10 text-success border-0" : "bg-warning/10 text-warning border-0"}>
-                        {course.is_published ? "Published" : "Draft"}
-                      </Badge>
+                      <InstructorCell
+                        creatorRole={course.creator_role}
+                        creatorName={course.creator_name}
+                        assignedInstructorName={course.instructor_name}
+                      />
                     </td>
+                    <td className="p-4 text-muted-foreground">{course.category}</td>
+                    <td className="p-4 text-muted-foreground">{course.level}</td>
+                    <td className="p-4">KES {Number(course.price).toLocaleString()}</td>
+                    <td className="p-4">{course.students_count || 0}</td>
+                    <td className="p-4"><StatusBadge status={course.status || (course.is_published ? "published" : "draft")} /></td>
                     <td className="p-4">
-                        <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" asChild title="Edit Curriculum">
-                            <Link to={`/admin/course/${course.id}/curriculum`}><BookOpen className="h-4 w-4" /></Link>
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePublish(course)} title={course.is_published ? "Unpublish" : "Publish"}>
-                            {course.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(course)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(course.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                        <CourseActionsMenu
+                          courseId={course.id}
+                          status={course.status || "draft"}
+                          basePath="/admin"
+                          isAdmin
+                          onEditInfo={() => navigate(`/admin/create-course?edit=${course.id}`)}
+                          onDuplicate={() => handleDuplicate(course)}
+                          onChangeStatus={(next) => handleChangeStatus(course.id, next)}
+                          onAssignInstructor={() => navigate(`/admin/assignments?course=${course.id}`)}
+                          onDelete={() => setDeleteId(course.id)}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={8} className="p-8 text-center text-muted-foreground">No courses found</td></tr>
+                  <tr>
+                    <td colSpan={8} className="p-12">
+                      <div className="flex flex-col items-center justify-center gap-4 text-center">
+                        <BookOpen className="h-12 w-12 text-muted-foreground/40" />
+                        <p className="text-sm text-muted-foreground">No courses yet</p>
+                        <Button onClick={openQuickAdd}>
+                          <Plus className="mr-2 h-4 w-4" /> Create your first course
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
@@ -242,50 +336,72 @@ const AdminCourses = () => {
         </CardContent>
       </Card>
 
-      {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editing ? "Edit Course" : "Create Course"}</DialogTitle>
-            <DialogDescription>{editing ? "Update course details" : "Add a new course to the platform"}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-            <div><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Category</Label>
+      {/* Quick Add Sheet */}
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Quick Add Course</SheetTitle>
+            <SheetDescription>Create a course shell, then jump into the builder to add lessons.</SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label>Course Title *</Label>
+              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Intro to Cloud Computing" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Category *</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Level</Label>
+              <div>
+                <Label>Level</Label>
                 <Select value={form.level} onValueChange={(v) => setForm({ ...form, level: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{levels.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Price (KES)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
-              <div><Label>Instructor</Label>
-                <Select value={form.instructor_id} onValueChange={(v) => setForm({ ...form, instructor_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Select instructor" /></SelectTrigger>
-                  <SelectContent>{instructors.map((i) => <SelectItem key={i.user_id} value={i.user_id}>{i.full_name}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
+            <div>
+              <Label>Assign Instructor</Label>
+              <Select value={form.instructor_id} onValueChange={(v) => setForm({ ...form, instructor_id: v })}>
+                <SelectTrigger><SelectValue placeholder="Leave empty to keep as Admin" /></SelectTrigger>
+                <SelectContent>
+                  {instructors.map((i) => <SelectItem key={i.user_id} value={i.user_id}>{i.full_name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">If empty, the course will show your Admin badge as creator.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <input type="checkbox" id="published" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} className="rounded" />
-              <Label htmlFor="published">Published</Label>
+            <div>
+              <Label>Price (KES)</Label>
+              <Input type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+            </div>
+            <div>
+              <Label>Status on create</Label>
+              <RadioGroup
+                value={form.publishNow}
+                onValueChange={(v) => setForm({ ...form, publishNow: v as "draft" | "publish" })}
+                className="mt-2 grid grid-cols-2 gap-2"
+              >
+                <Label className="flex cursor-pointer items-center gap-2 rounded-md border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                  <RadioGroupItem value="draft" /> Save as Draft
+                </Label>
+                <Label className="flex cursor-pointer items-center gap-2 rounded-md border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                  <RadioGroupItem value="publish" /> Publish now
+                </Label>
+              </RadioGroup>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave}>{editing ? "Update" : "Create"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <SheetFooter>
+            <Button variant="outline" onClick={() => setSheetOpen(false)} disabled={submitting}>Cancel</Button>
+            <Button onClick={handleQuickAdd} disabled={submitting}>
+              {submitting ? "Creating…" : "Create & Open Builder"}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
 
       {/* Delete confirmation */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
