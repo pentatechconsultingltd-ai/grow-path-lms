@@ -1,13 +1,16 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import TenantAdminLayout from "@/components/layout/TenantAdminLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import RouteProgress from "@/components/layout/RouteProgress";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
+import TenantNotFound from "@/pages/TenantNotFound";
 
 // DEV-only auth debug panel. Hard-gated by import.meta.env.DEV at the call site
 // so the production bundle never includes it (Vite tree-shakes the dynamic import).
@@ -51,6 +54,11 @@ const AdminDemoRequests = lazy(() => import("./pages/AdminDemoRequests"));
 const AdminTenants = lazy(() => import("./pages/AdminTenants"));
 const AdminTenantNew = lazy(() => import("./pages/AdminTenantNew"));
 const AdminTenantDetail = lazy(() => import("./pages/AdminTenantDetail"));
+const TenantAdminDashboard = lazy(() => import("./pages/tenant/TenantAdminDashboard"));
+const TenantAdminUsers = lazy(() => import("./pages/tenant/TenantAdminUsers"));
+const TenantAdminCourses = lazy(() => import("./pages/tenant/TenantAdminCourses"));
+const TenantAdminReports = lazy(() => import("./pages/tenant/TenantAdminReports"));
+const TenantAdminSettings = lazy(() => import("./pages/tenant/TenantAdminSettings"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -117,6 +125,32 @@ const RolePrefetcher = () => {
   return null;
 };
 
+/**
+ * Subdomain enforcement.
+ *  - On a tenant subdomain (tenant !== null): super_admin is bounced to the root domain.
+ *  - On the root domain (tenant === null): tenant_admin lands on /tenant/dashboard via auth context.
+ *  - On a subdomain whose slug doesn't resolve: render TenantNotFound (no fall-through).
+ */
+const SubdomainGate = ({ children }: { children: React.ReactNode }) => {
+  const { tenant, slug, notFound, loading } = useTenant();
+  const { userRole, initialising } = useAuth();
+  const location = useLocation();
+
+  if (loading || initialising) return null;
+  if (slug && notFound) return <TenantNotFound />;
+
+  const publicAuth = ["/login", "/signup", "/forgot-password", "/reset-password"];
+  const isPublicAuth = publicAuth.includes(location.pathname);
+
+  if (tenant && userRole === "super_admin" && !isPublicAuth) {
+    if (typeof window !== "undefined") {
+      window.location.href = "https://cloudproject.click" + location.pathname;
+      return null;
+    }
+  }
+  return <>{children}</>;
+};
+
 const App = () => {
   useEffect(() => {
     prefetchCommonRoutes();
@@ -133,6 +167,7 @@ const App = () => {
           <AuthDebugPanel />
         </Suspense>
       )}
+      <SubdomainGate>
       <Suspense fallback={null}>
         <Routes>
           {/* Public + student routes with navbar/footer */}
@@ -228,6 +263,21 @@ const App = () => {
             <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
+          {/* Tenant Admin (separate sidebar/dashboard, scoped to one tenant) */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <TenantAdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/tenant/dashboard" element={<TenantAdminDashboard />} />
+            <Route path="/tenant/users" element={<TenantAdminUsers />} />
+            <Route path="/tenant/courses" element={<TenantAdminCourses />} />
+            <Route path="/tenant/reports" element={<TenantAdminReports />} />
+            <Route path="/tenant/settings" element={<TenantAdminSettings />} />
+          </Route>
+
           <Route
             path="/checkout/:courseId"
             element={
@@ -249,6 +299,7 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </SubdomainGate>
     </TooltipProvider>
   );
 };

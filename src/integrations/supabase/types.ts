@@ -1181,6 +1181,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_tenant_admin: {
         Args: { _tenant_id: string; _user_id: string }
         Returns: boolean
@@ -1221,6 +1222,7 @@ export type Database = {
         | "admin"
         | "tenant_admin"
         | "consultant"
+        | "super_admin"
       demo_contact_method: "email" | "phone" | "whatsapp"
       demo_request_status:
         | "pending"
@@ -1367,6 +1369,7 @@ export const Constants = {
         "admin",
         "tenant_admin",
         "consultant",
+        "super_admin",
       ],
       demo_contact_method: ["email", "phone", "whatsapp"],
       demo_request_status: [

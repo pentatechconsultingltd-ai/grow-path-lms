@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-type UserRole = "student" | "instructor" | "admin";
+// Canonical roles. Legacy 'admin' is normalised to 'super_admin' on read.
+export type UserRole = "student" | "instructor" | "tenant_admin" | "super_admin";
 
 interface Profile {
   full_name: string | null;
@@ -13,12 +14,12 @@ interface Profile {
 interface AuthContextType {
   user: User | null;
   session: Session | null;
-  /** True ONLY on first app load while no cached session exists. */
   initialising: boolean;
-  /** @deprecated kept for backwards compat; mirrors `initialising`. */
   loading: boolean;
   roleLoading: boolean;
   userRole: UserRole | null;
+  /** tenant_id from the user_roles row (null for super_admin / global students). */
+  userTenantId: string | null;
   profile: Profile | null;
   refreshProfile: () => Promise<void>;
   signUp: (email: string, password: string, fullName: string, role: UserRole) => Promise<{ error: Error | null }>;
@@ -30,17 +31,22 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const normaliseRole = (raw: string | null | undefined): UserRole | null => {
+  if (!raw) return null;
+  if (raw === "admin") return "super_admin"; // legacy alias
+  if (raw === "super_admin" || raw === "tenant_admin" || raw === "instructor" || raw === "student") {
+    return raw;
+  }
+  return null;
+};
+
 export const dashboardPathFor = (role: UserRole | null): string => {
+  if (role === "super_admin") return "/admin/dashboard";
+  if (role === "tenant_admin") return "/tenant/dashboard";
   if (role === "instructor") return "/instructor/dashboard";
-  if (role === "admin") return "/admin/dashboard";
   return "/dashboard";
 };
 
-/**
- * Synchronously read the cached session from localStorage so the app can
- * render the authenticated UI on first paint (no spinner flash).
- * Supabase v2 stores the session under `sb-<projectRef>-auth-token`.
- */
 const readCachedSession = (): Session | null => {
   try {
     const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -50,10 +56,8 @@ const readCachedSession = (): Session | null => {
     const raw = localStorage.getItem(`sb-${ref}-auth-token`);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    // Newer SDKs wrap session under `currentSession`; older store it flat.
     const session: Session | null = parsed?.currentSession ?? parsed ?? null;
     if (!session?.access_token || !session?.user) return null;
-    // If expired, ignore (background refresh will replace it).
     if (session.expires_at && session.expires_at * 1000 < Date.now()) return null;
     return session;
   } catch {
@@ -65,19 +69,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const cached = readCachedSession();
   const [session, setSession] = useState<Session | null>(cached);
   const [user, setUser] = useState<User | null>(cached?.user ?? null);
-  // Only "initialising" if we have NO cached session — otherwise render instantly.
   const [initialising, setInitialising] = useState<boolean>(!cached);
-  const [roleLoading, setRoleLoading] = useState<boolean>(!!cached); // load role for cached user in bg
+  const [roleLoading, setRoleLoading] = useState<boolean>(!!cached);
   const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [userTenantId, setUserTenantId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
 
   const fetchUserRole = async (userId: string) => {
     const { data } = await supabase
       .from("user_roles")
-      .select("role")
+      .select("role, tenant_id")
       .eq("user_id", userId)
       .maybeSingle();
-    setUserRole((data?.role as UserRole) ?? null);
+    setUserRole(normaliseRole(data?.role));
+    setUserTenantId((data?.tenant_id as string | null) ?? null);
     setRoleLoading(false);
   };
 
@@ -95,26 +100,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   useEffect(() => {
-    // Listener set up ONCE; never torn down during navigation.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       setUser(newSession?.user ?? null);
       if (newSession?.user) {
         setRoleLoading(true);
-        // Defer to avoid deadlocks inside the auth callback.
         setTimeout(() => {
           fetchUserRole(newSession.user.id);
           fetchProfile(newSession.user.id);
         }, 0);
       } else {
         setUserRole(null);
+        setUserTenantId(null);
         setProfile(null);
         setRoleLoading(false);
       }
       setInitialising(false);
     });
 
-    // Background refresh — validates the cached session and updates state.
     supabase.auth.getSession().then(({ data: { session: fresh } }) => {
       setSession(fresh);
       setUser(fresh?.user ?? null);
@@ -131,7 +134,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Cross-component profile updates (e.g. avatar upload).
   useEffect(() => {
     const handler = () => { if (user) fetchProfile(user.id); };
     window.addEventListener("profile:updated", handler);
@@ -160,6 +162,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setSession(null);
     setUserRole(null);
+    setUserTenantId(null);
     setProfile(null);
   };
 
@@ -184,6 +187,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading: initialising,
         roleLoading,
         userRole,
+        userTenantId,
         profile,
         refreshProfile,
         signUp,

@@ -37,7 +37,8 @@ const Login = () => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (roleRow?.role === "instructor") destination = "/instructor/dashboard";
-      else if (roleRow?.role === "admin") destination = "/admin/dashboard";
+      else if (roleRow?.role === "tenant_admin") destination = "/tenant/dashboard";
+      else if (roleRow?.role === "super_admin" || roleRow?.role === "admin") destination = "/admin/dashboard";
     }
     setLoading(false);
     navigate(destination);
