@@ -1,63 +1,68 @@
 
-This is a large multi-area change. Recommend phasing it. Below is the full plan; I'll implement phase-by-phase on your go.
+# Multi-tenant white-label LMS
 
-## Phase A — Foundations (shared building blocks)
-Files: new
-- `src/hooks/useRole.ts` — exports `role`, `isAdmin`, `isInstructor`, `canPublish`, `canDeleteCourse`, `canAssignInstructor`, `canSetPrice`, `builderBasePath` (uses existing AuthContext + user_roles).
-- `src/components/courses/CourseNameLink.tsx` — clickable title + subtitle with shadcn Tooltip ("Open course builder"), routes to `${builderBasePath}/:id/builder`.
-- `src/components/courses/InstructorCell.tsx` — renders Admin badge (purple, "Creator" chip) when creator role is admin and no assigned instructor; otherwise the assigned instructor avatar+name. Never returns "Unknown".
-- `src/components/courses/StatusBadge.tsx` — unified chip for `draft / under_review / published / archived` (admin labels) and instructor labels (`In Progress / Awaiting Approval / Live / Archived`).
-- `src/components/courses/CourseThumbnail.tsx` — image if `thumbnail_url`, else category-colored initials square.
-- `src/components/courses/CourseActionsMenu.tsx` — MoreHorizontal dropdown filtered by role: Open Builder, Edit Info (Sheet), Preview, Duplicate, Change Status submenu, Assign Instructor, Delete.
+You asked for everything end-to-end. Honestly that's 5–10 large iterations of work — I'll build it in clean phases so each one is verifiable before the next. **This message ships Phase 1 (Foundation).** I'll continue with the rest in follow-up messages so we don't ship a broken half-system.
 
-## Phase B — Admin Courses page rewrite
-File: `src/pages/AdminCourses.tsx`
-- Replace icon strip with `CourseActionsMenu`.
-- Use `CourseNameLink`, `InstructorCell`, `StatusBadge`, `CourseThumbnail`.
-- Convert "Quick Add" Dialog → right `Sheet` with React Hook Form + Zod (title, category, level, assign instructor, price KES, status radio Draft/Publish). On submit → insert row → navigate to `/admin/courses/:id/builder`.
-- Empty state component.
-- Subtitle column merged into Course cell (uses `subtitle` column added in Phase 0).
-- Edit Info opens a Sheet (no full nav).
+## Phase 1 — Foundation (THIS message)
 
-## Phase C — Admin Course Builder
-Route: add `/admin/courses/:courseId/builder` in `App.tsx` (alias to existing curriculum, then upgrade).
-File: `src/pages/admin/CourseBuilderPage.tsx` (new) — two-panel layout
-- Left: sections accordion + lessons list with @dnd-kit drag, type icons, free-preview eye, MoreHorizontal per-row.
-- Right: empty state → `ContentTypePicker` (3×2 grid) → editor by type.
-- Top bar: Back · title · StatusBadge · Preview · Save Draft · Publish (admin only) · ⋯
-- Editors:
-  - `VideoEditor.tsx` (Supabase storage upload, progress bar, `<video>` preview, transcript/captions/download/duration)
-  - `UrlEmbedEditor.tsx` — URL paste, auto-detect YouTube/Vimeo/Loom/Google Doc/Figma/website, embed iframe, platform chip
-  - `FileEditor.tsx` — multi-file upload, sortable
-  - `QuizEditor.tsx` — wraps existing `InstructorQuizBuilder` logic
-  - `AssignmentEditor.tsx` — instructions + due date + max points
-  - `LiveEditor.tsx` — meeting URL + scheduled_at
-- Shared "Lesson settings" collapsible (free preview, completion criteria, duration, notes, resources).
+**Database**
+- New enum `tenant_type`: `institution | corporate | ngo | individual`
+- New enum `tenant_plan`: `freemium | growth | enterprise | custom`
+- New enum `tenant_status`: `active | suspended | trial`
+- New `tenants` table: name, type, slug (subdomain), custom_domain, plan, status, brand_color, logo_url, seat_limit, instructor_limit, storage_limit_gb, feature_flags (jsonb: certificates, analytics, white_label, consulting), billing_cycle, mrr, next_renewal, created_by, admin_email
+- Extend `app_role` enum with `tenant_admin` and `consultant`
+- Add `tenant_id` (nullable) to: `profiles`, `courses`, `user_roles` — non-breaking, existing rows stay null = "platform-level"
+- New `tenant_admins` table (user ↔ tenant) so one user can admin multiple tenants
+- RLS: super-admin can manage all; tenant_admin can read/update own tenant; everyone can read public tenant branding by slug
 
-Note: requires DB columns on `lessons` (`content_type`, `url`, `embed_provider`, `transcript`, `allow_download`, `is_free_preview`, `notes`) and a `lesson_resources` table. Will create migration in this phase.
+**Super-admin portal** (existing `/admin/*` routes)
+- New page `/admin/tenants` — overview cards (active tenants, learners, MRR, courses, certs) + recent tenants table
+- New page `/admin/tenants/new` — 5-step wizard (Org type → Identity → Subdomain → Plan & features → Review)
+- New page `/admin/tenants/:id` — tabs: Overview / Branding & domain / Plan & billing / Users / Features / Activity log + Quick actions + Danger zone (suspend, force reset, delete)
+- Sidebar entry "Tenants"
 
-## Phase D — Instructor permissions + courses page
-File: `src/pages/InstructorCourses.tsx`
-- Filter to courses where `created_by = auth.uid()` OR `instructor_id = auth.uid()`.
-- Status labels mapped to instructor terms.
-- Actions menu: Open Builder, Preview, Edit Info, Submit for Review (only if draft).
-- Remove Publish, price, delete UI for instructors.
-File: `src/pages/InstructorCreateCourse.tsx`
-- Remove Publish button, remove price field.
-- Top bar: Back · Save Draft · Submit for Review (sets status `under_review`).
-- Add Prerequisites / Target Audience / Course Requirements sections using existing `requirements`, `target_audience` arrays + new `prerequisites` array (will add column).
-File: `src/pages/instructor/CourseBuilderPage.tsx` (new, mirrors admin builder)
-- No Publish button, no admin controls.
-- Read-only banner + disabled inputs when status is `under_review` or `published`, with "Request Edit Access" button.
+**Subdomain routing & theming**
+- `TenantProvider` context — resolves tenant from `window.location.hostname` (e.g. `strathmore.cloudproject.click`) or query `?tenant=slug` fallback for previews
+- Applies brand color as `--primary` HSL token + swaps logo
+- Hides Lovable/platform branding when `white_label` flag on
+- Root domain (cloudproject.click, www, lovable preview) = no tenant = current platform experience
 
-## Phase E — Cleanup
-- Remove old "edit curriculum" icon entry path (keep route as alias to builder).
-- Replace any remaining `"Unknown"` literals with `InstructorCell`.
-- Memory file `mem://design/course-tables` capturing the rules so future work doesn't regress.
+**Tenant admin dashboard** (`tenant_admin` role)
+- New route group `/tenant/*` — Dashboard, Users, Courses, Branding, Billing
+- Auto-redirect on login if user has `tenant_admin` role and accessed via tenant subdomain
 
-## Open questions
-1. URL embed oEmbed fetching — should we call YouTube/Vimeo oEmbed from a Supabase edge function (to avoid CORS), or just regex-detect platform and skip metadata fetch in v1?
-2. `lesson_resources` table — OK to add now, or store resources as JSONB on `lessons`?
-3. Live session — store meeting URL + scheduled_at on lesson row, or new `live_sessions` table?
+**Wildcard DNS instructions**
+- After Phase 1 ships I'll print exactly what to add: `CNAME *.cloudproject.click → cloudproject.click` and confirm in Lovable Project Settings → Domains.
 
-Recommend you reply with: which phases to ship now (e.g. "A+B+D first, then C+E"), and quick answers to the 3 open questions above. Default suggestion: **ship A + B + D first** (highest user-facing value, no schema additions besides what Phase 0 already added) and treat **C** as a follow-up since it needs more DB work.
+## Phase 2 — Tenant scoping & seat enforcement (next message)
+
+- Scope every existing query (courses, enrollments, lessons, certificates, etc.) by `tenant_id` when a tenant context is active
+- Enforce seat_limit on enrollment, instructor_limit on role assignment, storage_limit on uploads
+- Tenant-scoped course library (tenant sees only its own courses + opt-in shared platform courses)
+- Activity log table + viewer
+
+## Phase 3 — Billing & custom domains
+
+- Plan/seat upgrade flow (Paddle or Stripe, your choice — I'll recommend later)
+- M-Pesa Paybill record-keeping
+- Custom domain config UI + verification flow (CNAME instructions per tenant)
+- MRR auto-calc trigger
+
+## Phase 4 — Polish
+
+- Email "Login as admin" impersonation token
+- Tenant data CSV export
+- Send-message-to-admin
+- Consulting module (consultant role + project workflows)
+
+---
+
+## Technical notes
+
+- `tenants.slug` is unique, lowercase, validated against reserved words (`www`, `admin`, `app`, `api`, `auth`)
+- Wildcard subdomain works because Lovable hosting + Cloudflare honors `*.cloudproject.click`
+- Theming uses CSS variables already in `index.css` — no Tailwind config rewrite needed
+- All existing `instructor_id`-based RLS keeps working because `tenant_id` defaults to NULL for legacy rows
+- I'll use Lovable AI for any future tenant-specific AI features (no extra keys needed)
+
+Approve this plan and I'll start with Phase 1 — schema migration first, then UI.

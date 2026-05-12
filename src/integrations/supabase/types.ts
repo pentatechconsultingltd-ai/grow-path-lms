@@ -1027,7 +1027,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "student" | "instructor" | "admin"
+      app_role:
+        | "student"
+        | "instructor"
+        | "admin"
+        | "tenant_admin"
+        | "consultant"
       demo_contact_method: "email" | "phone" | "whatsapp"
       demo_request_status:
         | "pending"
@@ -1038,6 +1043,9 @@ export type Database = {
       demo_user_type: "institution" | "ngo" | "corporate" | "individual"
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
       notification_type: "course_completed" | "course_inactive" | "general"
+      tenant_plan: "freemium" | "growth" | "enterprise" | "custom"
+      tenant_status: "active" | "suspended" | "trial"
+      tenant_type: "institution" | "corporate" | "ngo" | "individual"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1165,7 +1173,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["student", "instructor", "admin"],
+      app_role: [
+        "student",
+        "instructor",
+        "admin",
+        "tenant_admin",
+        "consultant",
+      ],
       demo_contact_method: ["email", "phone", "whatsapp"],
       demo_request_status: [
         "pending",
@@ -1177,6 +1191,9 @@ export const Constants = {
       demo_user_type: ["institution", "ngo", "corporate", "individual"],
       invitation_status: ["pending", "accepted", "expired", "revoked"],
       notification_type: ["course_completed", "course_inactive", "general"],
+      tenant_plan: ["freemium", "growth", "enterprise", "custom"],
+      tenant_status: ["active", "suspended", "trial"],
+      tenant_type: ["institution", "corporate", "ngo", "individual"],
     },
   },
 } as const
