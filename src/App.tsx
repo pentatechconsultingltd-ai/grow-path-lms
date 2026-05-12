@@ -223,6 +223,9 @@ const App = () => {
             <Route path="/admin/create-course" element={<InstructorCreateCourse />} />
             <Route path="/admin/course/:courseId/curriculum" element={<InstructorCurriculum />} />
             <Route path="/admin/course/:courseId/quiz" element={<InstructorQuizBuilder />} />
+            <Route path="/admin/tenants" element={<AdminTenants />} />
+            <Route path="/admin/tenants/new" element={<AdminTenantNew />} />
+            <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
           <Route
