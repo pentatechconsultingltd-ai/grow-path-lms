@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
-  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle,
+  BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle, Send,
 } from "lucide-react";
 
 const DEFAULT_CATEGORIES = [
@@ -28,10 +28,11 @@ const levels = ["Beginner", "Intermediate", "Advanced"];
 const languages = ["English", "Swahili", "French", "Spanish", "Arabic"];
 
 const InstructorCreateCourse = () => {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
+  const isAdmin = userRole === "admin";
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
@@ -121,14 +122,15 @@ const InstructorCreateCourse = () => {
       return;
     }
 
+    // Instructors cannot publish — coerce to draft/under_review
+    const effectivePublish = isAdmin ? publish : false;
+    const submitForReview = !isAdmin && publish;
+
     setSaving(true);
     try {
       const ctx = await requireAuth();
-      // Admins or instructors may create courses. Both satisfy RLS:
-      //  - instructor: instructor_id = auth.uid()
-      //  - admin: admin policy allows any instructor_id
       // eslint-disable-next-line no-console
-      console.debug("[create course] ctx", { userId: ctx.userId, role: ctx.role, publish });
+      console.debug("[create course] ctx", { userId: ctx.userId, role: ctx.role, publish: effectivePublish, submitForReview });
 
       let thumbnailUrl: string | null = null;
       if (thumbnailFile) {
@@ -152,24 +154,38 @@ const InstructorCreateCourse = () => {
           : "",
       ].join("");
 
+      const status = effectivePublish ? "published" : submitForReview ? "under_review" : "draft";
+
       const { data, error } = await supabase
         .from("courses")
         .insert({
           title: form.title,
+          subtitle: form.subtitle || null,
+          short_description: form.shortDescription || null,
           description: fullDescription || form.shortDescription,
           category: form.category,
           level: form.level,
-          price: form.price,
+          language: form.language,
+          price: isAdmin ? form.price : 0,
           instructor_id: ctx.userId,
-          is_published: publish,
+          created_by: ctx.userId,
+          is_published: effectivePublish,
+          status,
           thumbnail_url: thumbnailUrl,
+          learning_outcomes: learningOutcomes.filter(Boolean),
+          tags: skills.filter(Boolean),
         })
         .select("id")
         .single();
 
       if (error) throw error;
 
-      toast({ title: publish ? "Course Published!" : "Draft Saved!", description: "Your course has been created." });
+      const successTitle = effectivePublish
+        ? "Course Published!"
+        : submitForReview
+          ? "Submitted for Review"
+          : "Draft Saved";
+      toast({ title: successTitle, description: "Your course has been created." });
       navigate(`${basePath}/course/${data.id}/curriculum`);
     } catch (err) {
       toast({ title: "Error", description: mapSupabaseError(err, "create the course"), variant: "destructive" });
@@ -193,9 +209,15 @@ const InstructorCreateCourse = () => {
           <Button variant="outline" onClick={() => handleSubmit(false)} disabled={saving}>
             <Save className="mr-1 h-4 w-4" /> Save Draft
           </Button>
-          <Button onClick={() => handleSubmit(true)} disabled={saving}>
-            <BookOpen className="mr-1 h-4 w-4" /> Publish
-          </Button>
+          {isAdmin ? (
+            <Button onClick={() => handleSubmit(true)} disabled={saving}>
+              <BookOpen className="mr-1 h-4 w-4" /> Publish
+            </Button>
+          ) : (
+            <Button onClick={() => handleSubmit(true)} disabled={saving}>
+              <Send className="mr-1 h-4 w-4" /> Submit for Review
+            </Button>
+          )}
         </div>
       </div>
 
@@ -264,11 +286,13 @@ const InstructorCreateCourse = () => {
               </Select>
             </div>
           </div>
-          <div className="max-w-xs">
-            <Label>Price (KES)</Label>
-            <Input type="number" min={0} value={form.price}
-              onChange={(e) => updateField("price", Number(e.target.value))} />
-          </div>
+          {isAdmin && (
+            <div className="max-w-xs">
+              <Label>Price (KES)</Label>
+              <Input type="number" min={0} value={form.price}
+                onChange={(e) => updateField("price", Number(e.target.value))} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
