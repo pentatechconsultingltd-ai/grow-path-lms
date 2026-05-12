@@ -60,7 +60,7 @@ const StudentDashboard = () => {
 
       const { data: enrollData } = await supabase
         .from("enrollments")
-        .select("id, course_id, enrolled_at, completed_at, courses(id, title, category, thumbnail_url, level, instructor_id)")
+        .select("id, course_id, enrolled_at, completed_at, last_accessed_at, courses(id, title, category, thumbnail_url, level, instructor_id)")
         .eq("user_id", user.id)
         .order("enrolled_at", { ascending: false });
 
