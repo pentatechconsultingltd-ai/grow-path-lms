@@ -34,7 +34,7 @@ const InstructorCreateCourse = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/instructor";
-  const isAdmin = userRole === "admin";
+  const isAdmin = userRole === "super_admin";
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
