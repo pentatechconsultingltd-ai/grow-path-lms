@@ -1,13 +1,16 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import TenantAdminLayout from "@/components/layout/TenantAdminLayout";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import RouteProgress from "@/components/layout/RouteProgress";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
+import TenantNotFound from "@/pages/TenantNotFound";
 
 // DEV-only auth debug panel. Hard-gated by import.meta.env.DEV at the call site
 // so the production bundle never includes it (Vite tree-shakes the dynamic import).
