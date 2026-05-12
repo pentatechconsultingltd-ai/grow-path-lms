@@ -1221,6 +1221,7 @@ export type Database = {
         | "admin"
         | "tenant_admin"
         | "consultant"
+        | "super_admin"
       demo_contact_method: "email" | "phone" | "whatsapp"
       demo_request_status:
         | "pending"
@@ -1367,6 +1368,7 @@ export const Constants = {
         "admin",
         "tenant_admin",
         "consultant",
+        "super_admin",
       ],
       demo_contact_method: ["email", "phone", "whatsapp"],
       demo_request_status: [
