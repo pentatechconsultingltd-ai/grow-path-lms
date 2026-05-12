@@ -125,6 +125,32 @@ const RolePrefetcher = () => {
   return null;
 };
 
+/**
+ * Subdomain enforcement.
+ *  - On a tenant subdomain (tenant !== null): super_admin is bounced to the root domain.
+ *  - On the root domain (tenant === null): tenant_admin lands on /tenant/dashboard via auth context.
+ *  - On a subdomain whose slug doesn't resolve: render TenantNotFound (no fall-through).
+ */
+const SubdomainGate = ({ children }: { children: React.ReactNode }) => {
+  const { tenant, slug, notFound, loading } = useTenant();
+  const { userRole, initialising } = useAuth();
+  const location = useLocation();
+
+  if (loading || initialising) return null;
+  if (slug && notFound) return <TenantNotFound />;
+
+  const publicAuth = ["/login", "/signup", "/forgot-password", "/reset-password"];
+  const isPublicAuth = publicAuth.includes(location.pathname);
+
+  if (tenant && userRole === "super_admin" && !isPublicAuth) {
+    if (typeof window !== "undefined") {
+      window.location.href = "https://cloudproject.click" + location.pathname;
+      return null;
+    }
+  }
+  return <>{children}</>;
+};
+
 const App = () => {
   useEffect(() => {
     prefetchCommonRoutes();
@@ -141,6 +167,7 @@ const App = () => {
           <AuthDebugPanel />
         </Suspense>
       )}
+      <SubdomainGate>
       <Suspense fallback={null}>
         <Routes>
           {/* Public + student routes with navbar/footer */}
