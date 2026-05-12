@@ -122,25 +122,34 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
                   <Progress value={progress} className="h-1.5 [&>div]:bg-teal" />
                 </div>
 
-                <Button
-                  asChild
-                  size="sm"
-                  variant={status.label === "Completed" ? "outline" : "default"}
-                  className={
-                    status.label === "Completed"
-                      ? "w-full"
-                      : "w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                  }
-                >
-                  <Link to={`/course/${e.course_id}/learn`}>
-                    {status.label === "Completed"
-                      ? "View Certificate"
-                      : status.label === "In Progress"
-                      ? "Continue"
-                      : "Start"}
-                    <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-                  </Link>
-                </Button>
+                {status.label === "Completed" ? (
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      asChild
+                      size="sm"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      <Link to={`/course/${e.course_id}/learn`}>
+                        Review Course
+                        <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                      </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline" className="w-full">
+                      <Link to="/dashboard?tab=certificates">View Certificate</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    asChild
+                    size="sm"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                  >
+                    <Link to={`/course/${e.course_id}/learn`}>
+                      {status.label === "In Progress" ? "Continue" : "Start"}
+                      <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                    </Link>
+                  </Button>
+                )}
               </div>
             </div>
           );
