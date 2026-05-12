@@ -209,9 +209,15 @@ const InstructorCreateCourse = () => {
           <Button variant="outline" onClick={() => handleSubmit(false)} disabled={saving}>
             <Save className="mr-1 h-4 w-4" /> Save Draft
           </Button>
-          <Button onClick={() => handleSubmit(true)} disabled={saving}>
-            <BookOpen className="mr-1 h-4 w-4" /> Publish
-          </Button>
+          {isAdmin ? (
+            <Button onClick={() => handleSubmit(true)} disabled={saving}>
+              <BookOpen className="mr-1 h-4 w-4" /> Publish
+            </Button>
+          ) : (
+            <Button onClick={() => handleSubmit(true)} disabled={saving}>
+              <Send className="mr-1 h-4 w-4" /> Submit for Review
+            </Button>
+          )}
         </div>
       </div>
 
