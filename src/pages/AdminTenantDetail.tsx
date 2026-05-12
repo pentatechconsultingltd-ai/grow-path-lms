@@ -255,6 +255,10 @@ const AdminTenantDetail = () => {
           </Card>
         </TabsContent>
 
+        <TabsContent value="activity" className="space-y-4 mt-4">
+          <ActivityLog tenantId={tenant.id} />
+        </TabsContent>
+
         <TabsContent value="danger" className="space-y-4 mt-4">
           <Card className="border-destructive/30">
             <CardHeader>
@@ -347,5 +351,57 @@ const DangerRow = ({ label, desc, button }: { label: string; desc: string; butto
     {button}
   </div>
 );
+
+interface ActivityRow {
+  id: string;
+  action: string;
+  actor_id: string | null;
+  target_type: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+const ActivityLog = ({ tenantId }: { tenantId: string }) => {
+  const [rows, setRows] = useState<ActivityRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("tenant_activity_log")
+        .select("id, action, actor_id, target_type, metadata, created_at")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      setRows((data as ActivityRow[]) || []);
+      setLoading(false);
+    })();
+  }, [tenantId]);
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">Recent activity</CardTitle></CardHeader>
+      <CardContent>
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No activity yet.</p>
+        ) : (
+          <div className="divide-y">
+            {rows.map((r) => (
+              <div key={r.id} className="py-2 flex items-center justify-between text-sm">
+                <div>
+                  <p className="font-mono text-xs">{r.action}</p>
+                  {r.target_type && (
+                    <p className="text-xs text-muted-foreground">on {r.target_type}</p>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
 
 export default AdminTenantDetail;
