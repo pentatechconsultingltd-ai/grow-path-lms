@@ -286,11 +286,13 @@ const InstructorCreateCourse = () => {
               </Select>
             </div>
           </div>
-          <div className="max-w-xs">
-            <Label>Price (KES)</Label>
-            <Input type="number" min={0} value={form.price}
-              onChange={(e) => updateField("price", Number(e.target.value))} />
-          </div>
+          {isAdmin && (
+            <div className="max-w-xs">
+              <Label>Price (KES)</Label>
+              <Input type="number" min={0} value={form.price}
+                onChange={(e) => updateField("price", Number(e.target.value))} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
