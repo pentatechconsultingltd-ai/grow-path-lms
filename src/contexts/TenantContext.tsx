@@ -30,6 +30,10 @@ export interface Tenant {
 
 interface TenantContextValue {
   tenant: Tenant | null;
+  /** True when we resolved a slug from the URL but no tenant matched it. */
+  notFound: boolean;
+  /** The slug parsed from the hostname/query, regardless of resolution. */
+  slug: string | null;
   loading: boolean;
   isWhiteLabel: boolean;
   refresh: () => Promise<void>;
@@ -39,12 +43,16 @@ const TenantContext = createContext<TenantContextValue | undefined>(undefined);
 
 export const TenantProvider = ({ children }: { children: ReactNode }) => {
   const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [slug, setSlug] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    const slug = resolveTenantSlug();
-    if (!slug) {
+    const s = resolveTenantSlug();
+    setSlug(s);
+    if (!s) {
       setTenant(null);
+      setNotFound(false);
       clearBrandColor();
       setLoading(false);
       return;
@@ -52,13 +60,15 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
     const { data } = await supabase
       .from("tenants")
       .select("*")
-      .eq("slug", slug)
+      .eq("slug", s)
       .maybeSingle();
     if (data) {
       setTenant(data as unknown as Tenant);
+      setNotFound(false);
       applyBrandColor(data.brand_color);
     } else {
       setTenant(null);
+      setNotFound(true);
       clearBrandColor();
     }
     setLoading(false);
@@ -73,6 +83,8 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
     <TenantContext.Provider
       value={{
         tenant,
+        notFound,
+        slug,
         loading,
         isWhiteLabel: !!tenant?.feature_flags?.white_label,
         refresh: load,
