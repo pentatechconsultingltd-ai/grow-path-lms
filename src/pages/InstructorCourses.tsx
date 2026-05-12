@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,6 +33,7 @@ interface CourseRow {
 
 const InstructorCourses = () => {
   const { user } = useAuth();
+  const { tenant } = useTenant();
   const [courses, setCourses] = useState<CourseRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -40,17 +42,19 @@ const InstructorCourses = () => {
 
   const fetchCourses = async () => {
     if (!user) return;
-    // Show courses where the instructor is the owner OR the original creator.
-    const { data } = await supabase
+    let q = supabase
       .from("courses")
-      .select("id, title, subtitle, category, level, students_count, status, is_published, thumbnail_url, instructor_id, created_by")
+      .select("id, title, subtitle, category, level, students_count, status, is_published, thumbnail_url, instructor_id, created_by, tenant_id")
       .or(`instructor_id.eq.${user.id},created_by.eq.${user.id}`)
       .order("created_at", { ascending: false });
+    // On a tenant subdomain, only show that tenant's courses
+    if (tenant?.id) q = q.eq("tenant_id", tenant.id);
+    const { data } = await q;
     if (data) setCourses(data as CourseRow[]);
     setLoading(false);
   };
 
-  useEffect(() => { fetchCourses(); }, [user]);
+  useEffect(() => { fetchCourses(); }, [user, tenant?.id]);
 
   const handleThumbnailChange = async (courseId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
