@@ -200,6 +200,23 @@ const AdminTenantDetail = () => {
         </div>
       </div>
 
+      {!adminProvisioned && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <span>
+                Admin user was not provisioned for <span className="font-mono">{tenant.admin_email}</span>.
+              </span>
+            </div>
+            <Button size="sm" onClick={retryProvisioning} disabled={retrying}>
+              {retrying ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+              Retry provisioning
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {seatPct >= 90 && (
         <Card className="border-orange-300 bg-orange-50 dark:bg-orange-950/20">
           <CardContent className="p-4 flex items-center justify-between">
