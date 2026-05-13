@@ -192,6 +192,7 @@ const App = () => {
 
           {/* Public invitation acceptance (no layout) */}
           <Route path="/invite/:token" element={<AcceptInvitation />} />
+          <Route path="/join/:token" element={<CorporateJoin />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
 
           {/* Student dashboard */}
