@@ -138,6 +138,7 @@ const AdminTenantNew = () => {
         full_name: adminName || name,
         password,
         mode: pwMode,
+        rollback_on_failure: true,
       },
     });
 
@@ -145,11 +146,14 @@ const AdminTenantNew = () => {
 
     if (provErr || (provRes as any)?.error) {
       toast({
-        title: "Tenant created but admin not provisioned",
-        description: (provRes as any)?.error || provErr?.message || "Try again from the tenant detail page.",
+        title: "Provisioning failed — tenant rolled back",
+        description:
+          (provRes as any)?.error ||
+          provErr?.message ||
+          "The tenant record was removed. Please try again.",
         variant: "destructive",
       });
-      navigate(`/admin/tenants/${data.id}`);
+      navigate(`/admin/tenants`);
       return;
     }
 

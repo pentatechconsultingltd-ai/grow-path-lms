@@ -36,6 +36,8 @@ const AdminTenantDetail = () => {
     email: string; password: string; loginUrl: string; created: boolean;
   }>(null);
   const [activityVersion, setActivityVersion] = useState(0);
+  const [adminProvisioned, setAdminProvisioned] = useState<boolean>(true);
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => { load(); }, [id]);
 
@@ -44,14 +46,48 @@ const AdminTenantDetail = () => {
     const { data } = await supabase.from("tenants").select("*").eq("id", id).maybeSingle();
     if (data) {
       setTenant(data as unknown as Tenant);
-      const [{ count: learners }, { count: courses }] = await Promise.all([
+      const [{ count: learners }, { count: courses }, { count: admins }] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }).eq("tenant_id", id),
         supabase.from("courses").select("id", { count: "exact", head: true }).eq("tenant_id", id),
+        supabase.from("tenant_admins").select("id", { count: "exact", head: true }).eq("tenant_id", id),
       ]);
       setStats({ learners: learners || 0, instructors: 0, courses: courses || 0 });
+      setAdminProvisioned((admins || 0) > 0);
     }
     setLoading(false);
   };
+
+  const retryProvisioning = async () => {
+    if (!tenant) return;
+    setRetrying(true);
+    const { data, error } = await supabase.functions.invoke("create-tenant-admin", {
+      body: {
+        tenant_id: tenant.id,
+        email: tenant.admin_email,
+        full_name: tenant.name,
+        mode: "generated",
+        rollback_on_failure: false,
+      },
+    });
+    setRetrying(false);
+    if (error || (data as any)?.error) {
+      toast({
+        title: "Retry failed",
+        description: (data as any)?.error || error?.message,
+        variant: "destructive",
+      });
+      return;
+    }
+    setCredentialDialog({
+      email: (data as any).email,
+      password: (data as any).password,
+      loginUrl: (data as any).login_url,
+      created: (data as any).created,
+    });
+    setActivityVersion((v) => v + 1);
+    load();
+  };
+
 
   const update = async (patch: Partial<Tenant>) => {
     if (!tenant) return;
@@ -163,6 +199,23 @@ const AdminTenantDetail = () => {
           </Button>
         </div>
       </div>
+
+      {!adminProvisioned && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <span>
+                Admin user was not provisioned for <span className="font-mono">{tenant.admin_email}</span>.
+              </span>
+            </div>
+            <Button size="sm" onClick={retryProvisioning} disabled={retrying}>
+              {retrying ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+              Retry provisioning
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {seatPct >= 90 && (
         <Card className="border-orange-300 bg-orange-50 dark:bg-orange-950/20">
