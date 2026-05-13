@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 
@@ -17,22 +17,28 @@ interface Stats {
   complianceRate: number;
   seatsUsed: number;
 }
-
 interface ActiveCohort { id: string; name: string; department: string | null; member_count: number; completion: number; }
-interface Pending { invites: number; drafts: number; }
+interface DeadlineItem { cohort_id: string; cohort_name: string; course_title: string; deadline: string; }
+interface Pending {
+  invites: number;
+  drafts: number;
+  deadlines: DeadlineItem[];
+}
 
 const TenantAdminDashboard = () => {
   const { tenant } = useTenant();
   const [stats, setStats] = useState<Stats | null>(null);
   const [activeCohorts, setActiveCohorts] = useState<ActiveCohort[]>([]);
-  const [pending, setPending] = useState<Pending>({ invites: 0, drafts: 0 });
+  const [pending, setPending] = useState<Pending>({ invites: 0, drafts: 0, deadlines: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!tenant) return;
     (async () => {
       setLoading(true);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date();
+      const todayStr = today.toISOString().slice(0, 10);
+      const in14 = new Date(today.getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
       const [
         { count: traineesCount },
@@ -60,28 +66,99 @@ const TenantAdminDashboard = () => {
         total = t ?? 0; completed = c ?? 0;
       }
 
-      const active = (cohortRows ?? []).filter((c: any) => c.start_date <= today && c.end_date >= today);
+      const active = (cohortRows ?? []).filter((c: any) => c.start_date <= todayStr && c.end_date >= todayStr);
       const activeIds = active.map((c: any) => c.id);
-      const memMap = new Map<string, number>();
-      if (activeIds.length) {
-        const { data: members } = await supabase.from("cohort_members").select("cohort_id").in("cohort_id", activeIds);
-        (members ?? []).forEach((m: any) => memMap.set(m.cohort_id, (memMap.get(m.cohort_id) ?? 0) + 1));
+
+      // cohort members + cohort_courses for completion + compliance
+      const [{ data: allMembers }, { data: allCohortCourses }] = await Promise.all([
+        activeIds.length
+          ? supabase.from("cohort_members").select("cohort_id, user_id").in("cohort_id", activeIds)
+          : Promise.resolve({ data: [] as any[] }),
+        supabase.from("cohort_courses")
+          .select("cohort_id, course_id, is_mandatory, deadline, courses(title)")
+          .in("cohort_id", (cohortRows ?? []).map((c: any) => c.id)),
+      ]);
+
+      const memberMap = new Map<string, string[]>();
+      (allMembers ?? []).forEach((m: any) => {
+        memberMap.set(m.cohort_id, [...(memberMap.get(m.cohort_id) ?? []), m.user_id]);
+      });
+
+      // per-cohort completion %
+      const cohortCompletions = new Map<string, number>();
+      for (const cid of activeIds) {
+        const userIds = memberMap.get(cid) ?? [];
+        const courseIdsC = (allCohortCourses ?? []).filter((cc: any) => cc.cohort_id === cid).map((cc: any) => cc.course_id);
+        if (!userIds.length || !courseIdsC.length) { cohortCompletions.set(cid, 0); continue; }
+        const expected = userIds.length * courseIdsC.length;
+        const { count: doneCount } = await supabase
+          .from("enrollments")
+          .select("id", { count: "exact", head: true })
+          .in("user_id", userIds).in("course_id", courseIdsC).not("completed_at", "is", null);
+        cohortCompletions.set(cid, expected ? Math.round(((doneCount ?? 0) / expected) * 100) : 0);
       }
+
+      // compliance: % of trainees who completed every mandatory cohort course on/before deadline
+      const mandatory = (allCohortCourses ?? []).filter((cc: any) => cc.is_mandatory);
+      let complianceRate = 100;
+      if (mandatory.length && (allMembers ?? []).length) {
+        // map cohort -> mandatory course ids w/ deadlines
+        const mandByCohort = new Map<string, { course_id: string; deadline: string | null }[]>();
+        mandatory.forEach((m: any) => {
+          mandByCohort.set(m.cohort_id, [...(mandByCohort.get(m.cohort_id) ?? []), { course_id: m.course_id, deadline: m.deadline }]);
+        });
+        const allUserIds = Array.from(new Set((allMembers ?? []).map((m: any) => m.user_id)));
+        const { data: enrollDone } = await supabase
+          .from("enrollments")
+          .select("user_id, course_id, completed_at")
+          .in("user_id", allUserIds)
+          .not("completed_at", "is", null);
+        const doneSet = new Set((enrollDone ?? []).map((e: any) => `${e.user_id}|${e.course_id}|${e.completed_at}`));
+        const doneLookup = new Map<string, string>();
+        (enrollDone ?? []).forEach((e: any) => doneLookup.set(`${e.user_id}|${e.course_id}`, e.completed_at));
+
+        let compliantTrainees = 0;
+        for (const uid of allUserIds) {
+          const userCohorts = (allMembers ?? []).filter((m: any) => m.user_id === uid).map((m: any) => m.cohort_id);
+          const required = userCohorts.flatMap((cid: string) => mandByCohort.get(cid) ?? []);
+          if (!required.length) { compliantTrainees++; continue; }
+          const ok = required.every((r) => {
+            const completedAt = doneLookup.get(`${uid}|${r.course_id}`);
+            if (!completedAt) return false;
+            if (!r.deadline) return true;
+            return completedAt.slice(0, 10) <= r.deadline;
+          });
+          if (ok) compliantTrainees++;
+        }
+        complianceRate = Math.round((compliantTrainees / allUserIds.length) * 100);
+        void doneSet;
+      }
+
+      // upcoming mandatory deadlines (next 14 days)
+      const upcoming: DeadlineItem[] = (allCohortCourses ?? [])
+        .filter((cc: any) => cc.is_mandatory && cc.deadline && cc.deadline >= todayStr && cc.deadline <= in14)
+        .map((cc: any) => ({
+          cohort_id: cc.cohort_id,
+          cohort_name: (cohortRows ?? []).find((c: any) => c.id === cc.cohort_id)?.name ?? "Cohort",
+          course_title: cc.courses?.title ?? "Course",
+          deadline: cc.deadline,
+        }))
+        .slice(0, 5);
 
       setStats({
         trainees: traineesCount ?? 0,
         activeCohorts: active.length,
         courses: courseCount ?? 0,
         completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
-        complianceRate: 100,
+        complianceRate,
         seatsUsed: traineesCount ?? 0,
       });
       setActiveCohorts(active.map((c: any) => ({
         id: c.id, name: c.name, department: c.department,
-        member_count: memMap.get(c.id) ?? 0,
-        completion: 0,
+        member_count: (memberMap.get(c.id) ?? []).length,
+        completion: cohortCompletions.get(c.id) ?? 0,
       })));
-      setPending({ invites: pendingInvites ?? 0, drafts: draftCourses ?? 0 });
+      setPending({ invites: pendingInvites ?? 0, drafts: draftCourses ?? 0, deadlines: upcoming });
       setLoading(false);
     })();
   }, [tenant]);
@@ -91,12 +168,14 @@ const TenantAdminDashboard = () => {
   const seatColor = seatPct >= 100 ? "bg-destructive" : seatPct >= 90 ? "bg-amber-500" : "bg-primary";
 
   const cards = [
-    { label: "Total trainees", value: stats?.trainees, icon: Users },
-    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users },
-    { label: "Courses", value: stats?.courses, icon: BookOpen },
-    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2 },
-    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck },
+    { label: "Total trainees", value: stats?.trainees, icon: Users, empty: "Invite first trainee", to: "/tenant/trainees" },
+    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users, empty: "Create cohort", to: "/tenant/cohorts" },
+    { label: "Courses", value: stats?.courses, icon: BookOpen, empty: "Browse catalog", to: "/tenant/courses" },
+    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2, suffix: true },
+    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true },
   ];
+
+  const pendingTotal = pending.invites + pending.drafts + pending.deadlines.length;
 
   return (
     <div className="space-y-6">
@@ -112,7 +191,13 @@ const TenantAdminDashboard = () => {
               <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
                 <c.icon className="h-3.5 w-3.5" /> {c.label}
               </div>
-              {loading || c.value == null ? <Skeleton className="h-8 w-20" /> : <p className="text-2xl font-bold">{c.value}</p>}
+              {loading || c.value == null ? (
+                <Skeleton className="h-8 w-20" />
+              ) : c.value === 0 && c.to ? (
+                <Link to={c.to} className="text-sm font-medium text-primary hover:underline">{c.empty} →</Link>
+              ) : (
+                <p className="text-2xl font-bold">{c.value}</p>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -151,7 +236,7 @@ const TenantAdminDashboard = () => {
           <CardContent>
             {loading ? (
               <div className="space-y-2">{[1,2,3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
-            ) : pending.invites === 0 && pending.drafts === 0 ? (
+            ) : pendingTotal === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">All caught up.</p>
             ) : (
               <div className="space-y-2">
@@ -167,6 +252,15 @@ const TenantAdminDashboard = () => {
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </Link>
                 )}
+                {pending.deadlines.map((d, i) => (
+                  <Link key={i} to={`/tenant/cohorts/${d.cohort_id}`} className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 p-3 text-sm hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/20">
+                    <span className="flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 text-amber-600" />
+                      <span><span className="font-medium">{d.course_title}</span> · {d.cohort_name} due {new Date(d.deadline).toLocaleDateString()}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  </Link>
+                ))}
               </div>
             )}
           </CardContent>
@@ -181,10 +275,14 @@ const TenantAdminDashboard = () => {
               <div className="mb-2 flex items-center justify-between text-sm">
                 <span className="font-medium">{stats?.seatsUsed ?? 0} of {seatLimit} seats used</span>
                 {seatPct >= 100 && <Button size="sm" variant="destructive">Upgrade seats</Button>}
+                {seatPct >= 90 && seatPct < 100 && <span className="text-xs text-amber-600">Approaching limit</span>}
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div className={`h-full transition-all ${seatColor}`} style={{ width: `${seatPct}%` }} />
               </div>
+              <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                <Calendar className="h-3 w-3" /> Server-enforced via database trigger.
+              </p>
             </>
           )}
         </CardContent>
