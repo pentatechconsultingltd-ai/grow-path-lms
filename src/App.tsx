@@ -63,6 +63,7 @@ const TenantAdminCohorts = lazy(() => import("./pages/tenant/TenantAdminCohorts"
 const TenantAdminCohortDetail = lazy(() => import("./pages/tenant/TenantAdminCohortDetail"));
 const TenantAdminTrainees = lazy(() => import("./pages/tenant/TenantAdminTrainees"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
+const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
