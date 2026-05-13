@@ -43,6 +43,231 @@ export type Database = {
           },
         ]
       }
+      cohort_courses: {
+        Row: {
+          cohort_id: string
+          course_id: string
+          created_at: string
+          deadline: string | null
+          id: string
+          is_mandatory: boolean
+        }
+        Insert: {
+          cohort_id: string
+          course_id: string
+          created_at?: string
+          deadline?: string | null
+          id?: string
+          is_mandatory?: boolean
+        }
+        Update: {
+          cohort_id?: string
+          course_id?: string
+          created_at?: string
+          deadline?: string | null
+          id?: string
+          is_mandatory?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_courses_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohort_join_links: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          tenant_id: string
+          token: string
+          uses_count: number
+        }
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          tenant_id: string
+          token: string
+          uses_count?: number
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          tenant_id?: string
+          token?: string
+          uses_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_join_links_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohort_join_links_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohort_members: {
+        Row: {
+          added_at: string
+          cohort_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          cohort_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          cohort_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_members_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohorts: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department: string | null
+          end_date: string
+          id: string
+          name: string
+          seat_limit: number
+          start_date: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          end_date: string
+          id?: string
+          name: string
+          seat_limit?: number
+          start_date: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          end_date?: string
+          id?: string
+          name?: string
+          seat_limit?: number
+          start_date?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohorts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      corporate_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          cohort_id: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string | null
+          id: string
+          invited_by: string | null
+          status: string
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          invited_by?: string | null
+          status?: string
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          invited_by?: string | null
+          status?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "corporate_invitations_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corporate_invitations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_reviews: {
         Row: {
           course_id: string
@@ -684,6 +909,7 @@ export type Database = {
           full_name: string | null
           id: string
           is_suspended: boolean
+          password_changed: boolean
           tenant_id: string | null
           updated_at: string
           user_id: string
@@ -695,6 +921,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          password_changed?: boolean
           tenant_id?: string | null
           updated_at?: string
           user_id: string
@@ -706,6 +933,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          password_changed?: boolean
           tenant_id?: string | null
           updated_at?: string
           user_id?: string
