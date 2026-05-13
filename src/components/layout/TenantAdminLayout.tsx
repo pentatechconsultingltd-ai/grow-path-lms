@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
+import { supabase } from "@/integrations/supabase/client";
+import FirstLoginPasswordChange from "@/pages/tenant/FirstLoginPasswordChange";
 import {
   Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown,
-  Building2, HelpCircle,
+  Building2, HelpCircle, UsersRound, GraduationCap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -15,11 +17,13 @@ import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 
 const nav = [
-  { label: "Overview",  icon: Home,      href: "/tenant/dashboard" },
-  { label: "Users",     icon: Users,     href: "/tenant/users" },
-  { label: "Courses",   icon: BookOpen,  href: "/tenant/courses" },
-  { label: "Reports",   icon: BarChart3, href: "/tenant/reports" },
-  { label: "Settings",  icon: Settings,  href: "/tenant/settings" },
+  { label: "Overview",  icon: Home,           href: "/tenant/dashboard" },
+  { label: "Cohorts",   icon: UsersRound,     href: "/tenant/cohorts" },
+  { label: "Trainees",  icon: GraduationCap,  href: "/tenant/trainees" },
+  { label: "Users",     icon: Users,          href: "/tenant/users" },
+  { label: "Courses",   icon: BookOpen,       href: "/tenant/courses" },
+  { label: "Reports",   icon: BarChart3,      href: "/tenant/reports" },
+  { label: "Settings",  icon: Settings,       href: "/tenant/settings" },
 ];
 
 /**
@@ -32,6 +36,13 @@ const TenantAdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!user) { setPasswordChanged(null); return; }
+    supabase.from("profiles").select("password_changed").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setPasswordChanged(data?.password_changed ?? false));
+  }, [user?.id]);
 
   if (loading) return null;
   if (!tenant) return <Navigate to="/" replace />;
@@ -46,6 +57,10 @@ const TenantAdminLayout = () => {
   if (userRole === "tenant_admin" && userTenantId && userTenantId !== tenant.id) {
     return <Navigate to="/" replace />;
   }
+
+  // First-login intercept: force password change before showing dashboard.
+  if (passwordChanged === false) return <FirstLoginPasswordChange />;
+  if (passwordChanged === null) return null;
 
   const initials = user?.email?.slice(0, 2).toUpperCase() || "U";
   const handleSignOut = async () => { await signOut(); navigate("/login"); };
