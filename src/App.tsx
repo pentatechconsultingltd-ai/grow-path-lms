@@ -59,6 +59,9 @@ const TenantAdminUsers = lazy(() => import("./pages/tenant/TenantAdminUsers"));
 const TenantAdminCourses = lazy(() => import("./pages/tenant/TenantAdminCourses"));
 const TenantAdminReports = lazy(() => import("./pages/tenant/TenantAdminReports"));
 const TenantAdminSettings = lazy(() => import("./pages/tenant/TenantAdminSettings"));
+const TenantAdminCohorts = lazy(() => import("./pages/tenant/TenantAdminCohorts"));
+const TenantAdminCohortDetail = lazy(() => import("./pages/tenant/TenantAdminCohortDetail"));
+const TenantAdminTrainees = lazy(() => import("./pages/tenant/TenantAdminTrainees"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -272,6 +275,9 @@ const App = () => {
             }
           >
             <Route path="/tenant/dashboard" element={<TenantAdminDashboard />} />
+            <Route path="/tenant/cohorts" element={<TenantAdminCohorts />} />
+            <Route path="/tenant/cohorts/:id" element={<TenantAdminCohortDetail />} />
+            <Route path="/tenant/trainees" element={<TenantAdminTrainees />} />
             <Route path="/tenant/users" element={<TenantAdminUsers />} />
             <Route path="/tenant/courses" element={<TenantAdminCourses />} />
             <Route path="/tenant/reports" element={<TenantAdminReports />} />
