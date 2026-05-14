@@ -42,6 +42,9 @@ const TenantAdminLayout = () => {
     if (!user) { setPasswordChanged(null); return; }
     supabase.from("profiles").select("password_changed").eq("user_id", user.id).maybeSingle()
       .then(({ data }) => setPasswordChanged(data?.password_changed ?? false));
+    const handler = () => setPasswordChanged(true);
+    window.addEventListener("password:changed", handler);
+    return () => window.removeEventListener("password:changed", handler);
   }, [user?.id]);
 
   if (loading) return null;
