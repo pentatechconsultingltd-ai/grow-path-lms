@@ -36,10 +36,12 @@ const FirstLoginPasswordChange = () => {
       toast({ title: "Update failed", description: error.message, variant: "destructive" });
       return;
     }
+    // Fire-and-forget profile flag update so we don't block on RLS / network
     if (user) {
-      await supabase.from("profiles").update({ password_changed: true }).eq("user_id", user.id);
+      supabase.from("profiles").update({ password_changed: true }).eq("user_id", user.id).then(() => {});
     }
     toast({ title: "Password updated" });
+    setBusy(false);
     navigate("/tenant/dashboard", { replace: true });
   };
 
