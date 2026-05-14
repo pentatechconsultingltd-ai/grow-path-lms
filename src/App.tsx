@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import TenantAdminLayout from "@/components/layout/TenantAdminLayout";
+// Legacy TenantAdminLayout intentionally not imported — each org has its own layout.
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import RouteProgress from "@/components/layout/RouteProgress";
 import { useAuth } from "@/contexts/AuthContext";
