@@ -304,22 +304,86 @@ const App = () => {
             <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
-          {/* Tenant Admin (separate sidebar/dashboard, scoped to one tenant) */}
+          {/* Legacy /tenant/* paths bounce to the org-specific dashboard. */}
+          <Route
+            path="/tenant/*"
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <LegacyTenantRedirect />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Institution dashboard — fully isolated namespace */}
           <Route
             element={
               <ProtectedRoute requiredRole="tenant_admin">
-                <TenantAdminLayout />
+                <InstitutionLayout />
               </ProtectedRoute>
             }
           >
-            <Route path="/tenant/dashboard" element={<TenantAdminDashboard />} />
-            <Route path="/tenant/cohorts" element={<TenantAdminCohorts />} />
-            <Route path="/tenant/cohorts/:id" element={<TenantAdminCohortDetail />} />
-            <Route path="/tenant/trainees" element={<TenantAdminTrainees />} />
-            <Route path="/tenant/users" element={<TenantAdminUsers />} />
-            <Route path="/tenant/courses" element={<TenantAdminCourses />} />
-            <Route path="/tenant/reports" element={<TenantAdminReports />} />
-            <Route path="/tenant/settings" element={<TenantAdminSettings />} />
+            <Route path="/institution/overview"      element={<InstitutionOverview />} />
+            <Route path="/institution/cohorts"       element={<InstitutionCohorts />} />
+            <Route path="/institution/cohorts/:id"   element={<InstitutionCohortDetail />} />
+            <Route path="/institution/trainees"      element={<InstitutionTrainees />} />
+            <Route path="/institution/users"         element={<InstitutionUsers />} />
+            <Route path="/institution/courses"       element={<InstitutionCourses />} />
+            <Route path="/institution/reports"       element={<InstitutionReports />} />
+            <Route path="/institution/settings"      element={<InstitutionSettings />} />
+          </Route>
+
+          {/* Corporate dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <CorporateLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/corporate/overview"        element={<CorporateOverview />} />
+            <Route path="/corporate/cohorts"         element={<CorporateCohorts />} />
+            <Route path="/corporate/cohorts/:id"     element={<CorporateCohortDetail />} />
+            <Route path="/corporate/trainees"        element={<CorporateTrainees />} />
+            <Route path="/corporate/users"           element={<CorporateUsers />} />
+            <Route path="/corporate/courses"         element={<CorporateCourses />} />
+            <Route path="/corporate/reports"         element={<CorporateReports />} />
+            <Route path="/corporate/settings"        element={<CorporateSettings />} />
+          </Route>
+
+          {/* NGO dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <NgoLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/ngo/overview"              element={<NgoOverview />} />
+            <Route path="/ngo/cohorts"               element={<NgoCohorts />} />
+            <Route path="/ngo/cohorts/:id"           element={<NgoCohortDetail />} />
+            <Route path="/ngo/trainees"              element={<NgoTrainees />} />
+            <Route path="/ngo/users"                 element={<NgoUsers />} />
+            <Route path="/ngo/courses"               element={<NgoCourses />} />
+            <Route path="/ngo/reports"               element={<NgoReports />} />
+            <Route path="/ngo/settings"              element={<NgoSettings />} />
+          </Route>
+
+          {/* Individual dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <IndividualLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/individual/overview"       element={<IndividualOverview />} />
+            <Route path="/individual/cohorts"        element={<IndividualCohorts />} />
+            <Route path="/individual/cohorts/:id"    element={<IndividualCohortDetail />} />
+            <Route path="/individual/trainees"       element={<IndividualTrainees />} />
+            <Route path="/individual/users"          element={<IndividualUsers />} />
+            <Route path="/individual/courses"        element={<IndividualCourses />} />
+            <Route path="/individual/reports"        element={<IndividualReports />} />
+            <Route path="/individual/settings"       element={<IndividualSettings />} />
           </Route>
 
           <Route
