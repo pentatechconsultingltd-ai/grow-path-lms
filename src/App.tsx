@@ -73,6 +73,7 @@ const Institutions = lazy(() => import("./pages/business/Institutions"));
 const NGOs = lazy(() => import("./pages/business/NGOs"));
 const Corporates = lazy(() => import("./pages/business/Corporates"));
 const Individuals = lazy(() => import("./pages/business/Individuals"));
+const PublicReport = lazy(() => import("./pages/PublicReport"));
 
 /**
  * Prefetch lightweight, audience-agnostic routes during idle time.
