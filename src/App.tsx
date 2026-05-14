@@ -54,14 +54,48 @@ const AdminDemoRequests = lazy(() => import("./pages/AdminDemoRequests"));
 const AdminTenants = lazy(() => import("./pages/AdminTenants"));
 const AdminTenantNew = lazy(() => import("./pages/AdminTenantNew"));
 const AdminTenantDetail = lazy(() => import("./pages/AdminTenantDetail"));
-const TenantAdminDashboard = lazy(() => import("./pages/tenant/TenantAdminDashboard"));
-const TenantAdminUsers = lazy(() => import("./pages/tenant/TenantAdminUsers"));
-const TenantAdminCourses = lazy(() => import("./pages/tenant/TenantAdminCourses"));
-const TenantAdminReports = lazy(() => import("./pages/tenant/TenantAdminReports"));
-const TenantAdminSettings = lazy(() => import("./pages/tenant/TenantAdminSettings"));
-const TenantAdminCohorts = lazy(() => import("./pages/tenant/TenantAdminCohorts"));
-const TenantAdminCohortDetail = lazy(() => import("./pages/tenant/TenantAdminCohortDetail"));
-const TenantAdminTrainees = lazy(() => import("./pages/tenant/TenantAdminTrainees"));
+// Per-org isolated dashboards (no shared page-level imports across org types)
+const InstitutionLayout      = lazy(() => import("./dashboards/institution/InstitutionLayout"));
+const InstitutionOverview    = lazy(() => import("./dashboards/institution/pages/InstitutionOverview"));
+const InstitutionCohorts     = lazy(() => import("./dashboards/institution/pages/InstitutionCohorts"));
+const InstitutionCohortDetail= lazy(() => import("./dashboards/institution/pages/InstitutionCohortDetail"));
+const InstitutionTrainees    = lazy(() => import("./dashboards/institution/pages/InstitutionTrainees"));
+const InstitutionUsers       = lazy(() => import("./dashboards/institution/pages/InstitutionUsers"));
+const InstitutionCourses     = lazy(() => import("./dashboards/institution/pages/InstitutionCourses"));
+const InstitutionReports     = lazy(() => import("./dashboards/institution/pages/InstitutionReports"));
+const InstitutionSettings    = lazy(() => import("./dashboards/institution/pages/InstitutionSettings"));
+
+const CorporateLayout        = lazy(() => import("./dashboards/corporate/CorporateLayout"));
+const CorporateOverview      = lazy(() => import("./dashboards/corporate/pages/CorporateOverview"));
+const CorporateCohorts       = lazy(() => import("./dashboards/corporate/pages/CorporateCohorts"));
+const CorporateCohortDetail  = lazy(() => import("./dashboards/corporate/pages/CorporateCohortDetail"));
+const CorporateTrainees      = lazy(() => import("./dashboards/corporate/pages/CorporateTrainees"));
+const CorporateUsers         = lazy(() => import("./dashboards/corporate/pages/CorporateUsers"));
+const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/CorporateCourses"));
+const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
+const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
+
+const NgoLayout              = lazy(() => import("./dashboards/ngo/NgoLayout"));
+const NgoOverview            = lazy(() => import("./dashboards/ngo/pages/NgoOverview"));
+const NgoCohorts             = lazy(() => import("./dashboards/ngo/pages/NgoCohorts"));
+const NgoCohortDetail        = lazy(() => import("./dashboards/ngo/pages/NgoCohortDetail"));
+const NgoTrainees            = lazy(() => import("./dashboards/ngo/pages/NgoTrainees"));
+const NgoUsers               = lazy(() => import("./dashboards/ngo/pages/NgoUsers"));
+const NgoCourses             = lazy(() => import("./dashboards/ngo/pages/NgoCourses"));
+const NgoReports             = lazy(() => import("./dashboards/ngo/pages/NgoReports"));
+const NgoSettings            = lazy(() => import("./dashboards/ngo/pages/NgoSettings"));
+
+const IndividualLayout       = lazy(() => import("./dashboards/individual/IndividualLayout"));
+const IndividualOverview     = lazy(() => import("./dashboards/individual/pages/IndividualOverview"));
+const IndividualCohorts      = lazy(() => import("./dashboards/individual/pages/IndividualCohorts"));
+const IndividualCohortDetail = lazy(() => import("./dashboards/individual/pages/IndividualCohortDetail"));
+const IndividualTrainees     = lazy(() => import("./dashboards/individual/pages/IndividualTrainees"));
+const IndividualUsers        = lazy(() => import("./dashboards/individual/pages/IndividualUsers"));
+const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/IndividualCourses"));
+const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
+const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
+
+const LegacyTenantRedirect   = lazy(() => import("./lib/orgRouting"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
