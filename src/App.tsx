@@ -195,6 +195,7 @@ const App = () => {
           <Route path="/invite/:token" element={<AcceptInvitation />} />
           <Route path="/join/:token" element={<CorporateJoin />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
+          <Route path="/r/:token" element={<PublicReport />} />
 
           {/* Student dashboard */}
           <Route
