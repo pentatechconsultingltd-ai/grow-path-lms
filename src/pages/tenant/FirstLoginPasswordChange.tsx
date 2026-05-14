@@ -40,6 +40,7 @@ const FirstLoginPasswordChange = () => {
     if (user) {
       supabase.from("profiles").update({ password_changed: true }).eq("user_id", user.id).then(() => {});
     }
+    window.dispatchEvent(new Event("password:changed"));
     toast({ title: "Password updated" });
     setBusy(false);
     navigate("/tenant/dashboard", { replace: true });
