@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import TenantAdminLayout from "@/components/layout/TenantAdminLayout";
+// Legacy TenantAdminLayout intentionally not imported — each org has its own layout.
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import RouteProgress from "@/components/layout/RouteProgress";
 import { useAuth } from "@/contexts/AuthContext";
@@ -54,14 +54,48 @@ const AdminDemoRequests = lazy(() => import("./pages/AdminDemoRequests"));
 const AdminTenants = lazy(() => import("./pages/AdminTenants"));
 const AdminTenantNew = lazy(() => import("./pages/AdminTenantNew"));
 const AdminTenantDetail = lazy(() => import("./pages/AdminTenantDetail"));
-const TenantAdminDashboard = lazy(() => import("./pages/tenant/TenantAdminDashboard"));
-const TenantAdminUsers = lazy(() => import("./pages/tenant/TenantAdminUsers"));
-const TenantAdminCourses = lazy(() => import("./pages/tenant/TenantAdminCourses"));
-const TenantAdminReports = lazy(() => import("./pages/tenant/TenantAdminReports"));
-const TenantAdminSettings = lazy(() => import("./pages/tenant/TenantAdminSettings"));
-const TenantAdminCohorts = lazy(() => import("./pages/tenant/TenantAdminCohorts"));
-const TenantAdminCohortDetail = lazy(() => import("./pages/tenant/TenantAdminCohortDetail"));
-const TenantAdminTrainees = lazy(() => import("./pages/tenant/TenantAdminTrainees"));
+// Per-org isolated dashboards (no shared page-level imports across org types)
+const InstitutionLayout      = lazy(() => import("./dashboards/institution/InstitutionLayout"));
+const InstitutionOverview    = lazy(() => import("./dashboards/institution/pages/InstitutionOverview"));
+const InstitutionCohorts     = lazy(() => import("./dashboards/institution/pages/InstitutionCohorts"));
+const InstitutionCohortDetail= lazy(() => import("./dashboards/institution/pages/InstitutionCohortDetail"));
+const InstitutionTrainees    = lazy(() => import("./dashboards/institution/pages/InstitutionTrainees"));
+const InstitutionUsers       = lazy(() => import("./dashboards/institution/pages/InstitutionUsers"));
+const InstitutionCourses     = lazy(() => import("./dashboards/institution/pages/InstitutionCourses"));
+const InstitutionReports     = lazy(() => import("./dashboards/institution/pages/InstitutionReports"));
+const InstitutionSettings    = lazy(() => import("./dashboards/institution/pages/InstitutionSettings"));
+
+const CorporateLayout        = lazy(() => import("./dashboards/corporate/CorporateLayout"));
+const CorporateOverview      = lazy(() => import("./dashboards/corporate/pages/CorporateOverview"));
+const CorporateCohorts       = lazy(() => import("./dashboards/corporate/pages/CorporateCohorts"));
+const CorporateCohortDetail  = lazy(() => import("./dashboards/corporate/pages/CorporateCohortDetail"));
+const CorporateTrainees      = lazy(() => import("./dashboards/corporate/pages/CorporateTrainees"));
+const CorporateUsers         = lazy(() => import("./dashboards/corporate/pages/CorporateUsers"));
+const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/CorporateCourses"));
+const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
+const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
+
+const NgoLayout              = lazy(() => import("./dashboards/ngo/NgoLayout"));
+const NgoOverview            = lazy(() => import("./dashboards/ngo/pages/NgoOverview"));
+const NgoCohorts             = lazy(() => import("./dashboards/ngo/pages/NgoCohorts"));
+const NgoCohortDetail        = lazy(() => import("./dashboards/ngo/pages/NgoCohortDetail"));
+const NgoTrainees            = lazy(() => import("./dashboards/ngo/pages/NgoTrainees"));
+const NgoUsers               = lazy(() => import("./dashboards/ngo/pages/NgoUsers"));
+const NgoCourses             = lazy(() => import("./dashboards/ngo/pages/NgoCourses"));
+const NgoReports             = lazy(() => import("./dashboards/ngo/pages/NgoReports"));
+const NgoSettings            = lazy(() => import("./dashboards/ngo/pages/NgoSettings"));
+
+const IndividualLayout       = lazy(() => import("./dashboards/individual/IndividualLayout"));
+const IndividualOverview     = lazy(() => import("./dashboards/individual/pages/IndividualOverview"));
+const IndividualCohorts      = lazy(() => import("./dashboards/individual/pages/IndividualCohorts"));
+const IndividualCohortDetail = lazy(() => import("./dashboards/individual/pages/IndividualCohortDetail"));
+const IndividualTrainees     = lazy(() => import("./dashboards/individual/pages/IndividualTrainees"));
+const IndividualUsers        = lazy(() => import("./dashboards/individual/pages/IndividualUsers"));
+const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/IndividualCourses"));
+const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
+const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
+
+const LegacyTenantRedirect   = lazy(() => import("./lib/orgRouting"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
@@ -270,22 +304,86 @@ const App = () => {
             <Route path="/admin/tenants/:id" element={<AdminTenantDetail />} />
           </Route>
 
-          {/* Tenant Admin (separate sidebar/dashboard, scoped to one tenant) */}
+          {/* Legacy /tenant/* paths bounce to the org-specific dashboard. */}
+          <Route
+            path="/tenant/*"
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <LegacyTenantRedirect />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Institution dashboard — fully isolated namespace */}
           <Route
             element={
               <ProtectedRoute requiredRole="tenant_admin">
-                <TenantAdminLayout />
+                <InstitutionLayout />
               </ProtectedRoute>
             }
           >
-            <Route path="/tenant/dashboard" element={<TenantAdminDashboard />} />
-            <Route path="/tenant/cohorts" element={<TenantAdminCohorts />} />
-            <Route path="/tenant/cohorts/:id" element={<TenantAdminCohortDetail />} />
-            <Route path="/tenant/trainees" element={<TenantAdminTrainees />} />
-            <Route path="/tenant/users" element={<TenantAdminUsers />} />
-            <Route path="/tenant/courses" element={<TenantAdminCourses />} />
-            <Route path="/tenant/reports" element={<TenantAdminReports />} />
-            <Route path="/tenant/settings" element={<TenantAdminSettings />} />
+            <Route path="/institution/overview"      element={<InstitutionOverview />} />
+            <Route path="/institution/cohorts"       element={<InstitutionCohorts />} />
+            <Route path="/institution/cohorts/:id"   element={<InstitutionCohortDetail />} />
+            <Route path="/institution/trainees"      element={<InstitutionTrainees />} />
+            <Route path="/institution/users"         element={<InstitutionUsers />} />
+            <Route path="/institution/courses"       element={<InstitutionCourses />} />
+            <Route path="/institution/reports"       element={<InstitutionReports />} />
+            <Route path="/institution/settings"      element={<InstitutionSettings />} />
+          </Route>
+
+          {/* Corporate dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <CorporateLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/corporate/overview"        element={<CorporateOverview />} />
+            <Route path="/corporate/cohorts"         element={<CorporateCohorts />} />
+            <Route path="/corporate/cohorts/:id"     element={<CorporateCohortDetail />} />
+            <Route path="/corporate/trainees"        element={<CorporateTrainees />} />
+            <Route path="/corporate/users"           element={<CorporateUsers />} />
+            <Route path="/corporate/courses"         element={<CorporateCourses />} />
+            <Route path="/corporate/reports"         element={<CorporateReports />} />
+            <Route path="/corporate/settings"        element={<CorporateSettings />} />
+          </Route>
+
+          {/* NGO dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <NgoLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/ngo/overview"              element={<NgoOverview />} />
+            <Route path="/ngo/cohorts"               element={<NgoCohorts />} />
+            <Route path="/ngo/cohorts/:id"           element={<NgoCohortDetail />} />
+            <Route path="/ngo/trainees"              element={<NgoTrainees />} />
+            <Route path="/ngo/users"                 element={<NgoUsers />} />
+            <Route path="/ngo/courses"               element={<NgoCourses />} />
+            <Route path="/ngo/reports"               element={<NgoReports />} />
+            <Route path="/ngo/settings"              element={<NgoSettings />} />
+          </Route>
+
+          {/* Individual dashboard — fully isolated namespace */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole="tenant_admin">
+                <IndividualLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/individual/overview"       element={<IndividualOverview />} />
+            <Route path="/individual/cohorts"        element={<IndividualCohorts />} />
+            <Route path="/individual/cohorts/:id"    element={<IndividualCohortDetail />} />
+            <Route path="/individual/trainees"       element={<IndividualTrainees />} />
+            <Route path="/individual/users"          element={<IndividualUsers />} />
+            <Route path="/individual/courses"        element={<IndividualCourses />} />
+            <Route path="/individual/reports"        element={<IndividualReports />} />
+            <Route path="/individual/settings"       element={<IndividualSettings />} />
           </Route>
 
           <Route
