@@ -1103,6 +1103,131 @@ export type Database = {
           },
         ]
       }
+      report_runs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          csv_path: string | null
+          error_message: string | null
+          filters: Json
+          id: string
+          pdf_path: string | null
+          status: string
+          summary: Json
+          tenant_id: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          csv_path?: string | null
+          error_message?: string | null
+          filters?: Json
+          id?: string
+          pdf_path?: string | null
+          status?: string
+          summary?: Json
+          tenant_id: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          csv_path?: string | null
+          error_message?: string | null
+          filters?: Json
+          id?: string
+          pdf_path?: string | null
+          status?: string
+          summary?: Json
+          tenant_id?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      report_schedules: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          filters: Json
+          frequency: string
+          id: string
+          last_run_at: string | null
+          next_run_at: string
+          recipients: string[]
+          tenant_id: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          frequency: string
+          id?: string
+          last_run_at?: string | null
+          next_run_at?: string
+          recipients?: string[]
+          tenant_id: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          filters?: Json
+          frequency?: string
+          id?: string
+          last_run_at?: string | null
+          next_run_at?: string
+          recipients?: string[]
+          tenant_id?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      report_shares: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          report_run_id: string
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          report_run_id: string
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          report_run_id?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_shares_report_run_id_fkey"
+            columns: ["report_run_id"]
+            isOneToOne: false
+            referencedRelation: "report_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       search_history: {
         Row: {
           created_at: string
