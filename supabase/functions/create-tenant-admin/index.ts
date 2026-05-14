@@ -109,11 +109,16 @@ Deno.serve(async (req) => {
     let userId: string | null = null;
     let createdNew = false;
 
+    // NOTE: do NOT seed role:"tenant_admin" in user_metadata. The handle_new_user
+    // trigger would insert it into user_roles WITHOUT tenant_id, which the
+    // user_roles_guard trigger rejects ("tenant_admin rows require tenant_id"),
+    // causing auth.admin.createUser to fail with "Database error creating new user".
+    // We assign the correct role + tenant_id ourselves a few lines below.
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email,
       password: finalPassword,
       email_confirm: true,
-      user_metadata: { full_name: full_name || "", role: "tenant_admin", tenant_id },
+      user_metadata: { full_name: full_name || "", pending_tenant_id: tenant_id },
     });
 
     if (createErr) {
