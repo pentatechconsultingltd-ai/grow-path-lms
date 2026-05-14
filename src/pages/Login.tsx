@@ -33,12 +33,21 @@ const Login = () => {
     if (user) {
       const { data: roleRow } = await supabase
         .from("user_roles")
-        .select("role")
+        .select("role, tenant_id")
         .eq("user_id", user.id)
         .maybeSingle();
       if (roleRow?.role === "instructor") destination = "/instructor/dashboard";
-      else if (roleRow?.role === "tenant_admin") destination = "/tenant/dashboard";
       else if (roleRow?.role === "super_admin" || roleRow?.role === "admin") destination = "/admin/dashboard";
+      else if (roleRow?.role === "tenant_admin") {
+        // Resolve org type so each org type lands in its own dashboard namespace.
+        const { data: t } = roleRow.tenant_id
+          ? await supabase.from("tenants").select("type").eq("id", roleRow.tenant_id).maybeSingle()
+          : { data: null as { type?: string } | null };
+        const type = t?.type;
+        destination = type === "institution" || type === "corporate" || type === "ngo" || type === "individual"
+          ? `/${type}/overview`
+          : "/tenant/dashboard";
+      }
     }
     setLoading(false);
     navigate(destination);
