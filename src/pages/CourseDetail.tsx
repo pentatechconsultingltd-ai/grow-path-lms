@@ -277,7 +277,7 @@ const CourseDetail = () => {
               <TabsContent value="overview" className="space-y-8 pt-2">
                 {course.short_description && (
                   <p className="rounded-xl border bg-muted/40 p-5 text-sm italic leading-relaxed text-foreground/80">
-                    {course.short_description}
+                    {stripHtml(course.short_description)}
                   </p>
                 )}
 
@@ -301,9 +301,10 @@ const CourseDetail = () => {
                 {course.description && (
                   <section>
                     <h2 className="mb-3 text-lg font-bold">About this course</h2>
-                    <div className="prose prose-sm max-w-none whitespace-pre-line text-sm leading-relaxed text-foreground/85 dark:prose-invert">
-                      {course.description}
-                    </div>
+                    <div
+                      className="prose prose-sm max-w-none text-sm leading-relaxed text-foreground/85 dark:prose-invert"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(course.description) }}
+                    />
                   </section>
                 )}
 
