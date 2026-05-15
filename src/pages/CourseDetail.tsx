@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import CourseReviews from "@/components/learning/CourseReviews";
 import { PageLoading } from "@/components/ui/skeletons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { stripHtml, sanitizeHtml } from "@/lib/html";
 
 interface Course {
   id: string;
