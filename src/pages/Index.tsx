@@ -112,10 +112,19 @@ const testimonials = [
   },
 ];
 
-const news = [
-  { tag: "PRESS", title: "PentaTech raises seed round to expand LMS across East Africa", excerpt: "The funding accelerates rollout of multi-tenant deployments to universities and corporates." },
-  { tag: "PRODUCT", title: "Live Classes 2.0 — recordings, attendance & WhatsApp reminders", excerpt: "Hosts can now run weekly cohorts with auto-generated calendar invites and recordings." },
-  { tag: "STORY", title: "How a 5,000-seat corporate cut compliance time by 60%", excerpt: "A look at how seat licensing and compliance countdowns transformed their workflow." },
+interface NewsItem {
+  id: string;
+  tag: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+}
+
+const fallbackNews: NewsItem[] = [
+  { id: "f1", tag: "PRESS", slug: "pentatech-seed-round-east-africa", title: "PentaTech raises seed round to expand LMS across East Africa", excerpt: "The funding accelerates rollout of multi-tenant deployments to universities and corporates.", cover_image_url: null },
+  { id: "f2", tag: "PRODUCT", slug: "live-classes-2-0", title: "Live Classes 2.0 — recordings, attendance & WhatsApp reminders", excerpt: "Hosts can now run weekly cohorts with auto-generated calendar invites and recordings.", cover_image_url: null },
+  { id: "f3", tag: "STORY", slug: "corporate-compliance-case-study", title: "How a 5,000-seat corporate cut compliance time by 60%", excerpt: "A look at how seat licensing and compliance countdowns transformed their workflow.", cover_image_url: null },
 ];
 
 const Index = () => {
