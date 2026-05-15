@@ -265,12 +265,9 @@ const CourseDetail = () => {
         <div className="grid gap-8 pt-8 lg:grid-cols-3">
           {/* MAIN — Tabs */}
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview" className="w-full">
+            <Tabs defaultValue="curriculum" className="w-full">
               <div className="mb-6">
-                <TabsList className="grid w-full max-w-xl grid-cols-4 bg-muted/60">
-                  <TabsTrigger value="overview" className="data-[state=active]:bg-[hsl(var(--teal))] data-[state=active]:text-white">
-                    Overview
-                  </TabsTrigger>
+                <TabsList className="grid w-full max-w-xl grid-cols-3 bg-muted/60">
                   <TabsTrigger value="curriculum" className="data-[state=active]:bg-[hsl(var(--teal))] data-[state=active]:text-white">
                     Curriculum
                   </TabsTrigger>
