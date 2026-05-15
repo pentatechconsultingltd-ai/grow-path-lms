@@ -18,7 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Upload, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 
@@ -56,6 +56,7 @@ const AdminNews = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<NewsPost | null>(null);
   const [form, setForm] = useState(emptyForm());
+  const [uploading, setUploading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -242,8 +243,47 @@ const AdminNews = () => {
               <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="my-post-slug" />
             </div>
             <div>
-              <Label>Cover image URL (optional)</Label>
-              <Input value={form.cover_image_url ?? ""} onChange={(e) => setForm({ ...form, cover_image_url: e.target.value })} placeholder="https://..." />
+              <Label>Cover image</Label>
+              {form.cover_image_url ? (
+                <div className="mt-2 flex items-start gap-3">
+                  <img src={form.cover_image_url} alt="Cover preview" className="h-24 w-40 rounded border object-cover" />
+                  <Button type="button" variant="outline" size="sm" onClick={() => setForm({ ...form, cover_image_url: "" })}>
+                    <X className="mr-1 h-3 w-3" /> Remove
+                  </Button>
+                </div>
+              ) : (
+                <label className={`mt-2 flex cursor-pointer items-center gap-2 rounded-md border border-dashed bg-muted/30 px-4 py-3 text-sm text-muted-foreground hover:bg-muted/50 ${uploading ? "opacity-60 pointer-events-none" : ""}`}>
+                  <Upload className="h-4 w-4" />
+                  <span>{uploading ? "Uploading…" : "Click to upload an image"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploading(true);
+                      const ext = file.name.split(".").pop() || "jpg";
+                      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                      const { error } = await supabase.storage.from("news-images").upload(path, file, { upsert: false });
+                      if (error) {
+                        toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+                      } else {
+                        const { data: pub } = supabase.storage.from("news-images").getPublicUrl(path);
+                        setForm((f) => ({ ...f, cover_image_url: pub.publicUrl }));
+                      }
+                      setUploading(false);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
+              <Input
+                className="mt-2"
+                value={form.cover_image_url ?? ""}
+                onChange={(e) => setForm({ ...form, cover_image_url: e.target.value })}
+                placeholder="…or paste an image URL"
+              />
             </div>
             <div>
               <Label>Excerpt</Label>
