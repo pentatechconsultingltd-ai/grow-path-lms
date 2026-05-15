@@ -26,6 +26,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, userRole, signOut, profile } = useAuth();
+  const { openAuthDialog } = useAuthDialog();
   const avatarUrl = profile?.avatar_url || null;
   const displayName = profile?.full_name || user?.email || "";
   const initials = displayName.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase() || "U";
