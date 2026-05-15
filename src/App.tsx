@@ -316,6 +316,7 @@ const App = () => {
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/plans" element={<AdminPlans />} />
+            <Route path="/admin/news" element={<AdminNews />} />
             <Route path="/admin/assignments" element={<AdminCourseAssignment />} />
             <Route path="/admin/invitations" element={<AdminInvitations />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
