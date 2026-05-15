@@ -1,82 +1,85 @@
-## Section 7 — Live Classes tab (all 4 dashboards)
+# Plan: LMS Feature Expansion (Onboarding + Overview + Trainees)
 
-Build a Live Classes tab that appears in Corporate, Institution, NGO, and Individual dashboards. It is gated by tenant plan: only tenants on the **Live Classes** plan see it. **Subscription Library** tenants do not see the nav item, and any direct URL hit redirects to that dashboard's Overview.
+This is a large, multi-domain request touching the onboarding wizard, every tenant overview dashboard, and every tenant trainees page. To keep scope manageable and reviewable I'll ship in **3 phases**, each independently merge-able. All existing features stay untouched.
 
-### 1. Database (one migration, shared across all tenant types)
+---
 
-New tables, all tenant-scoped with RLS via `is_tenant_admin` / `has_role('admin')`:
+## Phase 1 — Database foundation (one migration)
 
-- `live_sessions` — id, tenant_id, course_id (nullable), title, starts_at (timestamptz), duration_minutes (int), seat_limit (int, nullable), meeting_url (text), provider (`zoom|meet|other`), recurrence (jsonb: `{kind:'none'|'weekly'|'count', days?:[0-6], occurrences?:int, until?:date}`), series_id (uuid, groups recurring instances), created_by, created_at.
-- `live_session_attendees` — id, session_id, user_id, source (`direct|cohort`), cohort_id (nullable), assigned_at, attended (`null|true|false`), marked_by, marked_at. Unique on (session_id, user_id).
-- Trigger to enforce `seat_limit` when assigning attendees (similar pattern to `enforce_cohort_seat_limit`).
-- Helper `live_session_tenant_id(_session_id uuid)` security-definer function for clean RLS.
+New tables (all RLS-gated by `is_tenant_admin` / `has_role`):
 
-RLS:
-- Tenant admins manage everything for their tenant.
-- Trainees `SELECT` only their own attendee row + the parent session.
+- `tenant_onboarding_config` — `tenant_id` PK, `org_type`, `config` jsonb (holds academic calendar, departments, student-id format, seat-license, compliance deadline, beneficiary labels, donor tags, languages, learning goals, subscription pick — schema varies per org type).
+- `tenant_departments` — `id`, `tenant_id`, `name`, `head_user_id`. Used by Institution + Corporate.
+- `trainee_notes` — `id`, `tenant_id`, `trainee_user_id`, `author_id`, `body`, timestamps. Admin-only RLS.
+- `trainee_mentors` — `tenant_id`, `trainee_user_id` (PK), `mentor_user_id`, `assigned_at`.
+- `trainee_flags` — view (not table) computing `at_risk` from `lesson_progress.created_at`.
 
-### 2. Plan gating
+New columns:
+- `profiles.department_id` (nullable FK to `tenant_departments`)
+- `profiles.last_active_at` (nullable timestamptz, updated by lesson_progress trigger)
+- `corporate_invitations.auto_reminder` (bool default true), already has `expires_at`
+- `tenants.beneficiary_label` text default 'Trainee'
 
-We don't have a hard "live_classes" feature flag yet. Reuse `tenants.feature_flags` with a new optional key `live_classes: boolean`. Tenants without `feature_flags.live_classes === true` get the tab hidden and the route redirects to Overview. Super admin can flip it from the existing tenant detail page (out of scope this turn — flag default `true` on existing tenants for now so the feature is visible during dev; toggle UI is a follow-up).
+Storage: reuse `tenant-assets` bucket for accreditation PDFs under `accreditation/{tenant_id}/...`.
 
-### 3. Shared UI module — `src/features/live-classes/`
+---
 
-To keep the four dashboards isolated but avoid 4× duplication of complex calendar/form code, create one **shared feature module** (already approved pattern for shared primitives). Each dashboard imports thin wrappers that pass `tenantId`, `basePath`, and `dashboardName` props.
+## Phase 2 — Onboarding wizard org-type panels (items 1–4)
 
-```
-src/features/live-classes/
-  LiveClassesPage.tsx         // tabs, calendar/list toggle, create button
-  CalendarView.tsx            // weekly grid
-  ListView.tsx
-  SessionFormDialog.tsx       // create/edit session, recurrence options
-  SessionDetailDialog.tsx     // attendees multi-select, attendance toggle
-  AssignAttendeesPanel.tsx
-  JoinButton.tsx              // -15min logic, ended state
-  hooks/useLiveSessions.ts
-  lib/recurrence.ts           // expand series into occurrences
-  lib/ics.ts                  // build .ics attachment string
-  types.ts
-```
+Locate the existing 5-step wizard (Step 1 = Org type). Add a new sub-component `OrgTypeConfigPanel` that renders inline below the org-type cards once a type is picked. Four variants:
 
-Each dashboard adds:
-- `pages/{Org}LiveClasses.tsx` — 10-line wrapper that calls `<LiveClassesPage tenantId={tenant.id} basePath="/corporate/:slug" />`.
-- Layout nav: append "Live Classes" item, conditionally rendered when `tenant.feature_flags?.live_classes`.
-- Route in `App.tsx` under each dashboard tree. Guard with a small `<RequireLiveClasses>` component that reads the tenant context and redirects to `…/overview` when disabled.
+- `InstitutionConfigPanel` — calendar dates, department list builder (name + head email), student-ID pattern, accreditation PDF dropzone.
+- `CorporateConfigPanel` — seat count number, departments (manual rows or CSV paste), compliance deadline date.
+- `NgoConfigPanel` — beneficiary label input, donor tag chips, offline-packaging switch, language multi-select.
+- `IndividualConfigPanel` — learning goal radio group, self-paced switch, plan picker (Free/Pro/Premium).
 
-### 4. Edge functions
+All values persisted to `tenant_onboarding_config.config` on wizard completion. Departments fan out into `tenant_departments`. Beneficiary label fans out to `tenants.beneficiary_label`.
 
-- `notify-live-session` (POST, JWT verified, tenant_admin only) — args: `{ session_id, attendee_user_ids[] }`. Looks up attendees, builds ICS, sends:
-  - **Email** via existing transactional email infrastructure (new template `live-session-invite`).
-  - **WhatsApp** via Africa's Talking API. Requires secrets `AT_USERNAME`, `AT_API_KEY`, `AT_WHATSAPP_FROM`. We will request these via the secrets tool before deploying.
-- Triggered automatically when admin clicks "Send invites" in `AssignAttendeesPanel`, and on attendee add for already-notified sessions.
+---
 
-### 5. Join button rules
+## Phase 3 — Overview dashboard widgets (items 5–10)
 
-`JoinButton` reads `starts_at` + `duration_minutes`:
-- `now < starts_at - 15min` → disabled with countdown.
-- `starts_at - 15min ≤ now ≤ starts_at + duration` → active link (opens `meeting_url` in new tab).
-- `now > starts_at + duration` → "Session ended" disabled.
+Build one shared module `src/features/overview/` with role-aware widgets, then mount in each of the 4 dashboards (`CorporateOverview`, `InstitutionOverview`, `NgoOverview`, `IndividualOverview`) below the existing stats row.
 
-Re-evaluates every 30s via `setInterval`.
+| # | Widget | Visible to |
+|---|---|---|
+| 5 | `CompletionTrendChart` (recharts LineChart, 8-week, per-cohort lines) | All |
+| 6 | `DepartmentProgressChart` (BarChart) | Corporate, Institution |
+| 7 | `ComplianceCountdown` (color-coded cards) | Corporate |
+| 8 | `Leaderboard` (top 5 by completion %) | All |
+| 9 | `QuickActionsPanel` (assign / nudge / download PDF) | All — replaces empty Pending Actions |
+| 10 | `LearningStreakStat` (count + click-through list) | All |
 
-### 6. Attendance
+All use Skeleton loaders, semantic tokens, responsive grid (`md:grid-cols-2 xl:grid-cols-3`).
 
-In `SessionDetailDialog`, when `now > starts_at + duration`, show per-attendee Present/Absent toggle that updates `live_session_attendees.attended`. These records feed the existing Reports tab (out of scope to wire into report generators this turn — schema is in place).
+Quick-action wiring:
+- "Assign course to cohort" → opens existing cohort-assign dialog.
+- "Send reminder" → inserts `notifications` rows for trainees with `<100%`.
+- "Download PDF" → calls existing `generate-report` edge function.
 
-### 7. Timezone
+---
 
-All times stored UTC. Form defaults to **Africa/Nairobi (EAT)** display via `Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi' })`. ICS uses UTC `DTSTART` with `TZID=Africa/Nairobi` parameter.
+## Phase 4 — Trainees page enhancements (items 11–18)
 
-### 8. Out of scope this turn
+Build shared module `src/features/trainees/` and apply to each `{Org}Trainees.tsx` (and `TenantAdminTrainees.tsx`).
 
-- Wiring attendance into Reports PDFs (Section 8 already shipped; we'll extend later).
-- Super-admin UI for flipping `feature_flags.live_classes`.
-- Recording uploads / past session video archive.
+- `TraineeProfileDrawer` (Sheet) — cohort history, enrollments, completion %, certificates, last active, **Mentor dropdown** (item 17), **Notes section** (item 18).
+- `TraineeBulkActionsBar` — checkbox column + dropdown (resend/move/revoke/export).
+- `TraineeFilters` — last-active select, completion slider, department select, status (incl. "At Risk").
+- `exportTraineesCsv()` util.
+- `PendingInvitationsTable` upgrades — Days remaining, Resend, Revoke, acceptance rate header, auto-reminder toggle.
+- `AtRiskBadge` — derived from `last_active_at < now()-14d`. "Nudge all at-risk" button.
 
-### Technical notes
+---
 
-- Recurrence expansion is computed client-side from a single seed row + `recurrence` jsonb (avoids storing N rows). Series edits update the seed; single-instance overrides become their own row with `series_id` reference and `recurrence: {kind:'none'}`.
-- Africa's Talking WhatsApp endpoint: `https://content.africastalking.com/whatsapp/message/send` (sandbox `https://content.sandbox.africastalking.com/...`). Will use sandbox unless a production flag is set.
-- ICS file generated inline in the edge function and attached to the email; WhatsApp message contains a short text + a hosted `.ics` link from `tenant-assets` bucket.
+## Out of scope this turn
 
-If this looks right, I'll proceed: migration first (you'll be asked to approve it), then the shared feature module, four wrapper pages, route guards, and the edge function. I'll ask for the Africa's Talking secrets at the point we deploy the notify function.
+- Background cron for auto-invite reminders (item 15 toggle stores preference; sender wired in later).
+- Real-time mentor notifications.
+- Subscription billing for Individual plan picker (just stores the choice).
+
+---
+
+## Approval
+
+Reply **"approve"** and I'll execute Phase 1 (migration) first, then proceed through Phases 2–4 in subsequent messages so you can review each batch.
