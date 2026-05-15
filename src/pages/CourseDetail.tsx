@@ -29,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { stripHtml, sanitizeHtml } from "@/lib/html";
 import RelatedCourses from "@/components/courses/RelatedCourses";
 import ShareCourse from "@/components/courses/ShareCourse";
+import BookmarkButton from "@/components/courses/BookmarkButton";
 
 interface Course {
   id: string;
@@ -230,7 +231,10 @@ const CourseDetail = () => {
                 <h1 className="text-2xl font-bold leading-tight text-white drop-shadow-lg sm:text-3xl md:text-4xl">
                   {course.title}
                 </h1>
-                <ShareCourse title={course.title} className="shrink-0" />
+                <div className="flex shrink-0 items-center gap-2">
+                  <BookmarkButton courseId={course.id} />
+                  <ShareCourse title={course.title} />
+                </div>
               </div>
               {course.subtitle && (
                 <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-base">{course.subtitle}</p>

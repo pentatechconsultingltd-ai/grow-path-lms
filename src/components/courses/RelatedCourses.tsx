@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import CourseCard from "./CourseCard";
+import { Button } from "@/components/ui/button";
 import type { Course as UICourse } from "@/data/mockData";
 
 interface Props {
@@ -8,32 +9,41 @@ interface Props {
   category: string;
 }
 
+const PAGE = 4;
+
 const RelatedCourses = ({ currentId, category }: Props) => {
   const [courses, setCourses] = useState<UICourse[]>([]);
+  const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setLoading(true);
-      // Try same category first
+      setVisible(PAGE);
+
+      const cols =
+        "id, title, short_description, description, category, price, level, thumbnail_url, rating, students_count, instructor_id";
+
       let { data } = await supabase
         .from("courses")
-        .select("id, title, short_description, description, category, price, level, thumbnail_url, rating, students_count, instructor_id")
+        .select(cols)
         .eq("status", "published")
         .eq("category", category)
         .neq("id", currentId)
-        .limit(8);
+        .order("students_count", { ascending: false })
+        .limit(24);
 
       if (!data || data.length < 4) {
         const { data: more } = await supabase
           .from("courses")
-          .select("id, title, short_description, description, category, price, level, thumbnail_url, rating, students_count, instructor_id")
+          .select(cols)
           .eq("status", "published")
           .neq("id", currentId)
-          .limit(8);
+          .order("students_count", { ascending: false })
+          .limit(24);
         const seen = new Set((data || []).map((c) => c.id));
-        data = [...(data || []), ...((more || []).filter((c) => !seen.has(c.id)))].slice(0, 8);
+        data = [...(data || []), ...((more || []).filter((c) => !seen.has(c.id)))];
       }
 
       if (cancelled) return;
@@ -62,20 +72,55 @@ const RelatedCourses = ({ currentId, category }: Props) => {
 
   if (loading || courses.length === 0) return null;
 
+  const shown = courses.slice(0, visible);
+  const hasMore = visible < courses.length;
+
   return (
     <section className="container mt-16">
-      <div className="mb-6 flex items-end justify-between">
+      <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Related courses</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             More learners in {category} also enrolled in these
           </p>
         </div>
+        <span className="hidden text-xs text-muted-foreground sm:block">
+          Showing {shown.length} of {courses.length}
+        </span>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {courses.slice(0, 4).map((c) => (
-          <CourseCard key={c.id} course={c} />
-        ))}
+
+      {/* Mobile: horizontal carousel */}
+      <div className="-mx-4 sm:hidden">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {courses.map((c) => (
+            <div key={c.id} className="w-[78%] shrink-0 snap-start">
+              <CourseCard course={c} />
+            </div>
+          ))}
+        </div>
+        <p className="px-4 text-center text-xs text-muted-foreground">
+          Swipe to see more →
+        </p>
+      </div>
+
+      {/* Tablet/Desktop: grid + view more */}
+      <div className="hidden sm:block">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {shown.map((c) => (
+            <CourseCard key={c.id} course={c} />
+          ))}
+        </div>
+        {hasMore && (
+          <div className="mt-8 flex justify-center">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => setVisible((v) => v + PAGE)}
+            >
+              View more courses
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );
