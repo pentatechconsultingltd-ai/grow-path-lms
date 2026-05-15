@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PendingInvitationsEnhanced } from "@/features/trainees/PendingInvitationsEnhanced";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -564,6 +565,7 @@ const InstitutionTrainees = () => {
           <DialogFooter><Button onClick={moveToCohort} disabled={!moveCohort}>Move trainee</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+      {tenant && <PendingInvitationsEnhanced tenantId={tenant.id} />}
     </div>
   );
 };

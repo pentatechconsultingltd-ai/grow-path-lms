@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ArrowLeft, ArrowRight, Building2, Briefcase, HeartHandshake, User, Check, Loader2, Copy, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { RESERVED_SUBDOMAINS, SLUG_REGEX, TENANT_TYPE_LABEL } from "@/lib/tenant";
+import { OrgTypeConfigPanel, makeDefaultConfig } from "@/components/onboarding/OrgTypeConfigPanel";
 
 type TenantType = "institution" | "corporate" | "ngo" | "individual";
 type Plan = "freemium" | "growth" | "enterprise" | "custom";
@@ -56,6 +57,7 @@ const AdminTenantNew = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const [type, setType] = useState<TenantType>("institution");
+  const [orgConfig, setOrgConfig] = useState<any>(makeDefaultConfig("institution"));
   const [name, setName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -129,6 +131,20 @@ const AdminTenantNew = () => {
       targetType: "tenant", targetId: data.id, metadata: { name, plan, slug },
     });
 
+    // Persist org-type-specific onboarding config
+    await supabase.from("tenant_onboarding_config").insert({
+      tenant_id: data.id, org_type: type, config: orgConfig,
+    });
+    if (type === "ngo" && orgConfig?.beneficiary_label) {
+      await supabase.from("tenants").update({ beneficiary_label: orgConfig.beneficiary_label }).eq("id", data.id);
+    }
+    const depts = (orgConfig?.departments ?? []) as { name: string; head?: string }[];
+    if (depts.length) {
+      await supabase.from("tenant_departments").insert(
+        depts.filter((d) => d.name).map((d) => ({ tenant_id: data.id, name: d.name }))
+      );
+    }
+
     // Provision tenant admin
     const password = pwMode === "generated" ? generatedPw : manualPw;
     const { data: provRes, error: provErr } = await supabase.functions.invoke("create-tenant-admin", {
@@ -201,7 +217,7 @@ const AdminTenantNew = () => {
                   return (
                     <button
                       key={opt.value}
-                      onClick={() => setType(opt.value)}
+                      onClick={() => { setType(opt.value); setOrgConfig(makeDefaultConfig(opt.value)); }}
                       className={`text-left p-4 rounded-lg border-2 transition-colors ${active ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
                     >
                       <opt.icon className={`h-5 w-5 mb-2 ${active ? "text-primary" : "text-muted-foreground"}`} />
@@ -211,6 +227,7 @@ const AdminTenantNew = () => {
                   );
                 })}
               </div>
+              <OrgTypeConfigPanel type={type} value={orgConfig} onChange={setOrgConfig} />
             </div>
           )}
 

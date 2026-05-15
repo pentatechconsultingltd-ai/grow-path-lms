@@ -212,6 +212,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           accepted_user_id: string | null
+          auto_reminder: boolean
           cohort_id: string | null
           created_at: string
           email: string
@@ -226,6 +227,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           accepted_user_id?: string | null
+          auto_reminder?: boolean
           cohort_id?: string | null
           created_at?: string
           email: string
@@ -240,6 +242,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           accepted_user_id?: string | null
+          auto_reminder?: boolean
           cohort_id?: string | null
           created_at?: string
           email?: string
@@ -993,9 +996,11 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          department_id: string | null
           full_name: string | null
           id: string
           is_suspended: boolean
+          last_active_at: string | null
           password_changed: boolean
           tenant_id: string | null
           updated_at: string
@@ -1005,9 +1010,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          department_id?: string | null
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          last_active_at?: string | null
           password_changed?: boolean
           tenant_id?: string | null
           updated_at?: string
@@ -1017,9 +1024,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          department_id?: string | null
           full_name?: string | null
           id?: string
           is_suspended?: boolean
+          last_active_at?: string | null
           password_changed?: boolean
           tenant_id?: string | null
           updated_at?: string
@@ -1484,9 +1493,74 @@ export type Database = {
           },
         ]
       }
+      tenant_departments: {
+        Row: {
+          created_at: string
+          head_user_id: string | null
+          id: string
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          head_user_id?: string | null
+          id?: string
+          name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          head_user_id?: string | null
+          id?: string
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_departments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_onboarding_config: {
+        Row: {
+          config: Json
+          created_at: string
+          org_type: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          org_type: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          org_type?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_onboarding_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           admin_email: string
+          beneficiary_label: string
           billing_cycle: string
           brand_color: string
           created_at: string
@@ -1511,6 +1585,7 @@ export type Database = {
         }
         Insert: {
           admin_email: string
+          beneficiary_label?: string
           billing_cycle?: string
           brand_color?: string
           created_at?: string
@@ -1535,6 +1610,7 @@ export type Database = {
         }
         Update: {
           admin_email?: string
+          beneficiary_label?: string
           billing_cycle?: string
           brand_color?: string
           created_at?: string
@@ -1558,6 +1634,73 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      trainee_mentors: {
+        Row: {
+          assigned_at: string
+          mentor_user_id: string
+          tenant_id: string
+          trainee_user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          mentor_user_id: string
+          tenant_id: string
+          trainee_user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          mentor_user_id?: string
+          tenant_id?: string
+          trainee_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainee_mentors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trainee_notes: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          tenant_id: string
+          trainee_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          tenant_id: string
+          trainee_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          trainee_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trainee_notes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

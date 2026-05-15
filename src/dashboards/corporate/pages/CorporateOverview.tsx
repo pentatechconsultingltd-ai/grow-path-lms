@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OverviewWidgets } from "@/features/overview/OverviewWidgets";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -287,6 +288,7 @@ const CorporateOverview = () => {
           )}
         </CardContent>
       </Card>
+      {tenant && <OverviewWidgets tenantId={tenant.id} orgType="corporate" basePath="/corporate" />}
     </div>
   );
 };
