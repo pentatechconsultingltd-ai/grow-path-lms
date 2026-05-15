@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import CourseCard from "./CourseCard";
-
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { Course as UICourse } from "@/data/mockData";
 
 interface Props {
@@ -10,30 +18,34 @@ interface Props {
   category: string;
 }
 
-const PAGE = 4;
+const PAGE = 8;
+
+const SkeletonCard = () => (
+  <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+    <Skeleton className="aspect-[16/10] w-full" />
+    <div className="space-y-3 p-4">
+      <Skeleton className="h-4 w-20" />
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-5/6" />
+      <div className="flex justify-between pt-2">
+        <Skeleton className="h-5 w-16" />
+        <Skeleton className="h-5 w-20" />
+      </div>
+    </div>
+  </div>
+);
 
 const RelatedCourses = ({ currentId, category }: Props) => {
   const [courses, setCourses] = useState<UICourse[]>([]);
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState<string>("all");
+  const [price, setPrice] = useState<string>("all");
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  // Infinite scroll: load more when sentinel enters viewport
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible((v) => (v < courses.length ? v + PAGE : v));
-        }
-      },
-      { rootMargin: "200px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [courses.length, visible]);
-
+  // Fetch
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -50,7 +62,7 @@ const RelatedCourses = ({ currentId, category }: Props) => {
         .eq("category", category)
         .neq("id", currentId)
         .order("students_count", { ascending: false })
-        .limit(24);
+        .limit(48);
 
       if (!data || data.length < 4) {
         const { data: more } = await supabase
@@ -59,7 +71,7 @@ const RelatedCourses = ({ currentId, category }: Props) => {
           .eq("status", "published")
           .neq("id", currentId)
           .order("students_count", { ascending: false })
-          .limit(24);
+          .limit(48);
         const seen = new Set((data || []).map((c) => c.id));
         data = [...(data || []), ...((more || []).filter((c) => !seen.has(c.id)))];
       }
@@ -88,59 +100,126 @@ const RelatedCourses = ({ currentId, category }: Props) => {
     };
   }, [currentId, category]);
 
-  if (loading || courses.length === 0) return null;
+  // Filter
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return courses.filter((c) => {
+      if (level !== "all" && c.level !== level) return false;
+      if (price === "free" && c.price !== 0) return false;
+      if (price === "paid" && c.price === 0) return false;
+      if (q && !c.title.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q))
+        return false;
+      return true;
+    });
+  }, [courses, query, level, price]);
 
-  const shown = courses.slice(0, visible);
-  const hasMore = visible < courses.length;
+  // Reset paging when filters change
+  useEffect(() => {
+    setVisible(PAGE);
+  }, [query, level, price]);
+
+  // Infinite scroll
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible((v) => (v < filtered.length ? v + PAGE : v));
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [filtered.length, visible]);
+
+  if (!loading && courses.length === 0) return null;
+
+  const shown = filtered.slice(0, visible);
+  const hasMore = visible < filtered.length;
 
   return (
     <section className="container mt-16">
-      <div className="mb-6 flex items-end justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Related courses</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             More learners in {category} also enrolled in these
           </p>
         </div>
-        <span className="hidden text-xs text-muted-foreground sm:block">
-          Showing {shown.length} of {courses.length}
-        </span>
-      </div>
-
-      {/* Mobile: horizontal carousel */}
-      <div className="-mx-4 sm:hidden">
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {courses.map((c) => (
-            <div key={c.id} className="w-[78%] shrink-0 snap-start">
-              <CourseCard course={c} />
-            </div>
-          ))}
-        </div>
-        <p className="px-4 text-center text-xs text-muted-foreground">
-          Swipe to see more →
-        </p>
-      </div>
-
-      {/* Tablet/Desktop: grid + infinite scroll */}
-      <div className="hidden sm:block">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {shown.map((c) => (
-            <CourseCard key={c.id} course={c} />
-          ))}
-        </div>
-        {hasMore ? (
-          <div
-            ref={sentinelRef}
-            className="mt-8 flex h-16 items-center justify-center text-sm text-muted-foreground"
-          >
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading more courses…
-          </div>
-        ) : (
-          <p className="mt-8 text-center text-xs text-muted-foreground">
-            You've reached the end
-          </p>
+        {!loading && (
+          <span className="text-xs text-muted-foreground">
+            Showing {shown.length} of {filtered.length}
+          </span>
         )}
       </div>
+
+      {/* Search + filters */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search related courses…"
+            className="pl-9"
+          />
+        </div>
+        <Select value={level} onValueChange={setLevel}>
+          <SelectTrigger className="sm:w-44">
+            <SelectValue placeholder="Level" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All levels</SelectItem>
+            <SelectItem value="Beginner">Beginner</SelectItem>
+            <SelectItem value="Intermediate">Intermediate</SelectItem>
+            <SelectItem value="Advanced">Advanced</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={price} onValueChange={setPrice}>
+          <SelectTrigger className="sm:w-40">
+            <SelectValue placeholder="Price" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any price</SelectItem>
+            <SelectItem value="free">Free</SelectItem>
+            <SelectItem value="paid">Paid</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Unified grid for all devices */}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {loading
+          ? Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)
+          : shown.map((c) => <CourseCard key={c.id} course={c} />)}
+      </div>
+
+      {!loading && filtered.length === 0 && (
+        <div className="mt-8 rounded-xl border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
+          No courses match your search. Try a different keyword or filter.
+        </div>
+      )}
+
+      {!loading && hasMore && (
+        <>
+          <div ref={sentinelRef} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={`more-${i}`} />
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-center text-xs text-muted-foreground">
+            <Loader2 className="mr-2 h-3 w-3 animate-spin" /> Loading more…
+          </div>
+        </>
+      )}
+
+      {!loading && !hasMore && filtered.length > 0 && (
+        <p className="mt-8 text-center text-xs text-muted-foreground">
+          You've reached the end
+        </p>
+      )}
     </section>
   );
 };
