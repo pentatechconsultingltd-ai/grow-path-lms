@@ -29,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { stripHtml, sanitizeHtml } from "@/lib/html";
 import RelatedCourses from "@/components/courses/RelatedCourses";
 import ShareCourse from "@/components/courses/ShareCourse";
+import BookmarkButton from "@/components/courses/BookmarkButton";
 
 interface Course {
   id: string;
