@@ -671,7 +671,7 @@ const Index = () => {
                     {n.tag}
                   </span>
                   <h3 className="mt-3 text-base font-bold leading-snug group-hover:text-[hsl(var(--teal))]">
-                    <Link to={`/news/${n.slug}`} className="after:absolute after:inset-0">{n.title}</Link>
+                    <Link to={`/news/${n.slug}`}>{n.title}</Link>
                   </h3>
                   {n.excerpt && <p className="mt-2 flex-1 text-sm text-muted-foreground">{n.excerpt}</p>}
                   <Link to={`/news/${n.slug}`} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[hsl(var(--teal))] underline-offset-4 hover:underline">
