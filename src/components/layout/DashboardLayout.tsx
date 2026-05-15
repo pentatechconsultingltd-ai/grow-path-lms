@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useTenant } from "@/contexts/TenantContext";
 import NotificationBell from "@/components/student/NotificationBell";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 interface NavItem {
   label: string;
@@ -165,6 +166,7 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
                 <span className="text-muted-foreground">scope</span>
               </Badge>
             )}
+            <ThemeToggle />
             <NotificationBell />
 
             <DropdownMenu>

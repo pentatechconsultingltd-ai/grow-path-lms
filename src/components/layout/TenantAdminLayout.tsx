@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const nav = [
   { label: "Overview",  icon: Home,           href: "/tenant/dashboard" },
@@ -138,6 +139,7 @@ const TenantAdminLayout = () => {
             <span className="text-muted-foreground">workspace</span>
           </Badge>
           <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
