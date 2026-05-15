@@ -110,6 +110,9 @@ const Courses = () => {
         </div>
       </div>
 
+      <CategoriesNavbar active={category} onSelect={setCategory} />
+
+
       <div className="container py-8">
         {/* Course Categories carousel */}
         <h2 className="text-lg font-bold mb-4">Course Categories</h2>
