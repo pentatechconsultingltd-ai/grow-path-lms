@@ -34,6 +34,8 @@ const CourseCard = ({ course }: CourseCardProps) => {
   const lvl = levelStyles[course.level] || levelStyles.Beginner;
 
   return (
+    <HoverCard openDelay={200} closeDelay={100}>
+      <HoverCardTrigger asChild>
     <Link
       to={`/courses/${course.id}`}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:shadow-xl"
