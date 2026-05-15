@@ -259,7 +259,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
             <div className="overflow-y-auto h-[calc(100vh-65px)]">
               {!mobileCat ? (
                 <ul role="menu">
-                  {categories.map((cat) => (
+                  {displayedCategories.map((cat) => (
                     <li key={cat.id} role="none">
                       <button
                         role="menuitem"
@@ -318,7 +318,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
           aria-label="Course categories"
           className="relative hidden md:flex flex-wrap items-center gap-1"
         >
-          {categories.map((cat, idx) => {
+          {displayedCategories.map((cat, idx) => {
             const subs = getSubs(cat.name);
             const isOpen = open === cat.name;
             const isActive = active === cat.name;
