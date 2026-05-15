@@ -119,9 +119,32 @@ const news = [
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading, userRole } = useAuth();
+  const { openAuthDialog } = useAuthDialog();
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+
+  const handleInstructorClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (authLoading) return;
+    if (!user) {
+      openAuthDialog("login");
+      return;
+    }
+    navigate(userRole === "instructor" ? "/instructor/dashboard" : "/dashboard");
+  };
+
+  const handleTraineeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (authLoading) return;
+    if (!user) {
+      openAuthDialog("signup");
+      return;
+    }
+    navigate("/trainee/dashboard");
+  };
 
   useEffect(() => {
     const load = async () => {
