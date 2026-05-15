@@ -398,32 +398,31 @@ const CourseDetail = () => {
                         </button>
                         {expandedModules.has(mod.id) && (
                           <div className="divide-y">
-                            {mod.lessons.map((lesson, li) => {
-                              const isPreview = mi === 0 && li === 0;
-                              return (
-                                <div
-                                  key={lesson.id}
-                                  className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/30"
-                                >
-                                  {!enrolled && !isPreview ? (
-                                    <Lock className="h-4 w-4 text-muted-foreground/60" />
-                                  ) : (
-                                    getIcon(lesson.lesson_type)
-                                  )}
-                                  <span className="flex-1 text-sm">{lesson.title}</span>
-                                  {isPreview && !enrolled && (
-                                    <Badge variant="outline" className="text-[10px]">
-                                      Preview
-                                    </Badge>
-                                  )}
-                                  {lesson.duration_minutes ? (
-                                    <span className="text-xs text-muted-foreground">
-                                      {lesson.duration_minutes} min
-                                    </span>
-                                  ) : null}
-                                </div>
-                              );
-                            })}
+                            {mod.lessons.map((lesson) => (
+                              <div
+                                key={lesson.id}
+                                className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/30"
+                              >
+                                {enrolled ? (
+                                  getIcon(lesson.lesson_type)
+                                ) : (
+                                  <Lock className="h-4 w-4 text-muted-foreground/60" />
+                                )}
+                                <span className={`flex-1 text-sm ${enrolled ? "" : "text-muted-foreground"}`}>
+                                  {lesson.title}
+                                </span>
+                                {!enrolled && (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    Locked
+                                  </Badge>
+                                )}
+                                {lesson.duration_minutes ? (
+                                  <span className="text-xs text-muted-foreground">
+                                    {lesson.duration_minutes} min
+                                  </span>
+                                ) : null}
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
