@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, GraduationCap, LogOut, LayoutDashboard, ChevronDown, Building2, HeartHandshake, Briefcase, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthDialog } from "@/contexts/AuthDialogContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SearchBar from "@/components/search/SearchBar";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
