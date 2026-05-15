@@ -16,6 +16,23 @@ const RelatedCourses = ({ currentId, category }: Props) => {
   const [courses, setCourses] = useState<UICourse[]>([]);
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  // Infinite scroll: load more when sentinel enters viewport
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible((v) => (v < courses.length ? v + PAGE : v));
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [courses.length, visible]);
 
   useEffect(() => {
     let cancelled = false;
