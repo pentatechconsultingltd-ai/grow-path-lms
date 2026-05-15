@@ -48,17 +48,19 @@ const queryClient = new QueryClient({
 });
 
 createRoot(document.getElementById("root")!).render(
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <BrowserRouter>
-        <TenantProvider>
-          <AuthProvider>
-            <AuthDialogProvider>
-              <App />
-            </AuthDialogProvider>
-          </AuthProvider>
-        </TenantProvider>
-      </BrowserRouter>
-    </ThemeProvider>
-  </QueryClientProvider>
+  <HelmetProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <BrowserRouter>
+          <TenantProvider>
+            <AuthProvider>
+              <AuthDialogProvider>
+                <App />
+              </AuthDialogProvider>
+            </AuthProvider>
+          </TenantProvider>
+        </BrowserRouter>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </HelmetProvider>
 );
