@@ -53,7 +53,7 @@ const AdminHomepage = () => {
     setSaving(true);
     const { error } = await supabase
       .from("site_settings")
-      .upsert([{ key: "home_video", value: video as unknown as Record<string, unknown> }], { onConflict: "key" });
+      .upsert([{ key: "home_video", value: video as any }], { onConflict: "key" });
     setSaving(false);
     if (error) return toast({ title: "Save failed", description: error.message, variant: "destructive" });
     toast({ title: "Homepage video updated" });
