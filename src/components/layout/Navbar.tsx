@@ -5,6 +5,7 @@ import { Menu, X, GraduationCap, LogOut, LayoutDashboard, ChevronDown, Building2
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SearchBar from "@/components/search/SearchBar";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,6 +108,7 @@ const Navbar = () => {
         <SearchBar variant="dark" className="hidden lg:block w-64 xl:w-80" />
 
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle className="text-primary-foreground hover:bg-primary-foreground/10" />
           {user ? (
             <>
               <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" asChild>
