@@ -122,6 +122,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
           .map(([k]) => k);
       }
       setDynamicTopics(top);
+      setDbCategories(catSet);
     })();
     return () => {
       cancelled = true;
