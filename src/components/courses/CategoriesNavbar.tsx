@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { categories } from "@/data/mockData";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -80,6 +80,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCat, setMobileCat] = useState<string | null>(null);
   const [dynamicTopics, setDynamicTopics] = useState<Record<string, string[]>>({});
+  const [dbCategories, setDbCategories] = useState<Set<string>>(new Set());
 
   const navRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -96,10 +97,13 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
         .limit(500);
       if (cancelled || !data) return;
       const byCat: Record<string, Record<string, number>> = {};
+      const catSet = new Set<string>();
       for (const row of data) {
         const cat = (row as any).category as string | null;
         const title = (row as any).title as string | null;
-        if (!cat || !title) continue;
+        if (!cat) continue;
+        catSet.add(cat);
+        if (!title) continue;
         const tokens = title
           .split(/[\s\-:|,/()]+/)
           .map((t) => t.trim())
@@ -118,6 +122,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
           .map(([k]) => k);
       }
       setDynamicTopics(top);
+      setDbCategories(catSet);
     })();
     return () => {
       cancelled = true;
@@ -177,14 +182,15 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent, idx: number, catName: string) => {
+    const len = displayedCategories.length || categories.length;
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = (idx + 1) % categories.length;
+      const next = (idx + 1) % len;
       setFocusIndex(next);
       buttonRefs.current[next]?.focus();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      const prev = (idx - 1 + categories.length) % categories.length;
+      const prev = (idx - 1 + len) % len;
       setFocusIndex(prev);
       buttonRefs.current[prev]?.focus();
     } else if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
@@ -203,6 +209,19 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
     closeMenu();
     setMobileOpen(false);
   };
+
+  // Build displayed list: only categories that have at least one published course.
+  // Reuse static `categories` entries (id/icon) when names match; otherwise synthesize.
+  const displayedCategories = useMemo(() => {
+    if (dbCategories.size === 0) return categories; // fallback while loading
+    const staticByName = new Map(categories.map((c) => [c.name.toLowerCase(), c]));
+    return Array.from(dbCategories)
+      .map((name) => {
+        const found = staticByName.get(name.toLowerCase());
+        return found ?? { id: `db-${name}`, name, icon: "📚", courseCount: 0 };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [dbCategories]);
 
   return (
     <nav
@@ -241,7 +260,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
             <div className="overflow-y-auto h-[calc(100vh-65px)]">
               {!mobileCat ? (
                 <ul role="menu">
-                  {categories.map((cat) => (
+                  {displayedCategories.map((cat) => (
                     <li key={cat.id} role="none">
                       <button
                         role="menuitem"
@@ -300,7 +319,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
           aria-label="Course categories"
           className="relative hidden md:flex flex-wrap items-center gap-1"
         >
-          {categories.map((cat, idx) => {
+          {displayedCategories.map((cat, idx) => {
             const subs = getSubs(cat.name);
             const isOpen = open === cat.name;
             const isActive = active === cat.name;
@@ -327,13 +346,22 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
                     isOpen ? closeMenu() : handleEnter(cat.name);
                   }}
                   className={cn(
-                    "flex items-center whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors border-b-2",
+                    "flex items-center gap-1 whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors border-b-2",
                     isActive || isOpen
                       ? "text-primary border-primary"
                       : "text-foreground border-transparent hover:text-primary",
                   )}
                 >
                   <span>{cat.name}</span>
+                  {subs.length > 0 && (
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 transition-transform",
+                        isOpen && "rotate-180",
+                      )}
+                      aria-hidden
+                    />
+                  )}
                 </button>
 
                 {isOpen && subs.length > 0 && (
