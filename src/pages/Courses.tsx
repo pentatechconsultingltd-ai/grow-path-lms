@@ -81,8 +81,8 @@ const Courses = () => {
 
   useEffect(() => { setPage(1); }, [search, category, level, perPage]);
 
-  const visibleCats = 3;
-  const maxCatScroll = Math.max(0, categories.length - visibleCats);
+
+
 
   const pageNumbers = useMemo(() => {
     const pages: (number | "ellipsis")[] = [];
