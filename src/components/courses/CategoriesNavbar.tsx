@@ -298,7 +298,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
         <div
           role="menubar"
           aria-label="Course categories"
-          className="relative hidden md:flex items-center gap-1 overflow-x-auto"
+          className="relative hidden md:flex flex-wrap items-center gap-1"
         >
           {categories.map((cat, idx) => {
             const subs = getSubs(cat.name);
