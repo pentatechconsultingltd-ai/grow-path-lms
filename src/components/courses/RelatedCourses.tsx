@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import CourseCard from "./CourseCard";
-import { Button } from "@/components/ui/button";
+
 import type { Course as UICourse } from "@/data/mockData";
 
 interface Props {
@@ -15,6 +16,23 @@ const RelatedCourses = ({ currentId, category }: Props) => {
   const [courses, setCourses] = useState<UICourse[]>([]);
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  // Infinite scroll: load more when sentinel enters viewport
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible((v) => (v < courses.length ? v + PAGE : v));
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [courses.length, visible]);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,23 +121,24 @@ const RelatedCourses = ({ currentId, category }: Props) => {
         </p>
       </div>
 
-      {/* Tablet/Desktop: grid + view more */}
+      {/* Tablet/Desktop: grid + infinite scroll */}
       <div className="hidden sm:block">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((c) => (
             <CourseCard key={c.id} course={c} />
           ))}
         </div>
-        {hasMore && (
-          <div className="mt-8 flex justify-center">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setVisible((v) => v + PAGE)}
-            >
-              View more courses
-            </Button>
+        {hasMore ? (
+          <div
+            ref={sentinelRef}
+            className="mt-8 flex h-16 items-center justify-center text-sm text-muted-foreground"
+          >
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading more courses…
           </div>
+        ) : (
+          <p className="mt-8 text-center text-xs text-muted-foreground">
+            You've reached the end
+          </p>
         )}
       </div>
     </section>
