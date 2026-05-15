@@ -212,6 +212,15 @@ const Index = () => {
         tenants: tenantCount || 0,
       });
       setLoadingCourses(false);
+
+      // News
+      const { data: newsData } = await supabase
+        .from("news_posts")
+        .select("id, tag, title, slug, excerpt, cover_image_url")
+        .eq("is_published", true)
+        .order("sort_order")
+        .limit(3);
+      if (newsData && newsData.length) setNews(newsData as NewsItem[]);
     };
     load();
   }, []);
