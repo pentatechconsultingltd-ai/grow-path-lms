@@ -47,20 +47,72 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root")!).render(
-  <HelmetProvider>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <BrowserRouter>
-          <TenantProvider>
-            <AuthProvider>
-              <AuthDialogProvider>
-                <App />
-              </AuthDialogProvider>
-            </AuthProvider>
-          </TenantProvider>
-        </BrowserRouter>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </HelmetProvider>
-);
+const rootEl = document.getElementById("root")!;
+
+/**
+ * Hard short-circuit for /status.
+ *
+ * We render a tiny inline HTML page directly into #root *before* mounting any
+ * providers (Helmet, QueryClient, Router, Auth, Tenant). That way, even if any
+ * of those providers throw at boot — or if a duplicate React instance breaks
+ * hooks — users can still reach /status and see that the server is alive.
+ *
+ * The full React /status route still exists for in-app navigation; this is
+ * purely a safety net for catastrophic boot failures.
+ */
+if (typeof window !== "undefined" && window.location.pathname === "/status") {
+  rootEl.innerHTML = `
+    <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+                 padding:24px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;
+                 background:#0b0b10;color:#e8e8ee;">
+      <section style="max-width:560px;width:100%;background:#15151c;border:1px solid #2a2a35;
+                      border-radius:16px;padding:32px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="width:10px;height:10px;border-radius:999px;background:#22c55e;
+                       box-shadow:0 0 0 4px rgba(34,197,94,.15);display:inline-block;"></span>
+          <h1 style="margin:0;font-size:20px;">Service is online</h1>
+        </div>
+        <p style="color:#b3b3c0;line-height:1.5;margin:0 0 16px;">
+          Lightweight status page. Renders without the main app bundle.
+        </p>
+        <a href="/" style="display:inline-block;padding:10px 14px;border-radius:10px;
+                          background:#2563eb;color:#fff;text-decoration:none;font-weight:500;">
+          Back to home
+        </a>
+      </section>
+    </main>`;
+} else {
+  try {
+    createRoot(rootEl).render(
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <BrowserRouter>
+              <TenantProvider>
+                <AuthProvider>
+                  <AuthDialogProvider>
+                    <App />
+                  </AuthDialogProvider>
+                </AuthProvider>
+              </TenantProvider>
+            </BrowserRouter>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </HelmetProvider>
+    );
+  } catch (err) {
+    // Last-resort fallback: surface a link to /status so users aren't stuck
+    // on a blank screen if the React tree fails catastrophically at mount.
+    console.error("App boot failed:", err);
+    rootEl.innerHTML = `
+      <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+                   padding:24px;font-family:system-ui,sans-serif;background:#0b0b10;color:#e8e8ee;">
+        <div style="max-width:480px;text-align:center;">
+          <h1>Something went wrong</h1>
+          <p style="color:#b3b3c0;">The app failed to start. You can still check service status.</p>
+          <a href="/status" style="color:#7aa7ff;">Open status page →</a>
+        </div>
+      </main>`;
+  }
+}
+

@@ -24,6 +24,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
+import Status from "./pages/Status";
 
 // Lazy-loaded: code-split everything else so initial bundle stays small.
 const Courses = lazy(() => import("./pages/Courses"));
@@ -223,6 +224,9 @@ const App = () => {
       <SubdomainGate>
       <Suspense fallback={null}>
         <Routes>
+          {/* Lightweight status page — no layout, no providers needed. */}
+          <Route path="/status" element={<Status />} />
+
           {/* Public + student routes with navbar/footer */}
           <Route element={<AppLayout />}>
             <Route path="/" element={<Index />} />
