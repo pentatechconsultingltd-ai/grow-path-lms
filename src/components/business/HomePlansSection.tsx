@@ -57,7 +57,7 @@ const HomePlansSection = () => {
 
         {/* Tiers */}
         <div className="mx-auto max-w-5xl">
-          <PricingTiers tiers={current.tiers} />
+          <PricingTiers tiers={tiers} />
         </div>
 
         <div className="mt-10 text-center">
