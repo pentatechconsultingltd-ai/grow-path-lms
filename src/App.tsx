@@ -236,6 +236,7 @@ const App = () => {
             <Route path="/business/ngos" element={<NGOs />} />
             <Route path="/business/corporates" element={<Corporates />} />
             <Route path="/business/individuals" element={<Individuals />} />
+            <Route path="/news" element={<NewsList />} />
             <Route path="/news/:slug" element={<NewsDetail />} />
           </Route>
 
