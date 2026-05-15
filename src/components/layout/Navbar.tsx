@@ -130,11 +130,11 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" asChild>
-                <Link to="/login">Log in</Link>
+              <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" onClick={() => openAuthDialog("login")}>
+                Log in
               </Button>
-              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5 font-semibold" asChild>
-                <Link to="/signup">Apply Now</Link>
+              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5 font-semibold" onClick={() => openAuthDialog("signup")}>
+                Apply Now
               </Button>
             </>
           )}
