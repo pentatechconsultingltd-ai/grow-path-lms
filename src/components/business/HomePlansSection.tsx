@@ -4,11 +4,14 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PricingTiers from "./PricingTiers";
 import { audienceList, AudienceKey } from "@/data/businessPlans";
+import { useBusinessPlans } from "@/hooks/useBusinessPlans";
 
 const HomePlansSection = () => {
   const [active, setActive] = useState<AudienceKey>("institutions");
   const current = audienceList.find((a) => a.key === active)!;
   const Icon = current.icon;
+  const { plansByAudience } = useBusinessPlans();
+  const tiers = plansByAudience[active] ?? current.tiers;
 
   return (
     <section id="plans" className="py-16 md:py-20">
