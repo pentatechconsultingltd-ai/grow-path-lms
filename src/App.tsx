@@ -234,6 +234,7 @@ const App = () => {
             <Route path="/business/ngos" element={<NGOs />} />
             <Route path="/business/corporates" element={<Corporates />} />
             <Route path="/business/individuals" element={<Individuals />} />
+            <Route path="/news/:slug" element={<NewsDetail />} />
           </Route>
 
           {/* Public invitation acceptance (no layout) */}
