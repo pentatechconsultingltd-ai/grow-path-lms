@@ -33,7 +33,7 @@ const HomeVideo = () => {
         .eq("key", "home_video")
         .maybeSingle();
       if (!active) return;
-      const v = (data?.value as VideoSetting | null) ?? null;
+      const v = (data?.value as unknown as VideoSetting | null) ?? null;
       if (v && v.url) setVideo(v);
     })();
     return () => { active = false; };
