@@ -252,11 +252,11 @@ const CourseDetail = () => {
       </div>
 
       <div className="container">
-        <div className="relative -mt-6 grid gap-8 lg:-mt-24 lg:grid-cols-3">
+        <div className="grid gap-8 pt-8 lg:grid-cols-3">
           {/* MAIN — Tabs */}
           <div className="lg:col-span-2">
             <Tabs defaultValue="overview" className="w-full">
-              <div className="sticky top-16 z-10 -mx-4 mb-6 border-b bg-background/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:py-0">
+              <div className="mb-6">
                 <TabsList className="grid w-full max-w-xl grid-cols-4 bg-muted/60">
                   <TabsTrigger value="overview" className="data-[state=active]:bg-[hsl(var(--teal))] data-[state=active]:text-white">
                     Overview
