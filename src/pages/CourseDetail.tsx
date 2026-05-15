@@ -27,6 +27,8 @@ import CourseReviews from "@/components/learning/CourseReviews";
 import { PageLoading } from "@/components/ui/skeletons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { stripHtml, sanitizeHtml } from "@/lib/html";
+import RelatedCourses from "@/components/courses/RelatedCourses";
+import ShareCourse from "@/components/courses/ShareCourse";
 
 interface Course {
   id: string;
@@ -224,9 +226,12 @@ const CourseDetail = () => {
                   </Badge>
                 )}
               </div>
-              <h1 className="text-2xl font-bold leading-tight text-white drop-shadow-lg sm:text-3xl md:text-4xl">
-                {course.title}
-              </h1>
+              <div className="flex items-start justify-between gap-4">
+                <h1 className="text-2xl font-bold leading-tight text-white drop-shadow-lg sm:text-3xl md:text-4xl">
+                  {course.title}
+                </h1>
+                <ShareCourse title={course.title} className="shrink-0" />
+              </div>
               {course.subtitle && (
                 <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-base">{course.subtitle}</p>
               )}
@@ -590,6 +595,8 @@ const CourseDetail = () => {
           </aside>
         </div>
       </div>
+
+      <RelatedCourses currentId={course.id} category={course.category} />
     </div>
   );
 };
