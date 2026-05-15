@@ -48,6 +48,7 @@ const adminNav: NavItem[] = [
   { label: "Assignments", icon: ClipboardList, href: "/admin/assignments" },
   { label: "Payments", icon: DollarSign, href: "/admin/payments" },
   { label: "Plans", icon: Tag, href: "/admin/plans" },
+  { label: "Homepage", icon: Video, href: "/admin/homepage" },
   { label: "News", icon: FileText, href: "/admin/news" },
   { label: "Resources", icon: Layers, href: "/admin/resources" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
