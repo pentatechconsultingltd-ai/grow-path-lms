@@ -78,12 +78,24 @@ const CourseDetail = () => {
 
   useEffect(() => {
     const fetchCourse = async () => {
-      const { data: courseData } = await supabase
+      const { data: courseData, error: courseErr } = await supabase
         .from("courses")
-        .select("*, profiles!courses_instructor_id_fkey(full_name, avatar_url, bio)")
+        .select("*")
         .eq("id", id!)
-        .single();
-      if (courseData) setCourse(courseData as unknown as Course);
+        .maybeSingle();
+      if (courseErr) console.error("Course fetch error:", courseErr);
+      if (courseData) {
+        let instructorProfile = null;
+        if (courseData.instructor_id) {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("full_name, avatar_url, bio")
+            .eq("user_id", courseData.instructor_id)
+            .maybeSingle();
+          instructorProfile = prof;
+        }
+        setCourse({ ...(courseData as any), profiles: instructorProfile } as Course);
+      }
 
       const { data: modulesData } = await supabase
         .from("modules")
