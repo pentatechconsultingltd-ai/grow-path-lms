@@ -103,6 +103,7 @@ const IndividualLiveClasses  = lazy(() => import("./dashboards/individual/pages/
 const LegacyTenantRedirect   = lazy(() => import("./lib/orgRouting"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
+const TraineeDashboard = lazy(() => import("./pages/TraineeDashboard"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
