@@ -116,7 +116,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
         {/* Description */}
         {course.description && (
           <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {course.description}
+            {stripHtml(course.description)}
           </p>
         )}
 
