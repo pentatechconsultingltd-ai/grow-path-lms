@@ -98,6 +98,8 @@ const Courses = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <CategoriesNavbar active={category} onSelect={setCategory} />
+
       {/* Hero */}
       <div className="bg-gradient-to-br from-blue-50 to-green-50 dark:from-muted/30 dark:to-muted/10 py-10 md:py-14">
         <div className="container">
@@ -110,51 +112,7 @@ const Courses = () => {
         </div>
       </div>
 
-      <CategoriesNavbar active={category} onSelect={setCategory} />
-
-
       <div className="container py-8">
-        {/* Course Categories carousel */}
-        <h2 className="text-lg font-bold mb-4">Course Categories</h2>
-        <div className="flex items-center gap-3 mb-8">
-          <Button
-            variant="outline"
-            size="icon"
-            className="shrink-0 rounded-full h-10 w-10"
-            disabled={catScrollIndex === 0}
-            onClick={() => setCatScrollIndex(Math.max(0, catScrollIndex - 1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="flex gap-3 overflow-hidden flex-1">
-            {categories.slice(catScrollIndex, catScrollIndex + visibleCats + 1).map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setCategory(category === cat.name ? "all" : cat.name)}
-                className={`flex items-center gap-3 rounded-lg border px-5 py-3 text-left transition-colors flex-1 min-w-0 ${
-                  category === cat.name
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border bg-card hover:border-primary/30"
-                }`}
-              >
-                <span className="text-2xl shrink-0">{cat.icon}</span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold truncate">{cat.name}</p>
-                  <p className="text-xs text-muted-foreground">{cat.courseCount} Courses <ArrowRight className="inline h-3 w-3" /></p>
-                </div>
-              </button>
-            ))}
-          </div>
-          <Button
-            variant="outline"
-            size="icon"
-            className="shrink-0 rounded-full h-10 w-10"
-            disabled={catScrollIndex >= maxCatScroll}
-            onClick={() => setCatScrollIndex(Math.min(maxCatScroll, catScrollIndex + 1))}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
 
         {/* Filter row */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-8">
