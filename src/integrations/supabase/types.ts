@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_plans: {
+        Row: {
+          audience: string
+          created_at: string
+          cta_label: string
+          cta_to: string
+          features: string[]
+          id: string
+          is_active: boolean
+          is_recommended: boolean
+          name: string
+          price_label: string
+          price_suffix: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          audience: string
+          created_at?: string
+          cta_label?: string
+          cta_to?: string
+          features?: string[]
+          id?: string
+          is_active?: boolean
+          is_recommended?: boolean
+          name: string
+          price_label: string
+          price_suffix?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          cta_label?: string
+          cta_to?: string
+          features?: string[]
+          id?: string
+          is_active?: boolean
+          is_recommended?: boolean
+          name?: string
+          price_label?: string
+          price_suffix?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           course_id: string
