@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useInstitution, InstitutionProvider } from "./context";
 import { supabase } from "@/integrations/supabase/client";
 import InstitutionFirstLoginPasswordChange from "./pages/InstitutionFirstLoginPasswordChange";
-import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap } from "lucide-react";
+import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
