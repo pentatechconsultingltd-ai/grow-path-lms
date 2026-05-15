@@ -61,7 +61,7 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 gradient-dark">
-      <div className="container flex h-16 items-center justify-between md:h-[72px]">
+      <div className="container flex h-16 items-center justify-between lg:h-[72px]">
         <Link to="/" className="flex items-center gap-2.5 font-bold text-lg text-primary-foreground">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
             <GraduationCap className="h-5 w-5 text-accent-foreground" />
@@ -69,7 +69,7 @@ const Navbar = () => {
           <span className="text-xl">LearnHub</span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.to}
@@ -109,7 +109,7 @@ const Navbar = () => {
 
         <SearchBar variant="dark" className="hidden lg:block w-64 xl:w-80" />
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle className="text-primary-foreground hover:bg-primary-foreground/10" />
           {user ? (
             <>
@@ -140,13 +140,13 @@ const Navbar = () => {
           )}
         </div>
 
-        <button className="md:hidden p-2 text-primary-foreground" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
+        <button className="lg:hidden p-2 text-primary-foreground" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-primary-foreground/10 bg-foreground md:hidden animate-slide-in">
+        <div className="border-t border-primary-foreground/10 bg-foreground lg:hidden animate-slide-in">
           <nav className="container flex flex-col gap-1 py-4">
             <div className="mb-2">
               <SearchBar variant="dark" />
