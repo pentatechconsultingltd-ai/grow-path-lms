@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthDialog } from "@/contexts/AuthDialogContext";
 import {
   ArrowRight,
   Play,
@@ -117,9 +119,32 @@ const news = [
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading, userRole } = useAuth();
+  const { openAuthDialog } = useAuthDialog();
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+
+  const handleInstructorClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (authLoading) return;
+    if (!user) {
+      openAuthDialog("login");
+      return;
+    }
+    navigate(userRole === "instructor" ? "/instructor/dashboard" : "/dashboard");
+  };
+
+  const handleTraineeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (authLoading) return;
+    if (!user) {
+      openAuthDialog("signup");
+      return;
+    }
+    navigate("/trainee/dashboard");
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -405,7 +430,7 @@ const Index = () => {
           </div>
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-            <Link to="/instructor/dashboard" className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
+            <Link to="/instructor/dashboard" onClick={handleInstructorClick} className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
               <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--brand-primary))] to-[hsl(var(--brand-primary-dark))]" />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
@@ -416,13 +441,13 @@ const Index = () => {
               </div>
             </Link>
 
-            <Link to="/signup" className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
+            <Link to="/trainee/dashboard" onClick={handleTraineeClick} className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
               <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--teal))] to-[hsl(162,70%,28%)]" />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <p className="text-lg font-bold tracking-wide">FOR TRAINEES</p>
                 <span className="mt-4 rounded-full bg-white px-6 py-2 text-sm font-semibold text-[hsl(var(--teal))] shadow-md">
-                  Enter access code
+                  Welcome Trainer
                 </span>
               </div>
             </Link>
