@@ -195,11 +195,11 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
-                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" asChild>
-                    <Link to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
+                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("login"); }}>
+                    Log in
                   </Button>
-                  <Button size="sm" className="bg-accent text-accent-foreground" asChild>
-                    <Link to="/signup" onClick={() => setMobileOpen(false)}>Apply Now</Link>
+                  <Button size="sm" className="bg-accent text-accent-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}>
+                    Apply Now
                   </Button>
                 </>
               )}
