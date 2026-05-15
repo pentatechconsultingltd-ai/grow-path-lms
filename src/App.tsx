@@ -95,6 +95,11 @@ const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/
 const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
 const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
 
+const InstitutionLiveClasses = lazy(() => import("./dashboards/institution/pages/InstitutionLiveClasses"));
+const CorporateLiveClasses   = lazy(() => import("./dashboards/corporate/pages/CorporateLiveClasses"));
+const NgoLiveClasses         = lazy(() => import("./dashboards/ngo/pages/NgoLiveClasses"));
+const IndividualLiveClasses  = lazy(() => import("./dashboards/individual/pages/IndividualLiveClasses"));
+
 const LegacyTenantRedirect   = lazy(() => import("./lib/orgRouting"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
@@ -329,6 +334,7 @@ const App = () => {
             <Route path="/institution/users"         element={<InstitutionUsers />} />
             <Route path="/institution/courses"       element={<InstitutionCourses />} />
             <Route path="/institution/reports"       element={<InstitutionReports />} />
+            <Route path="/institution/live-classes"  element={<InstitutionLiveClasses />} />
             <Route path="/institution/settings"      element={<InstitutionSettings />} />
           </Route>
 
@@ -347,6 +353,7 @@ const App = () => {
             <Route path="/corporate/users"           element={<CorporateUsers />} />
             <Route path="/corporate/courses"         element={<CorporateCourses />} />
             <Route path="/corporate/reports"         element={<CorporateReports />} />
+            <Route path="/corporate/live-classes"    element={<CorporateLiveClasses />} />
             <Route path="/corporate/settings"        element={<CorporateSettings />} />
           </Route>
 
@@ -365,6 +372,7 @@ const App = () => {
             <Route path="/ngo/users"                 element={<NgoUsers />} />
             <Route path="/ngo/courses"               element={<NgoCourses />} />
             <Route path="/ngo/reports"               element={<NgoReports />} />
+            <Route path="/ngo/live-classes"          element={<NgoLiveClasses />} />
             <Route path="/ngo/settings"              element={<NgoSettings />} />
           </Route>
 
@@ -383,6 +391,7 @@ const App = () => {
             <Route path="/individual/users"          element={<IndividualUsers />} />
             <Route path="/individual/courses"        element={<IndividualCourses />} />
             <Route path="/individual/reports"        element={<IndividualReports />} />
+            <Route path="/individual/live-classes"   element={<IndividualLiveClasses />} />
             <Route path="/individual/settings"       element={<IndividualSettings />} />
           </Route>
 

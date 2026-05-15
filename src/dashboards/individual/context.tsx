@@ -20,7 +20,7 @@ export interface IndividualTenant {
   seat_limit: number;
   instructor_limit: number;
   storage_limit_gb: number;
-  feature_flags: { certificates?: boolean; analytics?: boolean; white_label?: boolean; consulting?: boolean };
+  feature_flags: { certificates?: boolean; analytics?: boolean; white_label?: boolean; consulting?: boolean; live_classes?: boolean };
   monthly_amount: number;
   currency: string;
   next_renewal: string | null;

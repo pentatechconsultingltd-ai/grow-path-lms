@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIndividual, IndividualProvider } from "./context";
 import { supabase } from "@/integrations/supabase/client";
 import IndividualFirstLoginPasswordChange from "./pages/IndividualFirstLoginPasswordChange";
-import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap } from "lucide-react";
+import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -12,14 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
-const nav = [
-  { label: "Overview",  icon: Home,           href: "/individual/overview" },
-  { label: "Cohorts",   icon: UsersRound,     href: "/individual/cohorts" },
-  { label: "Trainees",  icon: GraduationCap,  href: "/individual/trainees" },
-  { label: "Users",     icon: Users,          href: "/individual/users" },
-  { label: "Courses",   icon: BookOpen,       href: "/individual/courses" },
-  { label: "Reports",   icon: BarChart3,      href: "/individual/reports" },
-  { label: "Settings",  icon: Settings,       href: "/individual/settings" },
+const baseNav = [
+  { label: "Overview",     icon: Home,           href: "/individual/overview" },
+  { label: "Cohorts",      icon: UsersRound,     href: "/individual/cohorts" },
+  { label: "Trainees",     icon: GraduationCap,  href: "/individual/trainees" },
+  { label: "Users",        icon: Users,          href: "/individual/users" },
+  { label: "Courses",      icon: BookOpen,       href: "/individual/courses" },
+  { label: "Live Classes", icon: Video,          href: "/individual/live-classes", flag: "live_classes" as const },
+  { label: "Reports",      icon: BarChart3,      href: "/individual/reports" },
+  { label: "Settings",     icon: Settings,       href: "/individual/settings" },
 ];
 
 const IndividualLayoutInner = () => {
@@ -78,7 +79,7 @@ const IndividualLayoutInner = () => {
         </div>
         <nav className="flex flex-col gap-1 p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace</p>
-          {nav.map((item) => {
+          {baseNav.filter((i) => !i.flag || tenant.feature_flags?.[i.flag]).map((item) => {
             const active = location.pathname === item.href;
             return (
               <Link key={item.href} to={item.href} onClick={() => setOpen(false)}

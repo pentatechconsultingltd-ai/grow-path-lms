@@ -803,6 +803,93 @@ export type Database = {
           },
         ]
       }
+      live_session_attendees: {
+        Row: {
+          assigned_at: string
+          attended: boolean | null
+          cohort_id: string | null
+          id: string
+          marked_at: string | null
+          marked_by: string | null
+          session_id: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          attended?: boolean | null
+          cohort_id?: string | null
+          id?: string
+          marked_at?: string | null
+          marked_by?: string | null
+          session_id: string
+          source?: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          attended?: boolean | null
+          cohort_id?: string | null
+          id?: string
+          marked_at?: string | null
+          marked_by?: string | null
+          session_id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      live_sessions: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          created_by: string | null
+          duration_minutes: number
+          id: string
+          meeting_url: string
+          provider: string
+          recurrence: Json
+          seat_limit: number | null
+          series_id: string | null
+          starts_at: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          id?: string
+          meeting_url: string
+          provider?: string
+          recurrence?: Json
+          seat_limit?: number | null
+          series_id?: string | null
+          starts_at: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          id?: string
+          meeting_url?: string
+          provider?: string
+          recurrence?: Json
+          seat_limit?: number | null
+          series_id?: string | null
+          starts_at?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       modules: {
         Row: {
           course_id: string
@@ -1544,6 +1631,7 @@ export type Database = {
         Args: { _tenant_id: string; _user_id: string }
         Returns: boolean
       }
+      live_session_tenant_id: { Args: { _session_id: string }; Returns: string }
       log_tenant_activity: {
         Args: {
           _action: string
