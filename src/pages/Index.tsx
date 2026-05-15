@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import CourseCard from "@/components/courses/CourseCard";
 import HomePlansSection from "@/components/business/HomePlansSection";
+import HomeVideo from "@/components/home/HomeVideo";
 import SearchBar from "@/components/search/SearchBar";
 import { supabase } from "@/integrations/supabase/client";
 import { PageLoading } from "@/components/ui/skeletons";
@@ -493,17 +494,7 @@ const Index = () => {
               </Link>
             </div>
 
-            <div className="relative">
-              <div className="absolute -left-3 -top-3 h-20 w-20 rounded-2xl border-4 border-[hsl(var(--teal))]" />
-              <div className="absolute -bottom-3 -right-3 h-24 w-24 rounded-2xl border-4 border-[hsl(var(--brand-primary))]" />
-              <div className="relative aspect-video overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--brand-primary))] to-[hsl(var(--teal))] shadow-2xl">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <button className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[hsl(var(--brand-primary))] shadow-xl transition-transform hover:scale-110">
-                    <Play className="ml-1 h-7 w-7 fill-current" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <HomeVideo />
           </div>
         </div>
       </section>

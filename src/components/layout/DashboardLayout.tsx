@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, BookOpen, Users, DollarSign, BarChart3, Settings, LogOut,
   Bell, Search, Menu, X, ChevronDown, GraduationCap, FileText,
-  ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag
+  ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag, Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +48,7 @@ const adminNav: NavItem[] = [
   { label: "Assignments", icon: ClipboardList, href: "/admin/assignments" },
   { label: "Payments", icon: DollarSign, href: "/admin/payments" },
   { label: "Plans", icon: Tag, href: "/admin/plans" },
+  { label: "Homepage", icon: Video, href: "/admin/homepage" },
   { label: "News", icon: FileText, href: "/admin/news" },
   { label: "Resources", icon: Layers, href: "/admin/resources" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },

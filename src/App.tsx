@@ -48,6 +48,7 @@ const AdminInstructors = lazy(() => import("./pages/AdminInstructors"));
 const AdminInstitutions = lazy(() => import("./pages/AdminInstitutions"));
 const AdminPayments = lazy(() => import("./pages/AdminPayments"));
 const AdminPlans = lazy(() => import("./pages/AdminPlans"));
+const AdminHomepage = lazy(() => import("./pages/AdminHomepage"));
 const AdminNews = lazy(() => import("./pages/AdminNews"));
 const AdminResources = lazy(() => import("./pages/AdminResources"));
 const NewsList = lazy(() => import("./pages/NewsList"));
@@ -319,6 +320,7 @@ const App = () => {
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/plans" element={<AdminPlans />} />
+            <Route path="/admin/homepage" element={<AdminHomepage />} />
             <Route path="/admin/news" element={<AdminNews />} />
             <Route path="/admin/resources" element={<AdminResources />} />
             <Route path="/admin/assignments" element={<AdminCourseAssignment />} />
