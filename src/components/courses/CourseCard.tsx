@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
-import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight } from "lucide-react";
+import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight, Check, ShoppingCart } from "lucide-react";
 import type { Course } from "@/data/mockData";
 import { stripHtml } from "@/lib/html";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Button } from "@/components/ui/button";
 
 interface CourseCardProps {
   course: Course;
@@ -32,6 +34,8 @@ const CourseCard = ({ course }: CourseCardProps) => {
   const lvl = levelStyles[course.level] || levelStyles.Beginner;
 
   return (
+    <HoverCard openDelay={200} closeDelay={100}>
+      <HoverCardTrigger asChild>
     <Link
       to={`/courses/${course.id}`}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:shadow-xl"
@@ -148,6 +152,71 @@ const CourseCard = ({ course }: CourseCardProps) => {
         </div>
       </div>
     </Link>
+      </HoverCardTrigger>
+      <HoverCardContent
+        side="right"
+        align="start"
+        sideOffset={12}
+        className="hidden w-80 p-0 md:block"
+      >
+        <div className="space-y-3 p-5">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="text-base font-bold leading-snug text-foreground">{course.title}</h4>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ring-1 ${lvl.bg} ${lvl.text} ${lvl.ring}`}>
+              {course.level}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              {course.duration}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <BookOpen className="h-3.5 w-3.5" />
+              {course.lessons} lessons
+            </span>
+            {course.rating > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {course.rating.toFixed(1)} ({course.students.toLocaleString()})
+              </span>
+            )}
+          </div>
+          {course.description && (
+            <p className="text-sm leading-relaxed text-muted-foreground line-clamp-4">
+              {stripHtml(course.description)}
+            </p>
+          )}
+          <ul className="space-y-1.5 text-sm text-foreground">
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--teal))]" />
+              <span>Taught by {course.instructor || "GrowPath"}</span>
+            </li>
+            {course.hasCertificate && (
+              <li className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--teal))]" />
+                <span>Certificate of completion</span>
+              </li>
+            )}
+            <li className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--teal))]" />
+              <span>Lifetime access &amp; mobile-friendly</span>
+            </li>
+          </ul>
+          <div className="flex items-center justify-between border-t border-border/60 pt-3">
+            <span className="text-lg font-extrabold tracking-tight text-foreground">
+              {formatPrice(course.price)}
+            </span>
+            <Button asChild size="sm" className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+              <Link to={`/courses/${course.id}`}>
+                <ShoppingCart className="mr-1.5 h-4 w-4" />
+                View course
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
   );
 };
 
