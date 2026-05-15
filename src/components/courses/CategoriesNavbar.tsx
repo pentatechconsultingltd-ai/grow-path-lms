@@ -327,13 +327,12 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
                     isOpen ? closeMenu() : handleEnter(cat.name);
                   }}
                   className={cn(
-                    "flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors border-b-2",
+                    "flex items-center whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors border-b-2",
                     isActive || isOpen
                       ? "text-primary border-primary"
                       : "text-foreground border-transparent hover:text-primary",
                   )}
                 >
-                  <span aria-hidden>{cat.icon}</span>
                   <span>{cat.name}</span>
                 </button>
 
