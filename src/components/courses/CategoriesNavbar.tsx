@@ -97,10 +97,13 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
         .limit(500);
       if (cancelled || !data) return;
       const byCat: Record<string, Record<string, number>> = {};
+      const catSet = new Set<string>();
       for (const row of data) {
         const cat = (row as any).category as string | null;
         const title = (row as any).title as string | null;
-        if (!cat || !title) continue;
+        if (!cat) continue;
+        catSet.add(cat);
+        if (!title) continue;
         const tokens = title
           .split(/[\s\-:|,/()]+/)
           .map((t) => t.trim())
