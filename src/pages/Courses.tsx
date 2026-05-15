@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CourseCard from "@/components/courses/CourseCard";
+import CategoriesNavbar from "@/components/courses/CategoriesNavbar";
 import { categories } from "@/data/mockData";
 import SearchBar from "@/components/search/SearchBar";
 import { useCourseSearch } from "@/hooks/useCourseSearch";
@@ -108,6 +109,9 @@ const Courses = () => {
           </p>
         </div>
       </div>
+
+      <CategoriesNavbar active={category} onSelect={setCategory} />
+
 
       <div className="container py-8">
         {/* Course Categories carousel */}
