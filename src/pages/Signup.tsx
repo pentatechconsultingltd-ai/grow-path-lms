@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GraduationCap } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +12,6 @@ const Signup = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"student" | "instructor">("student");
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const { toast } = useToast();
@@ -27,7 +25,10 @@ const Signup = () => {
       return;
     }
     setLoading(true);
-    const { error } = await signUp(email, password, name, role);
+    // Public self-signup is restricted to students. Instructors, tenant admins,
+    // and trainees in NGO/Corporate/Institution tenants are provisioned by their
+    // respective admin dashboards.
+    const { error } = await signUp(email, password, name, "student");
     setLoading(false);
     if (error) {
       toast({ title: "Signup failed", description: error.message, variant: "destructive" });
@@ -44,17 +45,11 @@ const Signup = () => {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl gradient-primary">
             <GraduationCap className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle>Create your account</CardTitle>
-          <CardDescription>Start learning or teaching today</CardDescription>
+          <CardTitle>Create your student account</CardTitle>
+          <CardDescription>Start learning today</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Tabs value={role} onValueChange={(v) => setRole(v as "student" | "instructor")} className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="student">Student</TabsTrigger>
-                <TabsTrigger value="instructor">Instructor</TabsTrigger>
-              </TabsList>
-            </Tabs>
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input id="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -70,6 +65,9 @@ const Signup = () => {
             <Button className="w-full" size="lg" type="submit" disabled={loading}>
               {loading ? "Creating account..." : "Create Account"}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              Instructors, and learners in Institutions, Corporates, or NGOs are added by their organisation admin — not through this form.
+            </p>
             <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link to="/login" className="text-primary hover:underline font-medium">Log in</Link>
