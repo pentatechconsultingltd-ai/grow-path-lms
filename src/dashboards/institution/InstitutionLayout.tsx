@@ -12,14 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
-const nav = [
-  { label: "Overview",  icon: Home,           href: "/institution/overview" },
-  { label: "Cohorts",   icon: UsersRound,     href: "/institution/cohorts" },
-  { label: "Trainees",  icon: GraduationCap,  href: "/institution/trainees" },
-  { label: "Users",     icon: Users,          href: "/institution/users" },
-  { label: "Courses",   icon: BookOpen,       href: "/institution/courses" },
-  { label: "Reports",   icon: BarChart3,      href: "/institution/reports" },
-  { label: "Settings",  icon: Settings,       href: "/institution/settings" },
+const baseNav = [
+  { label: "Overview",     icon: Home,           href: "/institution/overview" },
+  { label: "Cohorts",      icon: UsersRound,     href: "/institution/cohorts" },
+  { label: "Trainees",     icon: GraduationCap,  href: "/institution/trainees" },
+  { label: "Users",        icon: Users,          href: "/institution/users" },
+  { label: "Courses",      icon: BookOpen,       href: "/institution/courses" },
+  { label: "Live Classes", icon: Video,          href: "/institution/live-classes", flag: "live_classes" as const },
+  { label: "Reports",      icon: BarChart3,      href: "/institution/reports" },
+  { label: "Settings",     icon: Settings,       href: "/institution/settings" },
 ];
 
 const InstitutionLayoutInner = () => {

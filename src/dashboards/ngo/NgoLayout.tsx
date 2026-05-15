@@ -12,14 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
-const nav = [
-  { label: "Overview",  icon: Home,           href: "/ngo/overview" },
-  { label: "Cohorts",   icon: UsersRound,     href: "/ngo/cohorts" },
-  { label: "Trainees",  icon: GraduationCap,  href: "/ngo/trainees" },
-  { label: "Users",     icon: Users,          href: "/ngo/users" },
-  { label: "Courses",   icon: BookOpen,       href: "/ngo/courses" },
-  { label: "Reports",   icon: BarChart3,      href: "/ngo/reports" },
-  { label: "Settings",  icon: Settings,       href: "/ngo/settings" },
+const baseNav = [
+  { label: "Overview",     icon: Home,           href: "/ngo/overview" },
+  { label: "Cohorts",      icon: UsersRound,     href: "/ngo/cohorts" },
+  { label: "Trainees",     icon: GraduationCap,  href: "/ngo/trainees" },
+  { label: "Users",        icon: Users,          href: "/ngo/users" },
+  { label: "Courses",      icon: BookOpen,       href: "/ngo/courses" },
+  { label: "Live Classes", icon: Video,          href: "/ngo/live-classes", flag: "live_classes" as const },
+  { label: "Reports",      icon: BarChart3,      href: "/ngo/reports" },
+  { label: "Settings",     icon: Settings,       href: "/ngo/settings" },
 ];
 
 const NgoLayoutInner = () => {
