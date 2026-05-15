@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ArrowLeft, ArrowRight, Building2, Briefcase, HeartHandshake, User, Check, Loader2, Copy, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { RESERVED_SUBDOMAINS, SLUG_REGEX, TENANT_TYPE_LABEL } from "@/lib/tenant";
+import { OrgTypeConfigPanel, makeDefaultConfig } from "@/components/onboarding/OrgTypeConfigPanel";
 
 type TenantType = "institution" | "corporate" | "ngo" | "individual";
 type Plan = "freemium" | "growth" | "enterprise" | "custom";
@@ -56,6 +57,7 @@ const AdminTenantNew = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const [type, setType] = useState<TenantType>("institution");
+  const [orgConfig, setOrgConfig] = useState<any>(makeDefaultConfig("institution"));
   const [name, setName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
