@@ -681,6 +681,12 @@ const Index = () => {
               </article>
             ))}
           </div>
+
+          <div className="mt-10 text-center">
+            <Button asChild variant="outline">
+              <Link to="/news">View all news <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </div>
         </div>
       </section>
 
