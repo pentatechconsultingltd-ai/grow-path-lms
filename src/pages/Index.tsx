@@ -112,10 +112,19 @@ const testimonials = [
   },
 ];
 
-const news = [
-  { tag: "PRESS", title: "PentaTech raises seed round to expand LMS across East Africa", excerpt: "The funding accelerates rollout of multi-tenant deployments to universities and corporates." },
-  { tag: "PRODUCT", title: "Live Classes 2.0 — recordings, attendance & WhatsApp reminders", excerpt: "Hosts can now run weekly cohorts with auto-generated calendar invites and recordings." },
-  { tag: "STORY", title: "How a 5,000-seat corporate cut compliance time by 60%", excerpt: "A look at how seat licensing and compliance countdowns transformed their workflow." },
+interface NewsItem {
+  id: string;
+  tag: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+}
+
+const fallbackNews: NewsItem[] = [
+  { id: "f1", tag: "PRESS", slug: "pentatech-seed-round-east-africa", title: "PentaTech raises seed round to expand LMS across East Africa", excerpt: "The funding accelerates rollout of multi-tenant deployments to universities and corporates.", cover_image_url: null },
+  { id: "f2", tag: "PRODUCT", slug: "live-classes-2-0", title: "Live Classes 2.0 — recordings, attendance & WhatsApp reminders", excerpt: "Hosts can now run weekly cohorts with auto-generated calendar invites and recordings.", cover_image_url: null },
+  { id: "f3", tag: "STORY", slug: "corporate-compliance-case-study", title: "How a 5,000-seat corporate cut compliance time by 60%", excerpt: "A look at how seat licensing and compliance countdowns transformed their workflow.", cover_image_url: null },
 ];
 
 const Index = () => {
@@ -125,6 +134,7 @@ const Index = () => {
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+  const [news, setNews] = useState<NewsItem[]>(fallbackNews);
 
   const handleInstructorClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -202,6 +212,15 @@ const Index = () => {
         tenants: tenantCount || 0,
       });
       setLoadingCourses(false);
+
+      // News
+      const { data: newsData } = await supabase
+        .from("news_posts")
+        .select("id, tag, title, slug, excerpt, cover_image_url")
+        .eq("is_published", true)
+        .order("sort_order")
+        .limit(3);
+      if (newsData && newsData.length) setNews(newsData as NewsItem[]);
     };
     load();
   }, []);
@@ -632,7 +651,7 @@ const Index = () => {
       </section>
 
       {/* NEWS / RESOURCES */}
-      <section className="bg-muted/30 py-16 md:py-20">
+      <section id="news" className="bg-muted/30 py-16 md:py-20">
         <div className="container">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold md:text-4xl">Latest News & Resources</h2>
@@ -640,16 +659,24 @@ const Index = () => {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {news.map((n, i) => (
-              <article key={i} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
-                <div className="aspect-video bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30" />
+            {news.map((n) => (
+              <article key={n.id} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
+                {n.cover_image_url ? (
+                  <img src={n.cover_image_url} alt={n.title} loading="lazy" className="aspect-video w-full object-cover" />
+                ) : (
+                  <div className="aspect-video bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30" />
+                )}
                 <div className="flex flex-1 flex-col p-5">
                   <span className="self-start rounded-full bg-[hsl(var(--teal))] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                     {n.tag}
                   </span>
-                  <h3 className="mt-3 text-base font-bold leading-snug group-hover:text-[hsl(var(--teal))]">{n.title}</h3>
-                  <p className="mt-2 flex-1 text-sm text-muted-foreground">{n.excerpt}</p>
-                  <Link to="#" className="mt-4 text-xs font-semibold underline-offset-4 hover:underline">Read more</Link>
+                  <h3 className="mt-3 text-base font-bold leading-snug group-hover:text-[hsl(var(--teal))]">
+                    <Link to={`/news/${n.slug}`}>{n.title}</Link>
+                  </h3>
+                  {n.excerpt && <p className="mt-2 flex-1 text-sm text-muted-foreground">{n.excerpt}</p>}
+                  <Link to={`/news/${n.slug}`} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[hsl(var(--teal))] underline-offset-4 hover:underline">
+                    Read more <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
               </article>
             ))}

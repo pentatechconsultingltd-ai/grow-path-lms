@@ -48,6 +48,8 @@ const AdminInstructors = lazy(() => import("./pages/AdminInstructors"));
 const AdminInstitutions = lazy(() => import("./pages/AdminInstitutions"));
 const AdminPayments = lazy(() => import("./pages/AdminPayments"));
 const AdminPlans = lazy(() => import("./pages/AdminPlans"));
+const AdminNews = lazy(() => import("./pages/AdminNews"));
+const NewsDetail = lazy(() => import("./pages/NewsDetail"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminCourseAssignment = lazy(() => import("./pages/AdminCourseAssignment"));
 const AdminInvitations = lazy(() => import("./pages/AdminInvitations"));
@@ -232,6 +234,7 @@ const App = () => {
             <Route path="/business/ngos" element={<NGOs />} />
             <Route path="/business/corporates" element={<Corporates />} />
             <Route path="/business/individuals" element={<Individuals />} />
+            <Route path="/news/:slug" element={<NewsDetail />} />
           </Route>
 
           {/* Public invitation acceptance (no layout) */}
@@ -313,6 +316,7 @@ const App = () => {
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/plans" element={<AdminPlans />} />
+            <Route path="/admin/news" element={<AdminNews />} />
             <Route path="/admin/assignments" element={<AdminCourseAssignment />} />
             <Route path="/admin/invitations" element={<AdminInvitations />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
