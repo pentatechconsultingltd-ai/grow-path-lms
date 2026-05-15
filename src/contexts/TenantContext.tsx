@@ -21,6 +21,8 @@ export interface Tenant {
     analytics?: boolean;
     white_label?: boolean;
     consulting?: boolean;
+    live_classes?: boolean;
+    subscription_library?: boolean;
   };
   monthly_amount: number;
   currency: string;
