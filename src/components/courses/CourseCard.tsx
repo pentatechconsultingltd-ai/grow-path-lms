@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight } from "lucide-react";
 import type { Course } from "@/data/mockData";
+import { stripHtml } from "@/lib/html";
 
 interface CourseCardProps {
   course: Course;
@@ -115,7 +116,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
         {/* Description */}
         {course.description && (
           <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {course.description}
+            {stripHtml(course.description)}
           </p>
         )}
 
