@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight } from "lucide-react";
 import type { Course } from "@/data/mockData";
+import { stripHtml } from "@/lib/html";
 
 interface CourseCardProps {
   course: Course;
