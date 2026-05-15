@@ -115,7 +115,7 @@ const Courses = () => {
       <div className="container py-8">
 
         {/* Filter row */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-8">
+        <div className="sticky top-16 lg:top-[72px] z-30 -mx-4 mb-8 flex flex-col gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="w-44">

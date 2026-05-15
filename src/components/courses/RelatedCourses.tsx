@@ -156,7 +156,7 @@ const RelatedCourses = ({ currentId, category }: Props) => {
       </div>
 
       {/* Search + filters */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <div className="sticky top-16 lg:top-[72px] z-30 -mx-4 mb-6 flex flex-col gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input

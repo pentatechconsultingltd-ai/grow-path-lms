@@ -265,12 +265,9 @@ const CourseDetail = () => {
         <div className="grid gap-8 pt-8 lg:grid-cols-3">
           {/* MAIN — Tabs */}
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview" className="w-full">
+            <Tabs defaultValue="curriculum" className="w-full">
               <div className="mb-6">
-                <TabsList className="grid w-full max-w-xl grid-cols-4 bg-muted/60">
-                  <TabsTrigger value="overview" className="data-[state=active]:bg-[hsl(var(--teal))] data-[state=active]:text-white">
-                    Overview
-                  </TabsTrigger>
+                <TabsList className="grid w-full max-w-xl grid-cols-3 bg-muted/60">
                   <TabsTrigger value="curriculum" className="data-[state=active]:bg-[hsl(var(--teal))] data-[state=active]:text-white">
                     Curriculum
                   </TabsTrigger>
@@ -283,88 +280,6 @@ const CourseDetail = () => {
                 </TabsList>
               </div>
 
-              {/* ─── OVERVIEW ─── */}
-              <TabsContent value="overview" className="space-y-8 pt-2">
-                {course.short_description && (
-                  <p className="rounded-xl border bg-muted/40 p-5 text-sm italic leading-relaxed text-foreground/80">
-                    {stripHtml(course.short_description)}
-                  </p>
-                )}
-
-                {learningOutcomes.length > 0 && (
-                  <section className="rounded-xl border bg-card p-6">
-                    <div className="mb-4 flex items-center gap-2">
-                      <Zap className="h-5 w-5 text-[hsl(var(--teal))]" />
-                      <h2 className="text-lg font-bold">What you'll learn</h2>
-                    </div>
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                      {learningOutcomes.map((o, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-foreground/85">
-                          <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--teal))]" />
-                          <span>{o}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-
-                {course.description && (
-                  <section>
-                    <h2 className="mb-3 text-lg font-bold">About this course</h2>
-                    <div
-                      className="prose prose-sm max-w-none text-sm leading-relaxed text-foreground/85 dark:prose-invert"
-                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(course.description) }}
-                    />
-                  </section>
-                )}
-
-                {requirements.length > 0 && (
-                  <section className="rounded-xl border bg-card p-6">
-                    <h2 className="mb-3 text-lg font-bold">Requirements</h2>
-                    <ul className="space-y-2 text-sm text-foreground/85">
-                      {requirements.map((r, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[hsl(var(--teal))]" />
-                          <span>{r}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-
-                {targetAudience.length > 0 && (
-                  <section className="rounded-xl border bg-card p-6">
-                    <div className="mb-3 flex items-center gap-2">
-                      <Target className="h-5 w-5 text-[hsl(var(--teal))]" />
-                      <h2 className="text-lg font-bold">Who this course is for</h2>
-                    </div>
-                    <ul className="space-y-2 text-sm text-foreground/85">
-                      {targetAudience.map((t, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--teal))]" />
-                          <span>{t}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-
-                {tags.length > 0 && (
-                  <section>
-                    <div className="mb-3 flex items-center gap-2">
-                      <Tag className="h-4 w-4 text-muted-foreground" />
-                      <h3 className="text-sm font-semibold text-muted-foreground">Topics</h3>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map((t) => (
-                        <Badge key={t} variant="secondary" className="font-normal">
-                          {t}
-                        </Badge>
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </TabsContent>
 
               {/* ─── CURRICULUM ─── */}
               <TabsContent value="curriculum" className="pt-2">
