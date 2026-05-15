@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import CourseCard from "@/components/courses/CourseCard";
 import HomePlansSection from "@/components/business/HomePlansSection";
+import HomeVideo from "@/components/home/HomeVideo";
 import SearchBar from "@/components/search/SearchBar";
 import { supabase } from "@/integrations/supabase/client";
 import { PageLoading } from "@/components/ui/skeletons";
