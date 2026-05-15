@@ -6,6 +6,7 @@ import BookDemoButton from "./BookDemoButton";
 import { AudienceConfig, AudienceKey } from "@/data/businessPlans";
 import type { DemoUserType } from "@/lib/demoRequests";
 import { cn } from "@/lib/utils";
+import { useBusinessPlans } from "@/hooks/useBusinessPlans";
 
 interface BusinessAudiencePageProps {
   audience: AudienceConfig;
@@ -22,6 +23,8 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
   const Icon = audience.icon;
   const t = audience.theme;
   const demoUserType = audienceToDemoType[audience.key];
+  const { plansByAudience } = useBusinessPlans();
+  const tiers = plansByAudience[audience.key] ?? audience.tiers;
 
   return (
     <div>
@@ -235,7 +238,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
             </p>
           </div>
           <div className="mx-auto max-w-5xl">
-            <PricingTiers tiers={audience.tiers} />
+            <PricingTiers tiers={tiers} />
           </div>
         </div>
       </section>
