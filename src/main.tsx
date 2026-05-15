@@ -52,7 +52,9 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <TenantProvider>
           <AuthProvider>
-            <App />
+            <AuthDialogProvider>
+              <App />
+            </AuthDialogProvider>
           </AuthProvider>
         </TenantProvider>
       </BrowserRouter>
