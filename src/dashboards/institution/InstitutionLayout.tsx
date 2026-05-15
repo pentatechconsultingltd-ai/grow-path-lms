@@ -79,7 +79,7 @@ const InstitutionLayoutInner = () => {
         </div>
         <nav className="flex flex-col gap-1 p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace</p>
-          {nav.map((item) => {
+          {baseNav.filter((i) => !i.flag || tenant.feature_flags?.[i.flag]).map((item) => {
             const active = location.pathname === item.href;
             return (
               <Link key={item.href} to={item.href} onClick={() => setOpen(false)}
