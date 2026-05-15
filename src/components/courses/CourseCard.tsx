@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
-import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight } from "lucide-react";
+import { Users, Clock, Star, Award, BookOpen, PlayCircle, ArrowUpRight, Check, ShoppingCart } from "lucide-react";
 import type { Course } from "@/data/mockData";
 import { stripHtml } from "@/lib/html";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Button } from "@/components/ui/button";
 
 interface CourseCardProps {
   course: Course;
