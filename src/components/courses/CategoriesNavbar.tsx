@@ -346,13 +346,22 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
                     isOpen ? closeMenu() : handleEnter(cat.name);
                   }}
                   className={cn(
-                    "flex items-center whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors border-b-2",
+                    "flex items-center gap-1 whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors border-b-2",
                     isActive || isOpen
                       ? "text-primary border-primary"
                       : "text-foreground border-transparent hover:text-primary",
                   )}
                 >
                   <span>{cat.name}</span>
+                  {subs.length > 0 && (
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 transition-transform",
+                        isOpen && "rotate-180",
+                      )}
+                      aria-hidden
+                    />
+                  )}
                 </button>
 
                 {isOpen && subs.length > 0 && (
