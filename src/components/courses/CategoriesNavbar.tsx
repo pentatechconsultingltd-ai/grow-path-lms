@@ -209,6 +209,19 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
     setMobileOpen(false);
   };
 
+  // Build displayed list: only categories that have at least one published course.
+  // Reuse static `categories` entries (id/icon) when names match; otherwise synthesize.
+  const displayedCategories = useMemo(() => {
+    if (dbCategories.size === 0) return categories; // fallback while loading
+    const staticByName = new Map(categories.map((c) => [c.name.toLowerCase(), c]));
+    return Array.from(dbCategories)
+      .map((name) => {
+        const found = staticByName.get(name.toLowerCase());
+        return found ?? { id: `db-${name}`, name, icon: "📚", courseCount: 0 };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [dbCategories]);
+
   return (
     <nav
       ref={navRef}
