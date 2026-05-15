@@ -529,6 +529,73 @@ const Index = () => {
         </div>
       </section>
 
+      {/* CHOOSE YOUR PATH — Student / Instructor */}
+      <section className="py-16 md:py-20">
+        <div className="container">
+          <div className="mb-10 text-center">
+            <p className="section-label mb-2">Choose your path</p>
+            <h2 className="text-3xl font-bold md:text-4xl">Are you here to learn or to teach?</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">
+              Pick the journey that fits you and get started in minutes.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Student card */}
+            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:shadow-lg">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--brand-primary-light))]">
+                <GraduationCap className="h-7 w-7 text-[hsl(var(--brand-primary))]" />
+              </div>
+              <h3 className="text-2xl font-bold">I'm a Student</h3>
+              <p className="mt-2 text-muted-foreground">
+                Browse expert-led courses, enroll in minutes, track your progress, and earn verified certificates.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm">
+                {["Thousands of courses across categories", "Hands-on projects & quizzes", "Certificates you can share"].map((f) => (
+                  <li key={f} className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-[hsl(var(--teal))]" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="rounded-full">
+                  <Link to="/courses">Browse courses</Link>
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full" onClick={() => openAuthDialog("signup")}>
+                  Sign up free
+                </Button>
+              </div>
+            </div>
+
+            {/* Instructor card */}
+            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:shadow-lg">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--teal))]/15">
+                <Briefcase className="h-7 w-7 text-[hsl(var(--teal))]" />
+              </div>
+              <h3 className="text-2xl font-bold">I'm an Instructor</h3>
+              <p className="mt-2 text-muted-foreground">
+                Create courses, manage cohorts and learners, run live classes, and grow your teaching business.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm">
+                {["Powerful course & curriculum builder", "Cohorts, quizzes & live classes", "Get paid for your expertise"].map((f) => (
+                  <li key={f} className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-[hsl(var(--teal))]" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="rounded-full bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+                  <Link to="/signup?role=instructor">Become an instructor</Link>
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full" onClick={() => openAuthDialog("login")}>
+                  Login
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* PLANS */}
       <HomePlansSection />
 
