@@ -7,6 +7,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 // Legacy TenantAdminLayout intentionally not imported — each org has its own layout.
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import AuthDialog from "@/components/auth/AuthDialog";
 import RouteProgress from "@/components/layout/RouteProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -206,6 +207,7 @@ const App = () => {
       <Toaster />
       <Sonner />
       <RouteProgress />
+      <AuthDialog />
       <RolePrefetcher />
       {import.meta.env.DEV && AuthDebugPanel && (
         <Suspense fallback={null}>

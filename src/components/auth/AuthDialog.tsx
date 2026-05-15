@@ -1,0 +1,236 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { GraduationCap } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
+import { useAuthDialog } from "@/contexts/AuthDialogContext";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+
+const AuthDialog = () => {
+  const { open, mode, setMode, closeAuthDialog } = useAuthDialog();
+  const { signIn, signUp } = useAuth();
+  const { tenant } = useTenant();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  // Login state
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  // Signup state (student-only public signup)
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signupLoading, setSignupLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loginEmail || !loginPassword) return;
+    setLoginLoading(true);
+    const { error } = await signIn(loginEmail, loginPassword);
+    if (error) {
+      setLoginLoading(false);
+      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    const { data: { user } } = await supabase.auth.getUser();
+    let destination = "/dashboard";
+    if (user) {
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role, tenant_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (roleRow?.role === "instructor") destination = "/instructor/dashboard";
+      else if (roleRow?.role === "super_admin" || roleRow?.role === "admin") destination = "/admin/dashboard";
+      else if (roleRow?.role === "tenant_admin") {
+        const { data: t } = roleRow.tenant_id
+          ? await supabase.from("tenants").select("type").eq("id", roleRow.tenant_id).maybeSingle()
+          : { data: null as { type?: string } | null };
+        const type = t?.type;
+        destination = type === "institution" || type === "corporate" || type === "ngo" || type === "individual"
+          ? `/${type}/overview`
+          : "/tenant/dashboard";
+      } else if (roleRow?.role === "student" && tenant) {
+        destination = "/trainee/dashboard";
+      }
+    }
+    setLoginLoading(false);
+    closeAuthDialog();
+    navigate(destination);
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !email || !password) return;
+    if (password.length < 6) {
+      toast({ title: "Password too short", description: "Must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    setSignupLoading(true);
+    // Public self-signup is restricted to students. Instructors and tenant
+    // learners (NGO/Corporate/Institution) are provisioned by their org admin.
+    const { error } = await signUp(email, password, name, "student");
+    setSignupLoading(false);
+    if (error) {
+      toast({ title: "Signup failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Check your email", description: "We sent you a verification link to confirm your account." });
+    setMode("login");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => (v ? null : closeAuthDialog())}>
+      <DialogContent className="max-w-md p-0 overflow-hidden">
+        <div className="px-6 pt-6 pb-2 text-center">
+          {tenant?.logo_url ? (
+            <img
+              src={tenant.logo_url}
+              alt={`${tenant.name} logo`}
+              className="mx-auto mb-3 h-14 w-auto object-contain"
+            />
+          ) : (
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl gradient-primary">
+              <GraduationCap className="h-6 w-6 text-primary-foreground" />
+            </div>
+          )}
+          <h2 className="text-lg font-semibold">
+            {tenant ? `Welcome to ${tenant.name}` : mode === "login" ? "Welcome back" : "Create your account"}
+          </h2>
+          <p className="text-xs text-muted-foreground mt-1">
+            {mode === "login" ? "Log in to continue learning" : "Join GrowPath as a student"}
+          </p>
+        </div>
+
+        <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")} className="w-full px-6">
+          {!tenant && (
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Log in</TabsTrigger>
+              <TabsTrigger value="signup">Sign up</TabsTrigger>
+            </TabsList>
+          )}
+
+          <TabsContent value="login" className="pt-4 pb-6">
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="auth-login-email">Email</Label>
+                <Input
+                  id="auth-login-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="auth-login-password">Password</Label>
+                  <Link
+                    to="/forgot-password"
+                    onClick={closeAuthDialog}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <Input
+                  id="auth-login-password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button className="w-full" size="lg" type="submit" disabled={loginLoading}>
+                {loginLoading ? "Logging in..." : "Log in"}
+              </Button>
+              {!tenant && (
+                <p className="text-center text-sm text-muted-foreground">
+                  Don't have an account?{" "}
+                  <button
+                    type="button"
+                    className="text-primary hover:underline font-medium"
+                    onClick={() => setMode("signup")}
+                  >
+                    Sign up
+                  </button>
+                </p>
+              )}
+            </form>
+          </TabsContent>
+
+          <TabsContent value="signup" className="pt-4 pb-6">
+            <form onSubmit={handleSignup} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="auth-signup-name">Full Name</Label>
+                <Input
+                  id="auth-signup-name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="auth-signup-email">Email</Label>
+                <Input
+                  id="auth-signup-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="auth-signup-password">Password</Label>
+                <Input
+                  id="auth-signup-password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button className="w-full" size="lg" type="submit" disabled={signupLoading}>
+                {signupLoading ? "Creating account..." : "Create student account"}
+              </Button>
+              <p className="text-center text-[11px] text-muted-foreground leading-relaxed">
+                Instructors and learners in Institutions, Corporates, or NGOs are added by their organisation admin — not through this form.
+              </p>
+              <p className="text-center text-sm text-muted-foreground">
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  className="text-primary hover:underline font-medium"
+                  onClick={() => setMode("login")}
+                >
+                  Log in
+                </button>
+              </p>
+            </form>
+          </TabsContent>
+        </Tabs>
+
+        {tenant && (
+          <div className="pb-4 text-center text-[11px] text-muted-foreground">
+            Powered by <span className="font-medium">GrowPath</span>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default AuthDialog;

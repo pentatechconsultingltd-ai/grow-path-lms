@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, GraduationCap, LogOut, LayoutDashboard, ChevronDown, Building2, HeartHandshake, Briefcase, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthDialog } from "@/contexts/AuthDialogContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SearchBar from "@/components/search/SearchBar";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -25,6 +26,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, userRole, signOut, profile } = useAuth();
+  const { openAuthDialog } = useAuthDialog();
   const avatarUrl = profile?.avatar_url || null;
   const displayName = profile?.full_name || user?.email || "";
   const initials = displayName.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase() || "U";
@@ -128,11 +130,11 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" asChild>
-                <Link to="/login">Log in</Link>
+              <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" onClick={() => openAuthDialog("login")}>
+                Log in
               </Button>
-              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5 font-semibold" asChild>
-                <Link to="/signup">Apply Now</Link>
+              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5 font-semibold" onClick={() => openAuthDialog("signup")}>
+                Apply Now
               </Button>
             </>
           )}
@@ -193,11 +195,11 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
-                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" asChild>
-                    <Link to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
+                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("login"); }}>
+                    Log in
                   </Button>
-                  <Button size="sm" className="bg-accent text-accent-foreground" asChild>
-                    <Link to="/signup" onClick={() => setMobileOpen(false)}>Apply Now</Link>
+                  <Button size="sm" className="bg-accent text-accent-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}>
+                    Apply Now
                   </Button>
                 </>
               )}
