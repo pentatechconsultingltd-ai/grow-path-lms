@@ -362,6 +362,35 @@ const Index = () => {
         </div>
       </section>
 
+      {/* EXPLORE COURSE — live from DB */}
+      <section className="bg-[hsl(210,80%,97%)] py-16 dark:bg-muted/40 md:py-20">
+        <div className="container">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-bold md:text-4xl">Explore Courses</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Hand-picked courses from our top instructors and partner organisations.
+              </p>
+            </div>
+            <Link to="/courses" className="inline-flex items-center gap-2 text-sm font-semibold text-[hsl(var(--teal))]">
+              SEE ALL <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {loadingCourses ? (
+            <div className="flex justify-center py-12"><PageLoading /></div>
+          ) : featuredCourses.length === 0 ? (
+            <div className="rounded-2xl border bg-card py-12 text-center text-sm text-muted-foreground">
+              No published courses yet — check back soon.
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredCourses.map((c) => <CourseCard key={c.id} course={c} />)}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* WHAT IS GROWPATH — For Instructors / For Trainees */}
       <section className="py-16 md:py-20">
         <div className="container">
