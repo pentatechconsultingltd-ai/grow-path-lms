@@ -237,6 +237,17 @@ const App = () => {
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/r/:token" element={<PublicReport />} />
 
+          {/* Branded trainee dashboard (tenant subdomain). Students only. */}
+          <Route
+            path="/trainee/dashboard"
+            element={
+              <ProtectedRoute>
+                <TraineeDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+
           {/* Student dashboard */}
           <Route
             path="/dashboard"
