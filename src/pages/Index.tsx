@@ -134,6 +134,7 @@ const Index = () => {
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+  const [news, setNews] = useState<NewsItem[]>(fallbackNews);
 
   const handleInstructorClick = (e: React.MouseEvent) => {
     e.preventDefault();
