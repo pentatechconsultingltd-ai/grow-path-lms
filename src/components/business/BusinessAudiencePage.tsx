@@ -6,6 +6,7 @@ import BookDemoButton from "./BookDemoButton";
 import { AudienceConfig, AudienceKey } from "@/data/businessPlans";
 import type { DemoUserType } from "@/lib/demoRequests";
 import { cn } from "@/lib/utils";
+import { useBusinessPlans } from "@/hooks/useBusinessPlans";
 
 interface BusinessAudiencePageProps {
   audience: AudienceConfig;
