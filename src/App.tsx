@@ -95,6 +95,12 @@ const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/
 const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
 const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
 
+const InstitutionLiveClasses = lazy(() => import("./dashboards/institution/pages/InstitutionLiveClasses"));
+const CorporateLiveClasses   = lazy(() => import("./dashboards/corporate/pages/CorporateLiveClasses"));
+const NgoLiveClasses         = lazy(() => import("./dashboards/ngo/pages/NgoLiveClasses"));
+const IndividualLiveClasses  = lazy(() => import("./dashboards/individual/pages/IndividualLiveClasses"));
+const RequireLiveClasses     = lazy(() => import("./features/live-classes/RequireLiveClasses").then(m => ({ default: m.RequireLiveClasses })));
+
 const LegacyTenantRedirect   = lazy(() => import("./lib/orgRouting"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 const CorporateJoin = lazy(() => import("./pages/CorporateJoin"));
