@@ -186,16 +186,16 @@ const Navbar = () => {
             <div className="mt-3 flex flex-col gap-2 border-t border-primary-foreground/10 pt-3">
               {user ? (
                 <>
-                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" asChild>
+                  <Button variant="outline" size="sm" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
                     <Link to={dashboardPath} onClick={() => setMobileOpen(false)}>Dashboard</Link>
                   </Button>
-                  <Button size="sm" className="bg-accent text-accent-foreground" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
+                  <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
                     Log out
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button variant="outline" size="sm" className="border-primary-foreground/20 text-primary-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("login"); }}>
+                  <Button variant="outline" size="sm" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("login"); }}>
                     Log in
                   </Button>
                   <Button size="sm" className="bg-accent text-accent-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}>
