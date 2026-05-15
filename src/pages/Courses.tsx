@@ -23,7 +23,7 @@ const Courses = () => {
   const [level, setLevel] = useState(urlLevel);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(8);
-  const [catScrollIndex, setCatScrollIndex] = useState(0);
+  
 
   // Sync local state when URL changes (e.g. navigating from navbar search)
   useEffect(() => {
