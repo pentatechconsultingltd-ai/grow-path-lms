@@ -182,14 +182,15 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent, idx: number, catName: string) => {
+    const len = displayedCategories.length || categories.length;
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = (idx + 1) % categories.length;
+      const next = (idx + 1) % len;
       setFocusIndex(next);
       buttonRefs.current[next]?.focus();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      const prev = (idx - 1 + categories.length) % categories.length;
+      const prev = (idx - 1 + len) % len;
       setFocusIndex(prev);
       buttonRefs.current[prev]?.focus();
     } else if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
