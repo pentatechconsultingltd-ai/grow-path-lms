@@ -207,6 +207,7 @@ const App = () => {
       <Toaster />
       <Sonner />
       <RouteProgress />
+      <AuthDialog />
       <RolePrefetcher />
       {import.meta.env.DEV && AuthDebugPanel && (
         <Suspense fallback={null}>
