@@ -56,6 +56,7 @@ const AdminNews = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<NewsPost | null>(null);
   const [form, setForm] = useState(emptyForm());
+  const [uploading, setUploading] = useState(false);
 
   const load = async () => {
     setLoading(true);
