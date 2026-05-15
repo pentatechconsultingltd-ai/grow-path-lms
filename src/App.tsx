@@ -49,6 +49,8 @@ const AdminInstitutions = lazy(() => import("./pages/AdminInstitutions"));
 const AdminPayments = lazy(() => import("./pages/AdminPayments"));
 const AdminPlans = lazy(() => import("./pages/AdminPlans"));
 const AdminNews = lazy(() => import("./pages/AdminNews"));
+const AdminResources = lazy(() => import("./pages/AdminResources"));
+const NewsList = lazy(() => import("./pages/NewsList"));
 const NewsDetail = lazy(() => import("./pages/NewsDetail"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminCourseAssignment = lazy(() => import("./pages/AdminCourseAssignment"));
