@@ -15,6 +15,39 @@ import {
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 import ctaGraduation from "@/assets/cta-graduation.png";
+import webDevThumb from "@/assets/web-development-bootcamp.png";
+import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
+import dataSciThumb from "@/assets/data-science-python.png";
+
+const POPULAR_COURSES = [
+  {
+    id: "1",
+    title: "Complete Web Development Bootcamp",
+    description: "Learn HTML, CSS, JavaScript, React, Node.js and build real-world projects from scratch.",
+    instructor: "Sarah Kimani",
+    category: "Development",
+    thumbnail: webDevThumb,
+    price: 2500,
+  },
+  {
+    id: "2",
+    title: "UI/UX Design Masterclass",
+    description: "Master interface and experience design with Figma, prototyping, and design thinking.",
+    instructor: "James Ochieng",
+    category: "Design",
+    thumbnail: uiUxThumb,
+    price: 1800,
+  },
+  {
+    id: "3",
+    title: "Data Science with Python",
+    description: "From Python basics to machine learning — Pandas, NumPy, Scikit-learn and real datasets.",
+    instructor: "Amina Hassan",
+    category: "Data Science",
+    thumbnail: dataSciThumb,
+    price: 3200,
+  },
+];
 
 interface PlatformStats {
   courses: number;
