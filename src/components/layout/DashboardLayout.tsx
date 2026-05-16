@@ -135,7 +135,7 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
           </Link>
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-3">
+        <div className="shrink-0 border-t border-border p-3">
           <button
             onClick={handleSignOut}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
