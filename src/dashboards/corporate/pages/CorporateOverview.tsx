@@ -171,12 +171,21 @@ const CorporateOverview = () => {
   const seatColor = seatPct >= 100 ? "bg-destructive" : seatPct >= 90 ? "bg-amber-500" : "bg-primary";
 
   const cards = [
-    { label: "Total trainees", value: stats?.trainees, icon: Users, empty: "Invite first trainee", to: "/corporate/trainees" },
-    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users, empty: "Create cohort", to: "/corporate/cohorts" },
-    { label: "Courses", value: stats?.courses, icon: BookOpen, empty: "Browse catalog", to: "/corporate/courses" },
-    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2, suffix: true },
-    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true },
+    { label: "Total trainees", value: stats?.trainees, icon: Users, empty: "Invite first trainee", to: "/corporate/trainees", tip: "Active learners with the trainee role in this workspace." },
+    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users, empty: "Create cohort", to: "/corporate/cohorts", tip: "Cohorts whose start date has passed and end date has not." },
+    { label: "Courses", value: stats?.courses, icon: BookOpen, empty: "Browse catalog", to: "/corporate/courses", tip: "Courses owned by your workspace, including drafts." },
+    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2, suffix: true, tip: "Share of all enrollments in your courses that have been completed." },
+    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true, tip: "Share of trainees who finished every mandatory cohort course on or before its deadline." },
   ];
+
+  // Onboarding checklist — first-run guidance, hides itself once everything is done
+  const checklist = [
+    { label: "Invite your first trainee", done: (stats?.trainees ?? 0) > 0, to: "/corporate/trainees" },
+    { label: "Create your first cohort", done: (stats?.activeCohorts ?? 0) > 0 || activeCohorts.length > 0, to: "/corporate/cohorts" },
+    { label: "Add a course to a cohort", done: (stats?.courses ?? 0) > 0, to: "/corporate/courses" },
+    { label: "Brand your workspace", done: !!(tenant?.brand_primary || tenant?.logo_url), to: "/corporate/settings" },
+  ];
+  const showChecklist = !loading && checklist.some((s) => !s.done);
 
   const pendingTotal = pending.invites + pending.drafts + pending.deadlines.length;
 
