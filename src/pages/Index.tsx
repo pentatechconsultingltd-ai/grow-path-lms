@@ -312,11 +312,8 @@ const Index = () => {
               },
             ].map((c) => (
               <div key={c.label} className="bg-white px-5 py-7 dark:bg-[#0F0F0F]" style={{ padding: "28px 20px" }}>
-                <div className={`flex h-9 w-9 items-center justify-center rounded-md ${c.tone.bg}`}>
-                  <c.Icon size={20} weight="duotone" className={c.tone.text} />
-                </div>
-                <p className={`mt-4 text-[11px] font-semibold uppercase tracking-[0.1em] ${c.tone.text}`}>{c.label}</p>
-                <h3 className="mt-2 text-[16px] font-medium leading-snug text-[#111827] dark:text-white">{c.title}</h3>
+                <p className={`text-center text-[11px] font-semibold uppercase tracking-[0.1em] ${c.tone.text}`}>{c.label}</p>
+                <h3 className="mt-2 text-center text-[16px] font-medium leading-snug text-[#111827] dark:text-white">{c.title}</h3>
                 <p className="mt-3 text-[13px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
                 <ul className="mt-5 space-y-2">
                   {c.bullets.map((b) => (
