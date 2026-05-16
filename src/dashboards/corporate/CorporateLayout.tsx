@@ -11,7 +11,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { getTenantSidebarStyles } from "@/lib/tenantSidebar";
 
 const baseNav = [
   { label: "Overview",     icon: Home,           href: "/corporate/overview" },
@@ -58,50 +57,65 @@ const CorporateLayoutInner = () => {
   const initials = user?.email?.slice(0, 2).toUpperCase() || "U";
   const handleSignOut = async () => { await signOut(); navigate("/login"); };
 
-  const s = getTenantSidebarStyles(tenant.brand_color);
-
+  // Fixed neutral sidebar — brand color is only used for active item, logo bg, badges, buttons.
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} ${s.asideClass}`}
-        style={s.aside}
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} bg-[#1F2937] dark:bg-[#111827] text-white`}
       >
-        <div className={`flex h-14 items-center gap-2 border-b px-4 ${s.divider}`}>
+        <div className="flex h-14 items-center gap-2 border-b border-white/10 px-4">
           {tenant.logo_url ? (
-            <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover bg-white/10" />
+            <img
+              src={tenant.logo_url}
+              alt={tenant.name}
+              className="h-8 w-8 rounded-lg object-cover"
+              style={{ backgroundColor: tenant.brand_color || undefined }}
+            />
           ) : (
-            <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${s.logoFallback}`}>
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white"
+              style={{ backgroundColor: tenant.brand_color || "hsl(var(--primary))" }}
+            >
               {tenant.name.slice(0, 2).toUpperCase()}
             </div>
           )}
           <div className="flex min-w-0 flex-col">
-            <span className={`truncate text-sm font-bold ${s.brandName}`}>{tenant.name}</span>
-            <span className={`text-[10px] uppercase tracking-wider ${s.brandRole}`}>Corporate Admin</span>
+            <span className="truncate text-sm font-bold text-white">{tenant.name}</span>
+            <span className="text-[10px] uppercase tracking-wider text-white/60">Corporate Admin</span>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setOpen(false)}>
-            <X className={`h-5 w-5 ${s.closeIcon}`} />
+            <X className="h-5 w-5 text-white/80" />
           </button>
         </div>
         <nav className="flex flex-col gap-1 p-3">
-          <p className={`mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest ${s.sectionLabel}`}>Workspace</p>
+          <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-white/60">Workspace</p>
           {baseNav.filter((i) => !i.flag || tenant.feature_flags?.[i.flag]).map((item) => {
             const active = location.pathname === item.href;
             return (
-              <Link key={item.href} to={item.href} onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? s.navActive : s.navInactive}`}>
+              <Link
+                key={item.href}
+                to={item.href}
+                onClick={() => setOpen(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? "text-white shadow-inner"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                }`}
+                style={active ? { backgroundColor: tenant.brand_color || "hsl(var(--primary))" } : undefined}
+              >
                 <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             );
           })}
-          <div className={`my-3 border-t ${s.divider}`} />
-          <Link to="#" className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${s.footerLink}`}>
+          <div className="my-3 border-t border-white/10" />
+          <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white">
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
         </nav>
-        <div className={`absolute bottom-0 left-0 right-0 border-t p-3 ${s.divider}`}>
-          <button onClick={handleSignOut} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm ${s.signOut}`}>
+        <div className="absolute bottom-0 left-0 right-0 border-t border-white/10 p-3">
+          <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white hover:bg-white/15">
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
         </div>
