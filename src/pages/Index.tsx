@@ -338,6 +338,65 @@ const Index = () => {
                 </div>
               </div>
             </div>
+          ) : activeTab === "Live Classes" ? (
+            <div
+              className="mt-10 overflow-hidden rounded-xl border border-[#1E2E28] bg-[#080D0B]"
+              style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
+            >
+              <div className="grid md:grid-cols-[220px_1fr]">
+                {/* Sidebar */}
+                <aside className="border-r border-[#1E2E28] bg-[#00C896] p-4">
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B]">Workspace</p>
+                  <nav className="space-y-1 text-sm">
+                    {[
+                      { label: "Overview", active: false },
+                      { label: "Cohorts", active: false },
+                      { label: "Trainees", active: false },
+                      { label: "Users", active: false },
+                      { label: "Courses", active: false },
+                      { label: "Live Classes", active: true },
+                      { label: "Reports", active: false },
+                      { label: "Settings", active: false },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className={`rounded-md px-3 py-2 ${item.active ? "bg-[#064E3B] text-white font-semibold" : "text-[#064E3B]"}`}
+                      >
+                        {item.label}
+                      </div>
+                    ))}
+                  </nav>
+                </aside>
+
+                {/* Main */}
+                <div className="p-6">
+                  <div className="mb-6 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-[#F9FAFB]">Live Classes</h3>
+                      <p className="mt-1 text-sm text-[#9CA3AF]">Schedule live sessions, assign trainees and track attendance.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="hidden rounded-md border border-[#1E2E28] sm:flex">
+                        <span className="px-3 py-1.5 text-xs font-semibold text-[#F9FAFB] bg-[#1E2E28]">List</span>
+                        <span className="px-3 py-1.5 text-xs font-semibold text-[#9CA3AF]">Week</span>
+                      </div>
+                      <button className="rounded-md bg-[#00C896] px-4 py-2 text-sm font-semibold text-[#080D0B] hover:bg-[#00B085]">
+                        + New session
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="rounded-lg border border-[#1E2E28] px-5 py-5 text-sm text-[#9CA3AF]">
+                      No upcoming sessions.
+                    </div>
+                    <div className="rounded-lg border border-[#1E2E28] px-5 py-5 text-sm text-[#9CA3AF]">
+                      No past sessions.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : (
             <div
               className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#0c1815] p-6"
