@@ -40,11 +40,13 @@ export const WorkspaceSection = () => {
     if (file.size > 2 * 1024 * 1024) { toast({ title: "Max 2 MB", variant: "destructive" }); return; }
     setUploading(true);
     const ext = (file.name.split(".").pop() || "png").toLowerCase();
-    const path = `tenants/${tenant.id}/logo-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("site-assets").upload(path, file, { upsert: true });
+    const path = `${tenant.id}/logo-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from("tenant-assets").upload(path, file, { upsert: true });
     if (upErr) { setUploading(false); toast({ title: "Upload failed", description: upErr.message, variant: "destructive" }); return; }
-    const { data: pub } = supabase.storage.from("site-assets").getPublicUrl(path);
-    const { error } = await supabase.from("tenants").update({ logo_url: pub.publicUrl }).eq("id", tenant.id);
+    const { data: signed } = await supabase.storage.from("tenant-assets").createSignedUrl(path, 60 * 60 * 24 * 365);
+    const logoUrl = signed?.signedUrl;
+    if (!logoUrl) { setUploading(false); toast({ title: "Could not sign URL", variant: "destructive" }); return; }
+    const { error } = await supabase.from("tenants").update({ logo_url: logoUrl }).eq("id", tenant.id);
     setUploading(false);
     if (error) { toast({ title: "Failed", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Logo updated" });
