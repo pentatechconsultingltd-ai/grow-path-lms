@@ -60,7 +60,7 @@ const Navbar = () => {
   const dashboardPath = userRole === "instructor" ? "/instructor/dashboard" : userRole === "super_admin" ? "/admin/dashboard" : userRole === "tenant_admin" ? "/tenant/dashboard" : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-50 gradient-dark">
+    <header className="sticky top-0 z-50 bg-[hsl(var(--teal))] text-[hsl(var(--teal-foreground))]">
       <div className="container flex h-16 items-center justify-between lg:h-[72px]">
         <Link to="/" className="flex items-center gap-2.5 font-bold text-lg text-primary-foreground">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
