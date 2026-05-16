@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,7 @@ const statusFor = (c: Cohort): { label: string; variant: "default" | "secondary"
 const CorporateCohorts = () => {
   const { tenant } = useTenant();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [loading, setLoading] = useState(true);
   const [showArchived, setShowArchived] = useState(false);
@@ -234,11 +235,21 @@ const CorporateCohorts = () => {
                   {visible.map((c) => {
                     const s = statusFor(c);
                     return (
-                      <TableRow key={c.id}>
+                      <TableRow
+                        key={c.id}
+                        onClick={() => navigate(`/corporate/cohorts/${c.id}`)}
+                        className="cursor-pointer hover:bg-muted/50"
+                      >
                         <TableCell>
-                          <Link to={`/corporate/cohorts/${c.id}`} className="font-medium text-primary hover:underline">{toTitleCase(c.name)}</Link>
+                          <Link
+                            to={`/corporate/cohorts/${c.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-medium capitalize text-primary hover:underline"
+                          >
+                            {toTitleCase(c.name)}
+                          </Link>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{c.department ? toTitleCase(c.department) : "—"}</TableCell>
+                        <TableCell className="capitalize text-muted-foreground">{c.department ? toTitleCase(c.department) : "—"}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           <div className="flex items-center gap-1"><Calendar className="h-3 w-3" />{c.start_date}</div>
                         </TableCell>
