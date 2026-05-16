@@ -196,24 +196,67 @@ const CorporateOverview = () => {
         <p className="text-sm text-muted-foreground">Tenant-scoped metrics for {tenant?.slug}.cloudproject.click</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map((c) => (
-          <Card key={c.label}>
-            <CardContent className="p-5">
-              <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-                <c.icon className="h-3.5 w-3.5" /> {c.label}
-              </div>
-              {loading || c.value == null ? (
-                <Skeleton className="h-8 w-20" />
-              ) : c.value === 0 && c.to ? (
-                <Link to={c.to} className="text-sm font-medium text-primary hover:underline">{c.empty} →</Link>
-              ) : (
-                <p className="text-2xl font-bold">{c.value}</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <TooltipProvider delayDuration={150}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {cards.map((c) => (
+            <Card key={c.label}>
+              <CardContent className="p-5">
+                <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                  <c.icon className="h-3.5 w-3.5" /> <span className="flex-1">{c.label}</span>
+                  {c.tip && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" aria-label={`About ${c.label}`} className="text-muted-foreground/70 hover:text-foreground">
+                          <Info className="h-3.5 w-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[220px] text-xs leading-snug">{c.tip}</TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
+                {loading || c.value == null ? (
+                  <Skeleton className="h-8 w-20" />
+                ) : c.value === 0 && c.to ? (
+                  <Link to={c.to} className="text-sm font-medium text-primary hover:underline">{c.empty} →</Link>
+                ) : (
+                  <p className="text-2xl font-bold">{c.value}</p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </TooltipProvider>
+
+      {showChecklist && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CheckCircle2 className="h-4 w-4 text-primary" /> Get started
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">A few quick steps to set up your workspace.</p>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {checklist.map((s) => (
+                <li key={s.label}>
+                  <Link
+                    to={s.to}
+                    className={`flex items-center justify-between rounded-md border p-3 text-sm hover:bg-muted ${s.done ? "opacity-60" : ""}`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${s.done ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/30"}`}>
+                        {s.done && <CheckCircle2 className="h-3 w-3" />}
+                      </span>
+                      <span className={s.done ? "line-through" : "font-medium"}>{s.label}</span>
+                    </span>
+                    {!s.done && <ArrowRight className="h-4 w-4 text-muted-foreground" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
