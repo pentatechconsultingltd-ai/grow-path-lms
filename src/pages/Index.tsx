@@ -138,7 +138,7 @@ const Index = () => {
 
             <div className="mt-12">
               <p className="text-xs font-medium uppercase tracking-[0.1em] text-[#6B7280]">
-                Trusted by 300,000+ users in Africa's leading companies
+                Deliver content · Track progress · Manage access
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
                 {PARTNER_LOGOS.map((logo) => (
