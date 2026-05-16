@@ -94,7 +94,7 @@ const TenantAdminLayout = () => {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1 p-3">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             Workspace
           </p>
@@ -115,13 +115,12 @@ const TenantAdminLayout = () => {
               </Link>
             );
           })}
-          <div className="my-3 border-t border-border" />
+        </nav>
+
+        <div className="mt-auto border-t border-border p-3 space-y-1">
           <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
-        </nav>
-
-        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-3">
           <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10">
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
