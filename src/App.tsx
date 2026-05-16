@@ -82,6 +82,7 @@ const CorporateUsers         = lazy(() => import("./dashboards/corporate/pages/C
 const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/CorporateCourses"));
 const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
 const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
+const CorporateBilling       = lazy(() => import("./dashboards/corporate/pages/CorporateBilling"));
 
 const NgoLayout              = lazy(() => import("./dashboards/ngo/NgoLayout"));
 const NgoOverview            = lazy(() => import("./dashboards/ngo/pages/NgoOverview"));
@@ -384,6 +385,7 @@ const App = () => {
             <Route path="/corporate/courses"         element={<CorporateCourses />} />
             <Route path="/corporate/reports"         element={<CorporateReports />} />
             <Route path="/corporate/live-classes"    element={<CorporateLiveClasses />} />
+            <Route path="/corporate/billing"         element={<CorporateBilling />} />
             <Route path="/corporate/settings"        element={<CorporateSettings />} />
           </Route>
 
