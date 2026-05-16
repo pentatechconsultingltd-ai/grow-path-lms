@@ -73,7 +73,7 @@ const TenantAdminLayout = () => {
     <div className="flex h-screen overflow-hidden bg-muted/30">
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
 
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col transform border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-14 items-center gap-2 border-b border-border px-4">
           {tenant.logo_url ? (
             <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover" />
@@ -94,7 +94,7 @@ const TenantAdminLayout = () => {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1 p-3">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             Workspace
           </p>
@@ -115,13 +115,12 @@ const TenantAdminLayout = () => {
               </Link>
             );
           })}
-          <div className="my-3 border-t border-border" />
+        </nav>
+
+        <div className="mt-auto border-t border-border p-3 space-y-1">
           <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
-        </nav>
-
-        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-3">
           <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10">
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
