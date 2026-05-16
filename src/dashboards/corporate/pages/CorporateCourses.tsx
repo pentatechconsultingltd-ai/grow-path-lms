@@ -38,6 +38,8 @@ const CorporateCourses = () => {
   const [completionByCourse, setCompletionByCourse] = useState<Map<string, number>>(new Map());
   const [mandatoryCourses, setMandatoryCourses] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [platformPage, setPlatformPage] = useState(1);
+  const [oursPage, setOursPage] = useState(1);
 
   // Create-course sheet
   const [createOpen, setCreateOpen] = useState(false);
@@ -155,7 +157,7 @@ const CorporateCourses = () => {
             <h3 className="font-medium leading-tight">{c.title}</h3>
             <Badge variant="outline" className="shrink-0">{c.category}</Badge>
           </div>
-          <p className="line-clamp-2 text-xs text-muted-foreground">{c.description || "No description"}</p>
+          <p className="line-clamp-2 text-xs text-muted-foreground">{stripHtml(c.description) || "No description"}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Clock className="h-3 w-3" /> {c.level}
           </div>
