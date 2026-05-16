@@ -99,7 +99,7 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1 p-3">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             Main
           </p>
