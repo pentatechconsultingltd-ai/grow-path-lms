@@ -60,42 +60,45 @@ const CorporateLayoutInner = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} text-white`}
+        style={{ backgroundColor: tenant.brand_color || "hsl(var(--primary))" }}
+      >
+        <div className="flex h-14 items-center gap-2 border-b border-white/15 px-4">
           {tenant.logo_url ? (
-            <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover" />
+            <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover bg-white/10" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: tenant.brand_color }}>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-xs font-bold text-white">
               {tenant.name.slice(0, 2).toUpperCase()}
             </div>
           )}
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-bold text-foreground">{tenant.name}</span>
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Corporate Admin</span>
+            <span className="truncate text-sm font-bold text-white">{tenant.name}</span>
+            <span className="text-[10px] uppercase tracking-wider text-white/70">Corporate Admin</span>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setOpen(false)}>
-            <X className="h-5 w-5 text-muted-foreground" />
+            <X className="h-5 w-5 text-white/80" />
           </button>
         </div>
         <nav className="flex flex-col gap-1 p-3">
-          <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace</p>
+          <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-white/60">Workspace</p>
           {baseNav.filter((i) => !i.flag || tenant.feature_flags?.[i.flag]).map((item) => {
             const active = location.pathname === item.href;
             return (
               <Link key={item.href} to={item.href} onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-white text-foreground font-semibold shadow-sm" : "text-white/85 hover:bg-white/10 hover:text-white"}`}>
                 <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             );
           })}
-          <div className="my-3 border-t border-border" />
-          <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+          <div className="my-3 border-t border-white/15" />
+          <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white">
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
         </nav>
-        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-3">
-          <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10">
+        <div className="absolute bottom-0 left-0 right-0 border-t border-white/15 p-3">
+          <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white hover:bg-white/15">
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
         </div>
