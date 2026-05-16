@@ -8,56 +8,45 @@ interface PricingTiersProps {
   compact?: boolean;
 }
 
-const PricingTiers = ({ tiers, compact = false }: PricingTiersProps) => {
+const PricingTiers = ({ tiers }: PricingTiersProps) => {
   return (
-    <div className={`grid gap-5 md:grid-cols-3 ${compact ? "" : "md:gap-6"}`}>
-      {tiers.map((tier) => {
-        const isHighlight = tier.highlight;
-        return (
-          <div
-            key={tier.name}
-            className={`relative flex flex-col rounded-2xl border bg-card p-6 transition-all ${
-              isHighlight
-                ? "border-accent shadow-lg ring-1 ring-accent/40"
-                : "border-border hover:border-primary/30 hover:shadow-md"
-            }`}
-          >
-            {isHighlight && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-accent-foreground">
-                Recommended
+    <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-4">
+      {tiers.map((tier) => (
+        <div
+          key={tier.name}
+          className="relative flex flex-col rounded-2xl border border-white/5 bg-[#0b1120] p-6 text-slate-100 shadow-sm"
+        >
+          <h3 className="text-center text-base font-medium text-slate-200">{tier.name}</h3>
+
+          <div className="mt-6 mb-6 text-center">
+            <div className="flex items-baseline justify-center gap-1">
+              <span className="text-4xl font-semibold tracking-tight text-white">
+                {tier.price}
               </span>
-            )}
-            <div className="mb-4">
-              <h3 className="text-lg font-bold text-foreground">{tier.name}</h3>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className={`text-3xl font-bold ${isHighlight ? "text-accent" : "text-primary"}`}>
-                  {tier.price}
-                </span>
-                {tier.priceSuffix && (
-                  <span className="text-sm text-muted-foreground">{tier.priceSuffix}</span>
-                )}
-              </div>
+              {tier.priceSuffix && (
+                <span className="text-base text-slate-400">{tier.priceSuffix}</span>
+              )}
             </div>
-
-            <ul className="mb-6 flex-1 space-y-2.5">
-              {tier.features.map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm text-foreground/80">
-                  <Check className={`mt-0.5 h-4 w-4 shrink-0 ${isHighlight ? "text-accent" : "text-primary"}`} />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Button
-              asChild
-              variant={isHighlight ? "default" : "outline"}
-              className={isHighlight ? "bg-accent text-accent-foreground hover:bg-accent/90" : ""}
-            >
-              <Link to={tier.cta.to}>{tier.cta.label}</Link>
-            </Button>
           </div>
-        );
-      })}
+
+          <ul className="mb-6 flex-1 space-y-3">
+            {tier.features.map((f) => (
+              <li key={f} className="flex items-start gap-2 text-sm text-slate-300">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={3} />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+
+          <Button
+            asChild
+            variant="outline"
+            className="mt-auto border-white/10 bg-transparent text-slate-100 hover:bg-white/5 hover:text-white"
+          >
+            <Link to={tier.cta.to}>{tier.cta.label}</Link>
+          </Button>
+        </div>
+      ))}
     </div>
   );
 };

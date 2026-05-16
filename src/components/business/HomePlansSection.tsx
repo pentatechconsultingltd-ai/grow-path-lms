@@ -14,54 +14,42 @@ const HomePlansSection = () => {
   const tiers = plansByAudience[active] ?? current.tiers;
 
   return (
-    <section id="plans" className="py-16 md:py-20">
+    <section id="plans" className="bg-[#02040a] py-16 md:py-24 text-slate-100">
       <div className="container">
-        <div className="mb-8 text-center">
-          <p className="section-label mb-2">Plans for every audience</p>
-          <h2 className="text-3xl font-bold md:text-4xl">Choose your path</h2>
-          <p className="mt-3 text-muted-foreground max-w-xl mx-auto text-sm">
-            Whether you run a campus, NGO, company or learn solo — we have a plan that fits.
-          </p>
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold text-white md:text-3xl">Plans</h2>
         </div>
 
         {/* Tabs */}
-        <div className="mb-8 flex flex-wrap justify-center gap-2">
+        <div className="mb-8 flex flex-wrap gap-2">
           {audienceList.map((a) => {
-            const TabIcon = a.icon;
             const isActive = a.key === active;
             return (
               <button
                 key={a.key}
                 onClick={() => setActive(a.key)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
                   isActive
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                    : "border-border bg-card text-foreground/70 hover:border-primary/30 hover:text-foreground"
+                    ? "border-white/20 bg-white/10 text-white"
+                    : "border-white/10 bg-transparent text-slate-400 hover:text-white"
                 }`}
               >
-                <TabIcon className="h-4 w-4" />
                 {a.shortLabel}
               </button>
             );
           })}
         </div>
 
-        {/* Audience summary */}
-        <div className="mx-auto mb-8 max-w-3xl rounded-2xl border bg-card p-5 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent-foreground">
-            <Icon className="h-5 w-5" />
-          </div>
-          <p className="text-sm font-semibold">{current.label}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{current.description}</p>
-        </div>
-
         {/* Tiers */}
-        <div className="mx-auto max-w-5xl">
-          <PricingTiers tiers={tiers} />
-        </div>
+        <PricingTiers tiers={tiers} />
 
-        <div className="mt-10 text-center">
-          <Button variant="outline" size="lg" asChild>
+        <div className="mt-10">
+          <Button
+            variant="outline"
+            size="lg"
+            asChild
+            className="border-white/10 bg-transparent text-slate-100 hover:bg-white/5 hover:text-white"
+          >
             <Link to={current.path}>
               See full {current.shortLabel} plan <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
