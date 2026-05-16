@@ -63,7 +63,7 @@ const CorporateLayoutInner = () => {
     <div className="flex h-screen overflow-hidden bg-muted/30">
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} bg-[#1F2937] dark:bg-[#111827] text-white`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col transform transition-transform duration-200 lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} bg-[#1F2937] dark:bg-[#111827] text-white`}
       >
         <div className="flex h-14 items-center gap-2 border-b border-white/10 px-4">
           {tenant.logo_url ? (
