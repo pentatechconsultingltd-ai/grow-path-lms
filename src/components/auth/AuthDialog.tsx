@@ -98,7 +98,7 @@ const AuthDialog = () => {
               className="mx-auto mb-3 h-14 w-auto object-contain"
             />
           ) : (
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl gradient-primary">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md gradient-primary">
               <GraduationCap className="h-6 w-6 text-primary-foreground" />
             </div>
           )}

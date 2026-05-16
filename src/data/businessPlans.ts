@@ -200,7 +200,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     finalCtaLabel: "Request Demo",
     finalCtaTo: "/#contact",
     theme: {
-      heroGradient: "bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900",
+      heroGradient: "bg-primary
       accentText: "text-blue-600",
       accentBg: "bg-blue-600",
       accentSoft: "bg-blue-50",
@@ -296,7 +296,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     finalCtaLabel: "Start a Program",
     finalCtaTo: "/signup",
     theme: {
-      heroGradient: "bg-gradient-to-br from-emerald-800 via-green-700 to-teal-800",
+      heroGradient: "bg-primary
       accentText: "text-emerald-600",
       accentBg: "bg-emerald-600",
       accentSoft: "bg-emerald-50",
@@ -392,7 +392,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     finalCtaLabel: "Book a Demo",
     finalCtaTo: "/#contact",
     theme: {
-      heroGradient: "bg-gradient-to-br from-slate-900 via-zinc-900 to-neutral-900",
+      heroGradient: "bg-primary
       accentText: "text-amber-500",
       accentBg: "bg-amber-500",
       accentSoft: "bg-amber-50",
@@ -488,7 +488,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     finalCtaLabel: "Get Started",
     finalCtaTo: "/signup",
     theme: {
-      heroGradient: "bg-gradient-to-br from-purple-700 via-fuchsia-700 to-indigo-700",
+      heroGradient: "bg-primary
       accentText: "text-purple-600",
       accentBg: "bg-purple-600",
       accentSoft: "bg-purple-50",

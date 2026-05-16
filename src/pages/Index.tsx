@@ -270,7 +270,7 @@ const Index = () => {
               </Button>
 
               <Link to="/courses" className="group flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[hsl(var(--teal))] shadow-lg transition-transform group-hover:scale-110">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[hsl(var(--teal))]  transition-transform group-hover:scale-110">
                   <Play className="ml-0.5 h-4 w-4 fill-current" />
                 </span>
                 <span className="text-sm font-semibold">Watch how it works</span>
@@ -285,12 +285,12 @@ const Index = () => {
               alt="Student learning online with GrowPath"
               width={896}
               height={1024}
-              className="relative z-10 mx-auto w-full max-w-sm drop-shadow-2xl"
+              className="relative z-10 mx-auto w-full max-w-sm drop-"
             />
 
             {/* Floating: Assisted Students */}
-            <div className="absolute left-0 top-12 z-20 flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-xl text-foreground animate-fade-in">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-info/15 text-info">
+            <div className="absolute left-0 top-12 z-20 flex items-center gap-3 rounded-md bg-white p-3 pr-5  text-foreground animate-fade-in">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-info/15 text-info">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
@@ -300,8 +300,8 @@ const Index = () => {
             </div>
 
             {/* Floating: Congratulations */}
-            <div className="absolute right-0 top-1/2 z-20 flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-xl text-foreground animate-fade-in" style={{ animationDelay: "0.15s" }}>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--coral))]/15 text-[hsl(var(--coral))]">
+            <div className="absolute right-0 top-1/2 z-20 flex items-center gap-3 rounded-md bg-white p-3 pr-5  text-foreground animate-fade-in" style={{ animationDelay: "0.15s" }}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[hsl(var(--coral))]/15 text-[hsl(var(--coral))]">
                 <Mail className="h-5 w-5" />
               </div>
               <div>
@@ -311,7 +311,7 @@ const Index = () => {
             </div>
 
             {/* Floating: Live class card */}
-            <div className="absolute -bottom-4 left-2 z-20 w-60 rounded-2xl bg-white p-3 shadow-xl text-foreground animate-fade-in" style={{ animationDelay: "0.3s" }}>
+            <div className="absolute -bottom-4 left-2 z-20 w-60 rounded-md bg-white p-3  text-foreground animate-fade-in" style={{ animationDelay: "0.3s" }}>
               <div className="flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[hsl(var(--brand-primary))]/15 text-[hsl(var(--brand-primary))] text-xs font-bold">
                   UX
@@ -327,7 +327,7 @@ const Index = () => {
             </div>
 
             {/* Floating: small badge */}
-            <div className="absolute right-2 top-2 z-20 flex h-12 w-12 items-center justify-center rounded-2xl bg-[hsl(var(--coral))] text-white shadow-xl">
+            <div className="absolute right-2 top-2 z-20 flex h-12 w-12 items-center justify-center rounded-md bg-[hsl(var(--coral))] text-white ">
               <Award className="h-5 w-5" />
             </div>
           </div>
@@ -393,9 +393,9 @@ const Index = () => {
               return (
                 <div
                   key={i}
-                  className="relative rounded-2xl border bg-card p-6 pt-12 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                  className="relative rounded-md border bg-card p-6 pt-12 text-center  transition-all hover:-translate-y-1 hover:"
                 >
-                  <div className={`absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full shadow-lg ${toneClass}`}>
+                  <div className={`absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full  ${toneClass}`}>
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="mt-2 text-lg font-bold">{f.title}</h3>
@@ -425,7 +425,7 @@ const Index = () => {
           {loadingCourses ? (
             <div className="flex justify-center py-12"><PageLoading /></div>
           ) : featuredCourses.length === 0 ? (
-            <div className="rounded-2xl border bg-card py-12 text-center text-sm text-muted-foreground">
+            <div className="rounded-md border bg-card py-12 text-center text-sm text-muted-foreground">
               No published courses yet — check back soon.
             </div>
           ) : (
@@ -450,8 +450,8 @@ const Index = () => {
           </div>
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-            <Link to="/instructor/dashboard" onClick={handleInstructorClick} className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--brand-primary))] to-[hsl(var(--brand-primary-dark))]" />
+            <Link to="/instructor/dashboard" onClick={handleInstructorClick} className="group relative aspect-[4/3] overflow-hidden rounded-md ">
+              <div className="absolute inset-0 bg-primary />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <p className="text-lg font-bold tracking-wide">FOR INSTRUCTORS</p>
@@ -461,12 +461,12 @@ const Index = () => {
               </div>
             </Link>
 
-            <Link to="/trainee/dashboard" onClick={handleTraineeClick} className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--teal))] to-[hsl(162,70%,28%)]" />
+            <Link to="/trainee/dashboard" onClick={handleTraineeClick} className="group relative aspect-[4/3] overflow-hidden rounded-md ">
+              <div className="absolute inset-0 bg-primary />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <p className="text-lg font-bold tracking-wide">FOR TRAINEES</p>
-                <span className="mt-4 rounded-full bg-white px-6 py-2 text-sm font-semibold text-[hsl(var(--teal))] shadow-md">
+                <span className="mt-4 rounded-full bg-white px-6 py-2 text-sm font-semibold text-[hsl(var(--teal))] ">
                   Welcome Trainer
                 </span>
               </div>
@@ -522,9 +522,9 @@ const Index = () => {
                 <Link
                   key={a.label}
                   to={a.to}
-                  className="group flex flex-col rounded-2xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:shadow-lg"
+                  className="group flex flex-col rounded-md border bg-card p-6 transition-all hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:"
                 >
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${accent}`}>
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-md ${accent}`}>
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="mt-4 text-lg font-bold">{a.label}</h3>
@@ -552,8 +552,8 @@ const Index = () => {
 
           <div className="grid gap-6 md:grid-cols-2">
             {/* Student card */}
-            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:shadow-lg">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--brand-primary-light))]">
+            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-md bg-[hsl(var(--brand-primary-light))]">
                 <GraduationCap className="h-7 w-7 text-[hsl(var(--brand-primary))]" />
               </div>
               <h3 className="text-2xl font-bold">I'm a Student</h3>
@@ -578,8 +578,8 @@ const Index = () => {
             </div>
 
             {/* Instructor card */}
-            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:shadow-lg">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--teal))]/15">
+            <div className="relative overflow-hidden rounded-3xl border bg-card p-8 transition hover:">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-md bg-[hsl(var(--teal))]/15">
                 <Briefcase className="h-7 w-7 text-[hsl(var(--teal))]" />
               </div>
               <h3 className="text-2xl font-bold">I'm an Instructor</h3>
@@ -619,7 +619,7 @@ const Index = () => {
 
           <div className="grid gap-6 md:grid-cols-3">
             {testimonials.map((t, i) => (
-              <div key={i} className="relative rounded-2xl border bg-card p-6 shadow-sm">
+              <div key={i} className="relative rounded-md border bg-card p-6 ">
                 <div className="mb-3 flex gap-0.5 text-accent">
                   {Array.from({ length: t.rating }).map((_, k) => (
                     <Star key={k} className="h-4 w-4 fill-current" />
@@ -651,11 +651,11 @@ const Index = () => {
 
           <div className="grid gap-6 md:grid-cols-3">
             {news.map((n) => (
-              <article key={n.id} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
+              <article key={n.id} className="group flex flex-col overflow-hidden rounded-md border bg-card transition-all hover:-translate-y-1 hover:">
                 {n.cover_image_url ? (
                   <img src={n.cover_image_url} alt={n.title} loading="lazy" className="aspect-video w-full object-cover" />
                 ) : (
-                  <div className="aspect-video bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30" />
+                  <div className="aspect-video bg-primary />
                 )}
                 <div className="flex flex-1 flex-col p-5">
                   <span className="self-start rounded-full bg-[hsl(var(--teal))] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">

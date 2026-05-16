@@ -154,7 +154,7 @@ const NewsList = () => {
           {loading ? (
             <div className="grid gap-6 md:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="overflow-hidden rounded-2xl border bg-card">
+                <div key={i} className="overflow-hidden rounded-md border bg-card">
                   <div className="aspect-video animate-pulse bg-muted" />
                   <div className="space-y-3 p-5">
                     <div className="h-4 w-20 animate-pulse rounded bg-muted" />
@@ -165,7 +165,7 @@ const NewsList = () => {
               ))}
             </div>
           ) : posts.length === 0 ? (
-            <div className="rounded-2xl border bg-card py-16 text-center">
+            <div className="rounded-md border bg-card py-16 text-center">
               <p className="text-base font-semibold">No articles found</p>
               <p className="mt-1 text-sm text-muted-foreground">Try a different search or tag.</p>
               {(search || tag) && (
@@ -180,12 +180,12 @@ const NewsList = () => {
                 {posts.map((n) => (
                   <article
                     key={n.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg"
+                    className="group flex flex-col overflow-hidden rounded-md border bg-card transition-all hover:-translate-y-1 hover:"
                   >
                     {n.cover_image_url ? (
                       <img src={n.cover_image_url} alt={n.title} loading="lazy" className="aspect-video w-full object-cover" />
                     ) : (
-                      <div className="aspect-video bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30" />
+                      <div className="aspect-video bg-primary />
                     )}
                     <div className="flex flex-1 flex-col p-5">
                       <Badge className="self-start bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]">{n.tag}</Badge>

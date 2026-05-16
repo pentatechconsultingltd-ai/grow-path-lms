@@ -56,7 +56,7 @@ const CourseGrid = ({ enrollments, progressMap }: CourseGridProps) => {
       </div>
 
       {enrollments.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-8 text-center">
+        <div className="rounded-md border border-border bg-card p-8 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
           <p className="font-medium text-foreground">No courses yet</p>
           <p className="text-sm text-muted-foreground mt-1">Browse our catalog to find your first course</p>
@@ -74,7 +74,7 @@ const CourseGrid = ({ enrollments, progressMap }: CourseGridProps) => {
                 to={`/course/${enrollment.course_id}/learn`}
                 className="group"
               >
-                <Card className="overflow-hidden border border-border hover:shadow-lg transition-all hover:border-primary/30 h-full">
+                <Card className="overflow-hidden border border-border hover: transition-all hover:border-primary/30 h-full">
                   {/* Thumbnail */}
                   <div className="relative aspect-[4/3] bg-muted overflow-hidden">
                     {enrollment.courses.thumbnail_url ? (

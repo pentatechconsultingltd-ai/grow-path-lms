@@ -101,7 +101,7 @@ const Courses = () => {
       <CategoriesNavbar active={category} onSelect={setCategory} />
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-blue-50 to-green-50 dark:from-muted/30 dark:to-muted/10 py-10 md:py-14">
+      <div className="bg-primary dark:from-muted/30 dark:to-muted/10 py-10 md:py-14">
         <div className="container">
           <h1 className="text-2xl font-bold md:text-3xl text-foreground">
             Explore Our Course Library

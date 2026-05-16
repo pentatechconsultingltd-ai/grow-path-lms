@@ -151,7 +151,7 @@ const InstructorDashboard = () => {
                   <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
                   <p className="mt-1 text-2xl font-bold">{stat.value}</p>
                 </div>
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.bg}`}>
+                <div className={`flex h-11 w-11 items-center justify-center rounded-md ${stat.bg}`}>
                   <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
                 </div>
               </div>

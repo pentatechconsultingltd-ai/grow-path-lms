@@ -38,10 +38,10 @@ const CourseCard = ({ course }: CourseCardProps) => {
       <HoverCardTrigger asChild>
     <Link
       to={`/courses/${course.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:shadow-xl"
+      className="group relative flex flex-col overflow-hidden rounded-md border border-border/60 bg-card  transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary/5 via-muted to-accent/10">
+      <div className="relative aspect-[16/10] overflow-hidden bg-primary
         {course.thumbnail ? (
           <img
             src={course.thumbnail}
@@ -51,7 +51,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+            <div className="flex h-14 w-14 items-center justify-center rounded-md bg-primary/15 text-primary">
               <BookOpen className="h-7 w-7" />
             </div>
             <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground line-clamp-2">
@@ -61,16 +61,16 @@ const CourseCard = ({ course }: CourseCardProps) => {
         )}
 
         {/* Subtle dark overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="absolute inset-0 bg-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
         {/* Top-left: category pill */}
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-sm backdrop-blur dark:bg-slate-900/80 dark:text-white">
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground  backdrop-blur dark:bg-slate-900/80 dark:text-white">
           {course.category}
         </span>
 
         {/* Top-right: certificate */}
         {course.hasCertificate && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[hsl(var(--teal))] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[hsl(var(--teal))] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white ">
             <Award className="h-3 w-3" />
             Cert
           </span>
@@ -78,14 +78,14 @@ const CourseCard = ({ course }: CourseCardProps) => {
 
         {/* Hover Play CTA */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-[hsl(var(--teal))] shadow-xl ring-4 ring-white/30">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-[hsl(var(--teal))]  ring-4 ring-white/30">
             <PlayCircle className="h-8 w-8" />
           </div>
         </div>
 
         {/* Bottom-left: instructor avatar bubble */}
-        <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/95 py-1 pl-1 pr-3 shadow-sm backdrop-blur dark:bg-slate-900/80">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[hsl(var(--teal))] to-[hsl(var(--brand-primary))] text-[10px] font-bold text-white">
+        <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/95 py-1 pl-1 pr-3  backdrop-blur dark:bg-slate-900/80">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
             {course.instructor?.charAt(0).toUpperCase() || "G"}
           </span>
           <span className="max-w-[120px] truncate text-[11px] font-medium text-foreground dark:text-white">

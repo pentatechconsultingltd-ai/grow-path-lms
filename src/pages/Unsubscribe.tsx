@@ -40,10 +40,10 @@ const Unsubscribe = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-b from-background to-muted/30">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-primary
       <Card className="max-w-md w-full">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-primary/10">
             {state === "loading" || state === "submitting" ? <Loader2 className="h-6 w-6 text-primary animate-spin" />
               : state === "done" || state === "already" ? <CheckCircle2 className="h-6 w-6 text-primary" />
               : state === "valid" ? <MailX className="h-6 w-6 text-primary" />

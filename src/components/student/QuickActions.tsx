@@ -31,7 +31,7 @@ const QuickActions = () => (
       <Link
         key={a.label}
         to={a.href}
-        className={`group rounded-xl p-5 transition-all hover:shadow-md ${
+        className={`group rounded-md p-5 transition-all hover: ${
           i === 0
             ? "gradient-hero text-primary-foreground"
             : "bg-card border border-border hover:border-primary/30"

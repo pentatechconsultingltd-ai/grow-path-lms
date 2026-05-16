@@ -36,7 +36,7 @@ const StudentSidebar = () => {
     <>
       {/* Mobile toggle */}
       <button
-        className="fixed top-4 left-4 z-50 lg:hidden rounded-lg bg-card p-2 shadow-md border border-border"
+        className="fixed top-4 left-4 z-50 lg:hidden rounded-lg bg-card p-2  border border-border"
         onClick={() => setOpen(!open)}
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

@@ -284,7 +284,7 @@ const StudentProfile = () => {
                     </div>
                     <div className="w-full h-2 rounded-full bg-muted overflow-hidden mb-4">
                       <div
-                        className="h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500 ease-out"
+                        className="h-full bg-primary transition-all duration-500 ease-out"
                         style={{ width: `${livePct}%` }}
                       />
                     </div>
@@ -357,21 +357,21 @@ const StudentProfile = () => {
             {/* Wallet tab */}
             <TabsContent value="wallet" className="space-y-4">
               <div className="grid gap-4 md:grid-cols-3">
-                <Card className="p-5 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border-emerald-500/20">
+                <Card className="p-5 bg-primary border-emerald-500/20">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase tracking-wide font-semibold">
                     <Wallet className="h-3.5 w-3.5" /> Wallet Balance
                   </div>
                   <p className="mt-2 text-3xl font-bold text-foreground">${walletBalance.toFixed(2)}</p>
                   <p className="text-xs text-muted-foreground mt-1">Available credit</p>
                 </Card>
-                <Card className="p-5 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
+                <Card className="p-5 bg-primary border-amber-500/20">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase tracking-wide font-semibold">
                     <Sparkles className="h-3.5 w-3.5" /> Reward Points
                   </div>
                   <p className="mt-2 text-3xl font-bold text-foreground">{rewardPoints}</p>
                   <p className="text-xs text-muted-foreground mt-1">Redeem for discounts</p>
                 </Card>
-                <Card className="p-5 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+                <Card className="p-5 bg-primary border-blue-500/20">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase tracking-wide font-semibold">
                     <CreditCard className="h-3.5 w-3.5" /> Lifetime Spend
                   </div>
