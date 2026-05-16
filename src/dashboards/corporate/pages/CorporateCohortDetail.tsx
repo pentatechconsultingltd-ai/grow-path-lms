@@ -10,6 +10,7 @@ import { ArrowLeft, Archive, FileDown, AlertTriangle, Calendar } from "@/compone
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { toast } from "@/hooks/use-toast";
+import { toTitleCase } from "@/lib/titleCase";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
