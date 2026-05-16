@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Badge } from "@/components/ui/badge";
 import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { getTenantSidebarStyles } from "@/lib/tenantSidebar";
 
 const baseNav = [
   { label: "Overview",     icon: Home,           href: "/corporate/overview" },
