@@ -71,7 +71,7 @@ const IndividualLayoutInner = () => {
           {tenant.logo_url ? (
             <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover bg-white/10" />
           ) : (
-            <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${s.logoFallback}`}>
+            <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${s.logoFallback}`} style={s.logoFallbackStyle}>
               {tenant.name.slice(0, 2).toUpperCase()}
             </div>
           )}
