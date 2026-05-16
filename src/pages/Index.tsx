@@ -110,7 +110,7 @@ const Index = () => {
       <section className="bg-[#080D0B]">
         <div className="mx-auto grid max-w-[1120px] items-center gap-16 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C3AED]">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">
               All-in-one learning platform
             </p>
             <h1 className="text-[32px] font-bold leading-[1.15] text-[#F9FAFB] md:text-[48px]">
@@ -125,7 +125,7 @@ const Index = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 onClick={handlePrimaryCTA}
-                className="rounded-md bg-[#7C3AED] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
               >
                 Book a demo
               </button>
@@ -165,7 +165,7 @@ const Index = () => {
               <div className="flex items-center gap-2 rounded-md bg-[#080D0B] px-3 py-1.5 text-xs text-[#9CA3AF]">
                 <MagnifyingGlass weight="regular" className="h-3 w-3" /> learnhub.app/courses
               </div>
-              <div className="h-6 w-6 rounded-full bg-[#7C3AED]/20" />
+              <div className="h-6 w-6 rounded-full bg-[#00C896]/20" />
             </div>
 
             <div className="mb-4 flex items-center gap-2">
@@ -173,7 +173,7 @@ const Index = () => {
                 <span
                   key={tag}
                   className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                    i === 0 ? "bg-[#7C3AED] text-white" : "bg-[#0c1815] text-[#9CA3AF]"
+                    i === 0 ? "bg-[#00C896] text-white" : "bg-[#0c1815] text-[#9CA3AF]"
                   }`}
                 >
                   {tag}
@@ -190,7 +190,7 @@ const Index = () => {
               ].map((c) => (
                 <div key={c.title} className="overflow-hidden rounded-md border border-[#1E2E28] bg-[#0c1815]">
                   <div className={`relative h-20 bg-gradient-to-br ${c.color}`}>
-                    <span className="absolute left-2 top-2 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#7C3AED]">
+                    <span className="absolute left-2 top-2 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#00C896]">
                       {c.tag}
                     </span>
                   </div>
@@ -198,7 +198,7 @@ const Index = () => {
                     <p className="text-xs font-semibold text-[#F9FAFB]">{c.title}</p>
                     <div className="mt-2 flex items-center justify-between text-[10px] text-[#6B7280]">
                       <span>Beginner</span>
-                      <span className="text-[#7C3AED]">Free</span>
+                      <span className="text-[#00C896]">Free</span>
                     </div>
                   </div>
                 </div>
@@ -207,7 +207,7 @@ const Index = () => {
 
             <div className="mt-4 flex items-center justify-between rounded-md bg-[#0c1815] p-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7C3AED]/15 text-xs font-bold text-[#7C3AED]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00C896]/15 text-xs font-bold text-[#00C896]">
                   A
                 </div>
                 <div>
@@ -215,7 +215,7 @@ const Index = () => {
                   <p className="text-[10px] text-[#6B7280]">Continue learning</p>
                 </div>
               </div>
-              <button className="rounded-md bg-[#7C3AED] px-3 py-1.5 text-[10px] font-semibold text-white">
+              <button className="rounded-md bg-[#00C896] px-3 py-1.5 text-[10px] font-semibold text-white">
                 Resume
               </button>
             </div>
@@ -246,7 +246,7 @@ const Index = () => {
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C3AED]">See LearnHub in action</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">See LearnHub in action</p>
             <h2 className="mt-4 text-[26px] font-bold text-[#111827] md:text-[36px]">
               Experience a full workforce learning platform
             </h2>
@@ -262,7 +262,7 @@ const Index = () => {
                 key={t}
                 onClick={() => setActiveTab(t)}
                 className={`rounded-md px-5 py-2 text-sm font-semibold transition-colors ${
-                  activeTab === t ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
+                  activeTab === t ? "bg-[#00C896] text-white" : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
                 }`}
               >
                 {t}
@@ -276,11 +276,11 @@ const Index = () => {
           >
             <div className="mb-4 flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-[#9CA3AF]">{activeTab} · Lesson 2</span>
-              <span className="rounded bg-[#7C3AED]/15 px-2 py-0.5 text-[11px] font-semibold text-[#7C3AED]">LIVE</span>
+              <span className="rounded bg-[#00C896]/15 px-2 py-0.5 text-[11px] font-semibold text-[#00C896]">LIVE</span>
             </div>
             <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
               <div className="rounded-md bg-[#1E2E28] p-6 text-[#F9FAFB]">
-                <p className="text-sm font-semibold text-[#7C3AED]">Note from instructor</p>
+                <p className="text-sm font-semibold text-[#00C896]">Note from instructor</p>
                 <p className="mt-3 text-lg font-semibold leading-snug">
                   Please reflect on circular saw safety procedures and rate your preparedness considering potential real
                   world challenges.
@@ -292,7 +292,7 @@ const Index = () => {
                   {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
                     <button
                       key={opt}
-                      className="rounded-md bg-[#7C3AED] py-3 text-xs font-semibold text-white hover:bg-[#6D28D9]"
+                      className="rounded-md bg-[#00C896] py-3 text-xs font-semibold text-white hover:bg-[#00B085]"
                     >
                       {opt}
                     </button>
@@ -307,7 +307,7 @@ const Index = () => {
       {/* SECTION 4 — OUTCOMES */}
       <section className="bg-[#F7F8F7] py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C3AED]">The LearnHub impact</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">The LearnHub impact</p>
           <h2 className="mt-4 max-w-3xl text-[26px] font-bold leading-tight text-[#111827] md:text-[36px]">
             LearnHub drives standout results for clients, lifting training impact and engagement.
           </h2>
@@ -317,7 +317,7 @@ const Index = () => {
               const Icon = o.icon;
               return (
                 <div key={o.label} className="rounded-lg border border-[#E5E7EB] bg-white p-7">
-                  <Icon weight="regular" className="h-6 w-6 text-[#7C3AED]" />
+                  <Icon weight="regular" className="h-6 w-6 text-[#00C896]" />
                   <p className="mt-5 text-[32px] font-bold leading-none text-[#111827]">{o.metric}</p>
                   <p className="mt-2 text-base font-semibold text-[#111827]">{o.label}</p>
                   <p className="mt-3 text-sm leading-6 text-[#6B7280]">{o.body}</p>
@@ -332,7 +332,7 @@ const Index = () => {
       <section className="bg-[#080D0B] py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C3AED]">Solutions</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Solutions</p>
             <h2 className="mt-4 text-[26px] font-bold text-[#F9FAFB] md:text-[36px]">
               Solutions for all learning purposes
             </h2>
@@ -347,7 +347,7 @@ const Index = () => {
               const Icon = s.icon;
               return (
                 <div key={s.title} className="rounded-[10px] border border-[#1E2E28] bg-[#111C18] p-7">
-                  <Icon weight="regular" className="h-7 w-7 text-[#7C3AED]" />
+                  <Icon weight="regular" className="h-7 w-7 text-[#00C896]" />
                   <h3 className="mt-5 text-[18px] font-semibold text-[#F9FAFB]">{s.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-[#9CA3AF]">{s.body}</p>
                 </div>
@@ -375,7 +375,7 @@ const Index = () => {
           <div className="mt-8">
             <button
               onClick={handlePrimaryCTA}
-              className="rounded-md bg-[#080D0B] px-7 py-3 text-sm font-semibold text-[#7C3AED] transition-colors hover:bg-[#0c1815]"
+              className="rounded-md bg-[#080D0B] px-7 py-3 text-sm font-semibold text-[#00C896] transition-colors hover:bg-[#0c1815]"
             >
               Book a demo
             </button>

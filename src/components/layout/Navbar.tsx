@@ -58,7 +58,7 @@ const Navbar = () => {
     <header className="sticky top-0 z-50 bg-[#080D0B] border-b border-[#1E2E28]">
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6 lg:h-[72px]">
         <Link to="/" className="flex items-center gap-2.5 text-[#F9FAFB]">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#7C3AED]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896]">
             <GraduationCap weight="bold" className="h-4 w-4 text-[#080D0B]" />
           </div>
           <span className="text-base font-semibold tracking-tight">LearnHub</span>
@@ -87,8 +87,8 @@ const Navbar = () => {
                 return (
                   <DropdownMenuItem key={cat.to} asChild className="cursor-pointer focus:bg-[#1E2E28]">
                     <Link to={cat.to} className="flex items-start gap-3 py-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#7C3AED]/15">
-                        <Icon weight="regular" className="h-4 w-4 text-[#7C3AED]" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#00C896]/15">
+                        <Icon weight="regular" className="h-4 w-4 text-[#00C896]" />
                       </div>
                       <div className="flex flex-col">
                         <span className="text-sm font-semibold text-[#F9FAFB]">{cat.label}</span>
@@ -110,7 +110,7 @@ const Navbar = () => {
               </Link>
               <button
                 onClick={handleSignOut}
-                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#00C896] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
               >
                 Log out
               </button>
@@ -125,7 +125,7 @@ const Navbar = () => {
               </button>
               <button
                 onClick={() => openAuthDialog("signup")}
-                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#00C896] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
               >
                 Apply Now
               </button>
@@ -171,7 +171,7 @@ const Navbar = () => {
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-[#9CA3AF] hover:text-[#F9FAFB]"
                   >
-                    <Icon className="h-4 w-4 text-[#7C3AED]" />
+                    <Icon className="h-4 w-4 text-[#00C896]" />
                     {cat.label}
                   </Link>
                 );
@@ -189,7 +189,7 @@ const Navbar = () => {
                   </Link>
                   <button
                     onClick={() => { handleSignOut(); setMobileOpen(false); }}
-                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-white"
+                    className="rounded-md bg-[#00C896] px-4 py-2.5 text-sm font-semibold text-white"
                   >
                     Log out
                   </button>
@@ -204,7 +204,7 @@ const Navbar = () => {
                   </button>
                   <button
                     onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}
-                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-white"
+                    className="rounded-md bg-[#00C896] px-4 py-2.5 text-sm font-semibold text-white"
                   >
                     Apply Now
                   </button>

@@ -103,7 +103,7 @@ const Courses = () => {
       {/* Hero */}
       <div className="bg-[#080D0B] py-16 md:py-20">
         <div className="mx-auto max-w-[1120px] px-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7C3AED]">Course library</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Course library</p>
           <h1 className="mt-4 text-[32px] font-bold leading-[1.15] text-[#F9FAFB] md:text-[40px]">
             Explore Our Course Library
           </h1>
