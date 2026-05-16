@@ -358,13 +358,13 @@ const Index = () => {
       </section>
 
       {/* SECTION 6 — CTA BANNER */}
-      <section id="contact" className="relative overflow-hidden bg-[#00C896]">
+      <section id="contact" className="relative overflow-hidden bg-[#080D0B]">
         <img
           src={ctaGraduation}
           alt="Graduates celebrating"
-          className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-multiply"
+          className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-[#00C896]/40" />
+        <div className="absolute inset-0 bg-black/50" />
         <div className="relative mx-auto max-w-[1120px] px-6 py-16 text-center md:py-24">
           <h2 className="text-[28px] font-bold text-[#080D0B] md:text-[32px]">
             Ready to launch your branded learning platform?
