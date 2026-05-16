@@ -183,7 +183,7 @@ const CorporateOverview = () => {
     { label: "Invite your first trainee", done: (stats?.trainees ?? 0) > 0, to: "/corporate/trainees" },
     { label: "Create your first cohort", done: (stats?.activeCohorts ?? 0) > 0 || activeCohorts.length > 0, to: "/corporate/cohorts" },
     { label: "Add a course to a cohort", done: (stats?.courses ?? 0) > 0, to: "/corporate/courses" },
-    { label: "Brand your workspace", done: !!(tenant?.brand_primary || tenant?.logo_url), to: "/corporate/settings" },
+    { label: "Brand your workspace", done: !!(tenant?.brand_color || tenant?.logo_url), to: "/corporate/settings" },
   ];
   const showChecklist = !loading && checklist.some((s) => !s.done);
 
