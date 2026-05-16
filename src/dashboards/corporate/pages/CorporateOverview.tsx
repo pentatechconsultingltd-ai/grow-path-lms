@@ -274,10 +274,10 @@ const CorporateOverview = () => {
                 {activeCohorts.map((c) => (
                   <div key={c.id}>
                     <div className="mb-1 flex items-center justify-between text-sm">
-                      <Link to={`/corporate/cohorts/${c.id}`} className="font-medium hover:underline">{c.name}</Link>
+                      <Link to={`/corporate/cohorts/${c.id}`} className="font-medium hover:underline">{toTitleCase(c.name)}</Link>
                       <span className="text-muted-foreground">{c.member_count} trainees · {c.completion}%</span>
                     </div>
-                    {c.department && <p className="mb-1 text-xs text-muted-foreground">{c.department}</p>}
+                    {c.department && <p className="mb-1 text-xs text-muted-foreground">{toTitleCase(c.department)}</p>}
                     <Progress value={c.completion} className="h-2" />
                   </div>
                 ))}
