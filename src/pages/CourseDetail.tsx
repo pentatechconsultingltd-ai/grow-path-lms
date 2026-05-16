@@ -210,7 +210,7 @@ const CourseDetail = () => {
               <BookOpen className="h-24 w-24" />
             </div>
           )}
-          <div className="absolute inset-0 bg-primary />
+          <div className="absolute inset-0 bg-primary" />
 
           {/* Title block bottom-left */}
           <div className="absolute inset-x-0 bottom-0">

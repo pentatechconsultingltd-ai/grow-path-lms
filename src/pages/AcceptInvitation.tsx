@@ -130,7 +130,7 @@ const AcceptInvitation = () => {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-primary
+      <div className="min-h-screen flex items-center justify-center px-4 bg-primary">
         <Card className="max-w-md w-full">
           <CardHeader className="text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-destructive/10">

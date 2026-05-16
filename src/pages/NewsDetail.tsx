@@ -190,7 +190,7 @@ const NewsDetail = () => {
                   {n.cover_image_url ? (
                     <img src={n.cover_image_url} alt={n.title} className="aspect-video w-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="aspect-video bg-primary />
+                    <div className="aspect-video bg-primary" />
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <span className="self-start rounded-full bg-[hsl(var(--teal))] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">

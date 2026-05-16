@@ -41,7 +41,7 @@ const CourseCard = ({ course }: CourseCardProps) => {
       className="group relative flex flex-col overflow-hidden rounded-md border border-border/60 bg-card  transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--teal))]/40 hover:"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-primary
+      <div className="relative aspect-[16/10] overflow-hidden bg-primary">
         {course.thumbnail ? (
           <img
             src={course.thumbnail}

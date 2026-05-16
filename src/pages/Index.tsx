@@ -451,7 +451,7 @@ const Index = () => {
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             <Link to="/instructor/dashboard" onClick={handleInstructorClick} className="group relative aspect-[4/3] overflow-hidden rounded-md ">
-              <div className="absolute inset-0 bg-primary />
+              <div className="absolute inset-0 bg-primary" />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <p className="text-lg font-bold tracking-wide">FOR INSTRUCTORS</p>
@@ -462,7 +462,7 @@ const Index = () => {
             </Link>
 
             <Link to="/trainee/dashboard" onClick={handleTraineeClick} className="group relative aspect-[4/3] overflow-hidden rounded-md ">
-              <div className="absolute inset-0 bg-primary />
+              <div className="absolute inset-0 bg-primary" />
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80')] bg-cover bg-center opacity-40 transition-transform group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
                 <p className="text-lg font-bold tracking-wide">FOR TRAINEES</p>
@@ -655,7 +655,7 @@ const Index = () => {
                 {n.cover_image_url ? (
                   <img src={n.cover_image_url} alt={n.title} loading="lazy" className="aspect-video w-full object-cover" />
                 ) : (
-                  <div className="aspect-video bg-primary />
+                  <div className="aspect-video bg-primary" />
                 )}
                 <div className="flex flex-1 flex-col p-5">
                   <span className="self-start rounded-full bg-[hsl(var(--teal))] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">

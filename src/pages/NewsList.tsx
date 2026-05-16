@@ -185,7 +185,7 @@ const NewsList = () => {
                     {n.cover_image_url ? (
                       <img src={n.cover_image_url} alt={n.title} loading="lazy" className="aspect-video w-full object-cover" />
                     ) : (
-                      <div className="aspect-video bg-primary />
+                      <div className="aspect-video bg-primary" />
                     )}
                     <div className="flex flex-1 flex-col p-5">
                       <Badge className="self-start bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]">{n.tag}</Badge>
