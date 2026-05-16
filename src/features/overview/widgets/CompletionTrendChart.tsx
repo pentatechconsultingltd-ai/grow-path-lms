@@ -53,11 +53,23 @@ export const CompletionTrendChart = ({ tenantId }: { tenantId: string }) => {
     })();
   }, [tenantId]);
 
+  const hasData =
+    cohorts.length > 0 &&
+    data.some((row) => cohorts.some((c) => Number(row[c.name]) > 0));
+
   return (
     <Card>
       <CardHeader><CardTitle>Completion rate trend</CardTitle></CardHeader>
       <CardContent>
-        {loading ? <Skeleton className="h-64 w-full" /> : (
+        {loading ? (
+          <Skeleton className="h-64 w-full" />
+        ) : !hasData ? (
+          <div className="flex h-64 items-center justify-center rounded-md border border-dashed bg-muted/20 px-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              No data yet — completion trends will appear once trainees start courses.
+            </p>
+          </div>
+        ) : (
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data}>
