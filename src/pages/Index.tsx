@@ -12,6 +12,10 @@ import {
   Users,
   CalendarCheck,
   MagnifyingGlass,
+  Buildings,
+  Handshake,
+  UserCircle,
+  Check,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 import ctaGraduation from "@/assets/cta-graduation.png";
@@ -256,19 +260,72 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 2 — STATS */}
-      <section className="bg-white py-16 md:py-24">
+      {/* SECTION 2 — WHO WE TRAIN */}
+      <section className="bg-white py-16 md:py-24 dark:bg-[#080D0B]">
         <div className="mx-auto max-w-[1120px] px-6">
-          <div className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-[#E5E7EB] md:gap-y-0">
+          <div className="text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Who we train</p>
+            <h2 className="mt-4 text-[28px] font-semibold text-[#111827] dark:text-white">
+              Built for every kind of learner
+            </h2>
+            <p className="mx-auto mt-4 max-w-[560px] text-[15px] leading-[1.6] text-[#6B7280]">
+              One platform. Four distinct training environments — each scoped, branded, and managed independently.
+            </p>
+          </div>
+
+          <div
+            className="mt-12 grid overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-[#E5E7EB] dark:border-[#262626] dark:bg-[#262626] grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+            style={{ gap: "1px" }}
+          >
             {[
-              { value: formatLearners(stats.learners), label: "Learners served across every active tenant" },
-              { value: stats.courses ? `${stats.courses}+` : "120+", label: "Published courses across categories" },
-              { value: "98%", label: "Average completion across compliance cohorts" },
-              { value: "12x", label: "Faster course creation versus legacy LMS" },
-            ].map((s, i) => (
-              <div key={i} className={`text-center ${i > 0 ? "md:pl-8" : ""} ${i < 3 ? "md:pr-8" : ""}`}>
-                <p className="text-[40px] font-bold leading-none text-[#111827] md:text-[48px]">{s.value}</p>
-                <p className="mx-auto mt-3 max-w-[220px] text-sm leading-6 text-[#6B7280]">{s.label}</p>
+              {
+                Icon: Buildings,
+                label: "Corporate",
+                tone: { bg: "bg-blue-50 dark:bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
+                title: "Workforce training at scale",
+                desc: "Compliance training, onboarding, and skills development — managed by HR with seat-based billing and team cohorts.",
+                bullets: ["Dedicated subdomain", "Compliance tracking", "M-Pesa / invoice billing"],
+              },
+              {
+                Icon: GraduationCap,
+                label: "Institution",
+                tone: { bg: "bg-gray-100 dark:bg-white/5", text: "text-gray-600 dark:text-gray-300" },
+                title: "Universities, colleges and TVETs",
+                desc: "Semester-based programmes, cohort management, graded assignments and certificates for academic institutions.",
+                bullets: ["Academic calendar support", "Department management", "B2B annual licensing"],
+              },
+              {
+                Icon: Handshake,
+                label: "NGO & community",
+                tone: { bg: "bg-emerald-50 dark:bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
+                title: "Impact-driven learning",
+                desc: "Women-focused, rural, and community organisations get a branded learning space with impact reporting for donor accountability.",
+                bullets: ["Freemium / grant-funded", "Impact and donor reports", "Swahili interface"],
+              },
+              {
+                Icon: UserCircle,
+                label: "Individual",
+                tone: { bg: "bg-amber-50 dark:bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
+                title: "Self-paced subscription",
+                desc: "Professionals and career changers access the full course library at their own pace — with certificates, badges, and a career pathway tracker.",
+                bullets: ["Full course library access", "Course completion certificates", "Monthly / annual plans"],
+              },
+            ].map((c) => (
+              <div key={c.label} className="bg-white px-5 py-7 dark:bg-[#0F0F0F]" style={{ padding: "28px 20px" }}>
+                <div className={`flex h-9 w-9 items-center justify-center rounded-md ${c.tone.bg}`}>
+                  <c.Icon size={20} weight="duotone" className={c.tone.text} />
+                </div>
+                <p className={`mt-4 text-[11px] font-semibold uppercase tracking-[0.1em] ${c.tone.text}`}>{c.label}</p>
+                <h3 className="mt-2 text-[16px] font-medium leading-snug text-[#111827] dark:text-white">{c.title}</h3>
+                <p className="mt-3 text-[13px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
+                <ul className="mt-5 space-y-2">
+                  {c.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-2 text-[13px] text-[#374151] dark:text-[#D1D5DB]">
+                      <Check size={14} weight="bold" className="mt-1 shrink-0 text-[#00C896]" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
