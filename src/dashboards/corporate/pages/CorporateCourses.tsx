@@ -266,9 +266,7 @@ const CorporateCourses = () => {
               <p className="text-sm text-muted-foreground">Contact your account manager to add catalog content.</p>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {platform.map(renderPlatformCard)}
-            </div>
+            <PaginatedGrid items={platform} page={platformPage} setPage={setPlatformPage} render={renderPlatformCard} />
           )}
         </TabsContent>
 
@@ -285,12 +283,46 @@ const CorporateCourses = () => {
               <Button onClick={() => setCreateOpen(true)}><Plus className="mr-2 h-4 w-4" /> Create course</Button>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {ours.map(renderOurCard)}
-            </div>
+            <PaginatedGrid items={ours} page={oursPage} setPage={setOursPage} render={renderOurCard} />
           )}
         </TabsContent>
       </Tabs>
+    </div>
+  );
+};
+
+const PaginatedGrid = ({
+  items,
+  page,
+  setPage,
+  render,
+}: {
+  items: Course[];
+  page: number;
+  setPage: (n: number) => void;
+  render: (c: Course) => JSX.Element;
+}) => {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, total);
+  const slice = items.slice(start, end);
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{slice.map(render)}</div>
+      <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+        <span>Showing {start + 1}–{end} of {total} courses</span>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}>
+            <ChevronLeft className="h-4 w-4" /> Previous
+          </Button>
+          <span>Page {safePage} of {totalPages}</span>
+          <Button variant="outline" size="sm" disabled={safePage >= totalPages} onClick={() => setPage(safePage + 1)}>
+            Next <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };
