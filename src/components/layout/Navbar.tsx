@@ -110,7 +110,7 @@ const Navbar = () => {
               </Link>
               <button
                 onClick={handleSignOut}
-                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
               >
                 Log out
               </button>
@@ -125,7 +125,7 @@ const Navbar = () => {
               </button>
               <button
                 onClick={() => openAuthDialog("signup")}
-                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#7C3AED] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
               >
                 Apply Now
               </button>
@@ -189,7 +189,7 @@ const Navbar = () => {
                   </Link>
                   <button
                     onClick={() => { handleSignOut(); setMobileOpen(false); }}
-                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-[#080D0B]"
+                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-white"
                   >
                     Log out
                   </button>
@@ -204,7 +204,7 @@ const Navbar = () => {
                   </button>
                   <button
                     onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}
-                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-[#080D0B]"
+                    className="rounded-md bg-[#7C3AED] px-4 py-2.5 text-sm font-semibold text-white"
                   >
                     Apply Now
                   </button>

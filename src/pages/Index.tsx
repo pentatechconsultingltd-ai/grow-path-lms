@@ -125,7 +125,7 @@ const Index = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 onClick={handlePrimaryCTA}
-                className="rounded-md bg-[#7C3AED] px-6 py-3 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#6D28D9]"
+                className="rounded-md bg-[#7C3AED] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#6D28D9]"
               >
                 Book a demo
               </button>
@@ -173,7 +173,7 @@ const Index = () => {
                 <span
                   key={tag}
                   className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                    i === 0 ? "bg-[#7C3AED] text-[#080D0B]" : "bg-[#0c1815] text-[#9CA3AF]"
+                    i === 0 ? "bg-[#7C3AED] text-white" : "bg-[#0c1815] text-[#9CA3AF]"
                   }`}
                 >
                   {tag}
@@ -215,7 +215,7 @@ const Index = () => {
                   <p className="text-[10px] text-[#6B7280]">Continue learning</p>
                 </div>
               </div>
-              <button className="rounded-md bg-[#7C3AED] px-3 py-1.5 text-[10px] font-semibold text-[#080D0B]">
+              <button className="rounded-md bg-[#7C3AED] px-3 py-1.5 text-[10px] font-semibold text-white">
                 Resume
               </button>
             </div>
@@ -262,7 +262,7 @@ const Index = () => {
                 key={t}
                 onClick={() => setActiveTab(t)}
                 className={`rounded-md px-5 py-2 text-sm font-semibold transition-colors ${
-                  activeTab === t ? "bg-[#7C3AED] text-[#080D0B]" : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
+                  activeTab === t ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
                 }`}
               >
                 {t}
@@ -292,7 +292,7 @@ const Index = () => {
                   {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
                     <button
                       key={opt}
-                      className="rounded-md bg-[#7C3AED] py-3 text-xs font-semibold text-[#080D0B] hover:bg-[#6D28D9]"
+                      className="rounded-md bg-[#7C3AED] py-3 text-xs font-semibold text-white hover:bg-[#6D28D9]"
                     >
                       {opt}
                     </button>
