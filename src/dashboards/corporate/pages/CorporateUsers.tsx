@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { PageLoading } from "@/components/ui/skeletons";
+import { roleLabel } from "@/lib/roleLabel";
 
 interface Row { user_id: string; role: string; full_name: string | null; }
 
@@ -49,7 +50,7 @@ const CorporateUsers = () => {
               {rows.map((r) => (
                 <TableRow key={r.user_id}>
                   <TableCell>{r.full_name || <span className="text-muted-foreground">Unnamed user</span>}</TableCell>
-                  <TableCell><Badge variant="secondary">{r.role}</Badge></TableCell>
+                  <TableCell><Badge variant="secondary">{roleLabel(r.role)}</Badge></TableCell>
                 </TableRow>
               ))}
               {rows.length === 0 && (
