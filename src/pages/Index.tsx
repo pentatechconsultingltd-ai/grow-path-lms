@@ -12,6 +12,10 @@ import {
   Users,
   CalendarCheck,
   MagnifyingGlass,
+  Buildings,
+  Handshake,
+  UserCircle,
+  Check,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 import ctaGraduation from "@/assets/cta-graduation.png";
