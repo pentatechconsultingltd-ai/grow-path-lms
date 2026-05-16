@@ -366,10 +366,10 @@ const Index = () => {
         />
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative mx-auto max-w-[1120px] px-6 py-16 text-center md:py-24">
-          <h2 className="text-[28px] font-bold text-[#080D0B] md:text-[32px]">
+          <h2 className="text-[28px] font-bold text-white md:text-[32px]">
             Ready to launch your branded learning platform?
           </h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-[#064E3B]">
+          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-white/80">
             Book a demo with our team or start a free tenant in minutes. No credit card needed.
           </p>
           <div className="mt-8">
