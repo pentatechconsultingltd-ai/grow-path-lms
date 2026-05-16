@@ -85,11 +85,11 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-hero">
             <Layers className="h-4 w-4 text-primary-foreground" />
           </div>
@@ -99,7 +99,7 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1 p-3">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             Main
           </p>
@@ -135,7 +135,7 @@ const DashboardLayout = ({ role }: DashboardLayoutProps) => {
           </Link>
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-3">
+        <div className="shrink-0 border-t border-border p-3">
           <button
             onClick={handleSignOut}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
