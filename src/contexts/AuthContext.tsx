@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { recordSession } from "@/lib/sessionTracking";
 
 // Canonical roles. Legacy 'admin' is normalised to 'super_admin' on read.
 export type UserRole = "student" | "instructor" | "tenant_admin" | "super_admin";
@@ -108,6 +109,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setTimeout(() => {
           fetchUserRole(newSession.user.id);
           fetchProfile(newSession.user.id);
+          recordSession(newSession.user.id).catch(() => {});
         }, 0);
       } else {
         setUserRole(null);
