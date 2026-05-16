@@ -63,6 +63,8 @@ export function LiveClassesPage({ scope }: { scope: LiveClassesScope }) {
 
       {loading ? (
         <Card className="p-6 text-sm text-muted-foreground">Loading sessions…</Card>
+      ) : sessions.length === 0 && scope.emptyHelp ? (
+        <>{scope.emptyHelp}</>
       ) : view === "list" ? (
         <ListSection
           title="Upcoming"
@@ -74,7 +76,7 @@ export function LiveClassesPage({ scope }: { scope: LiveClassesScope }) {
       ) : (
         <WeeklyCalendar sessions={sessions} onOpen={setDetail} />
       )}
-      {view === "list" && (
+      {view === "list" && sessions.length > 0 && (
         <ListSection title="Past" sessions={past} onOpen={setDetail} onEdit={(s) => { setEditing(s); setFormOpen(true); }} onDelete={remove} muted />
       )}
 
