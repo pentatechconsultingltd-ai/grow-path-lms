@@ -15,6 +15,39 @@ import {
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 import ctaGraduation from "@/assets/cta-graduation.png";
+import webDevThumb from "@/assets/web-development-bootcamp.png";
+import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
+import dataSciThumb from "@/assets/data-science-python.png";
+
+const POPULAR_COURSES = [
+  {
+    id: "1",
+    title: "Complete Web Development Bootcamp",
+    description: "Learn HTML, CSS, JavaScript, React, Node.js and build real-world projects from scratch.",
+    instructor: "Sarah Kimani",
+    category: "Development",
+    thumbnail: webDevThumb,
+    price: 2500,
+  },
+  {
+    id: "2",
+    title: "UI/UX Design Masterclass",
+    description: "Master interface and experience design with Figma, prototyping, and design thinking.",
+    instructor: "James Ochieng",
+    category: "Design",
+    thumbnail: uiUxThumb,
+    price: 1800,
+  },
+  {
+    id: "3",
+    title: "Data Science with Python",
+    description: "From Python basics to machine learning — Pandas, NumPy, Scikit-learn and real datasets.",
+    instructor: "Amina Hassan",
+    category: "Data Science",
+    thumbnail: dataSciThumb,
+    price: 3200,
+  },
+];
 
 interface PlatformStats {
   courses: number;
@@ -433,26 +466,50 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 4 — OUTCOMES */}
+      {/* SECTION 4 — POPULAR COURSES */}
       <section className="bg-[#F7F8F7] py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">The LearnHub impact</p>
-          <h2 className="mt-4 max-w-3xl text-[26px] font-bold leading-tight text-[#111827] md:text-[36px]">
-            LearnHub drives standout results for clients, lifting training impact and engagement.
-          </h2>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Popular courses</p>
+              <h2 className="mt-4 max-w-3xl text-[26px] font-bold leading-tight text-[#111827] md:text-[36px]">
+                Most loved courses from our learners
+              </h2>
+            </div>
+            <Link
+              to="/courses"
+              className="text-sm font-semibold text-[#00C896] hover:text-[#00B085]"
+            >
+              See all courses →
+            </Link>
+          </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {OUTCOMES.map((o) => {
-              const Icon = o.icon;
-              return (
-                <div key={o.label} className="rounded-lg border border-[#E5E7EB] bg-white p-7">
-                  <Icon weight="regular" className="h-6 w-6 text-[#00C896]" />
-                  <p className="mt-5 text-[32px] font-bold leading-none text-[#111827]">{o.metric}</p>
-                  <p className="mt-2 text-base font-semibold text-[#111827]">{o.label}</p>
-                  <p className="mt-3 text-sm leading-6 text-[#6B7280]">{o.body}</p>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {POPULAR_COURSES.map((c) => (
+              <Link
+                key={c.id}
+                to={`/courses`}
+                className="group overflow-hidden rounded-lg border border-[#E5E7EB] bg-white transition-all hover:border-[#00C896]/40 hover:shadow-md"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#F1F2F1]">
+                  <img
+                    src={c.thumbnail}
+                    alt={c.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
-              );
-            })}
+                <div className="p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">{c.category}</p>
+                  <h3 className="mt-3 text-[18px] font-semibold leading-snug text-[#111827]">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#6B7280]">{c.description}</p>
+                  <div className="mt-5 flex items-center justify-between text-xs text-[#6B7280]">
+                    <span>{c.instructor}</span>
+                    <span className="font-semibold text-[#111827]">KSh {c.price.toLocaleString()}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
