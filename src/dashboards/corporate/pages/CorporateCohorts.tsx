@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { toTitleCase } from "@/lib/titleCase";
 
 interface Cohort {
   id: string; name: string; department: string | null;
