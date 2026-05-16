@@ -16,9 +16,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 14% 14%;
 
-    /* Brand: purple — primary actions / active states only */
-    --primary: 256 65% 45%;
-    --primary-foreground: 0 0% 100%;
+    /* Brand: green — primary actions / active states only (#00C896) */
+    --primary: 165 100% 39%;
+    --primary-foreground: 165 100% 8%;
+    --primary-hover: 162 100% 35%;            /* #00B085 */
+    --primary-dark: 158 87% 17%;              /* #064E3B */
+    --brand-bg-dark: 160 24% 5%;              /* #080D0B */
 
     /* Neutrals as secondary/muted/accent (no decorative color) */
     --secondary: 220 14% 96%;
