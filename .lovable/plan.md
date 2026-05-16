@@ -1,81 +1,51 @@
-## Goal
+## Visual Overhaul Plan
 
-1. Add a new **"Choose your path"** section on the homepage with two clear cards/CTAs: **Student** and **Instructor**.
-2. Make the existing **"Choose your path" plans tabs** (Institutions / NGOs / Corporates / Individuals) **fully admin-editable** — admins can create, edit, delete, and reorder plan tiers per audience. The homepage reads from the database instead of hardcoded `businessPlans.ts`.
+This is a large, codebase-wide visual pass. I'll do it through design tokens, Tailwind config, and shared base components so every page inherits the changes — not page-by-page.
 
----
+### 1. Design tokens (`src/index.css`)
+- Collapse palette to 3 bases: brand purple (`--primary`), neutral dark (`--foreground` / sidebar), white/#FAFAFA (`--background`).
+- Keep only red (`--destructive`) and green (`--success`); neutralize `--accent`, `--warning`, `--info`, `--teal`, `--amber`, `--coral`, `--brand-light`, `--brand-dark` to brand/neutral equivalents (kept as aliases so existing class names don't break).
+- Delete all `--gradient-*` variables and the `.gradient-*` utility classes (replace with flat solids).
+- Borders: light `#E5E7EB`, dark `#2D2D2D`.
+- `--radius` → `6px`.
+- Dark theme mirrors with `#FAFAFA`/neutral dark inversion.
 
-## Part 1 — Student / Instructor path section (homepage)
+### 2. Tailwind config (`tailwind.config.ts`)
+- `borderRadius`: `sm: 4px` (badges), `md: 6px`, `lg: 6px` (cards/inputs/buttons), add `xl: 12px` reserved for modals.
+- `fontSize` scale: `xs: 12`, `sm: 14`, `base: 14`, `md: 16`, `lg: 16`, `xl: 20`, `2xl: 24`.
+- `fontWeight` defaults: body `medium`, headings `semibold`.
+- Remove `boxShadow` extensions; project uses `shadow-*` → override to `none` so existing classes flatten.
 
-New section placed on `src/pages/Index.tsx`, just **above** the existing `<HomePlansSection />`.
+### 3. Base UI components (shadcn) — `src/components/ui/`
+- `card.tsx`: remove `shadow-sm`, ensure `border` + `rounded-md` (6px).
+- `button.tsx`: remove `hero` gradient variant body → flat `bg-primary`; remove shadows; `rounded-md`.
+- `input.tsx`, `select.tsx`, `textarea.tsx`: `rounded-md`, no shadow.
+- `dialog.tsx`: keep `rounded-xl` (12px) for modals only.
+- `badge.tsx`: `rounded-sm` (4px).
 
-Two large cards side by side:
+### 4. Icon migration — Lucide → Phosphor + Heroicons
+- Add `@phosphor-icons/react` and `@heroicons/react` deps.
+- Create thin wrapper `src/components/icons/index.ts` re-exporting the Lucide names used in the app, mapped to Phosphor equivalents (and Heroicons where Phosphor lacks a clean match), with size presets `nav` (18), `card` (20), `header` (24).
+- Codemod: replace `from "lucide-react"` → `from "@/components/icons"` across all `src/**/*.tsx` so every existing `<Menu />`, `<Home />`, etc. stays working but renders Phosphor at standardized sizes via a default size context. Inline overrides for known nav/card/header contexts where size is set explicitly.
 
-- **I'm a Student** — "Browse courses, enroll, track progress, earn certificates." Buttons: `Browse courses` → `/courses`, `Sign up free` → opens auth modal in signup mode.
-- **I'm an Instructor** — "Create courses, manage learners, get paid." Buttons: `Become an instructor` → `/signup?role=instructor`, `Login` → opens auth modal.
+### 5. Removing decorative elements
+- Strip blob/pattern/gradient backgrounds from: `Index.tsx`, `Hero` sections, business audience pages, dashboards, empty states.
+- Empty states: replace illustrations with a centered `<p>` + single primary `Button`.
+- `gradient-hero`, `gradient-warm`, `gradient-dark`, `gradient-primary` → flat `bg-primary` or `bg-background`.
 
-Visual: matches the existing teal/coral/brand palette, semantic tokens only, responsive `md:grid-cols-2`.
+### 6. Typography enforcement
+- Global `body` → `font-medium`.
+- Headings via base layer: `h1` 24/`semibold`, `h2` 20/`semibold`, `h3` 16/`semibold`.
+- No `font-bold` except where explicitly page-title (h1) — done via base layer, not per-component.
 
----
+### What I will NOT touch
+- Routing, data fetching, Supabase queries, auth, business logic.
+- Modal radii (kept at 12px per spec).
+- Red/green semantic states.
 
-## Part 2 — Admin CRUD for business plans
+### Risk notes
+- Icon swap is the biggest mechanical change. The wrapper-and-codemod approach keeps all existing JSX (`<Menu />`, `<Home />`) working without touching every file individually — only the import path changes.
+- Some components use `bg-gradient-to-*` Tailwind utilities directly (not CSS vars). I'll grep and flatten those to solid `bg-primary` / `bg-background`.
+- Decorative blob removal is judgment-based; I'll remove obvious decorative SVGs/divs and keep functional imagery (course thumbnails, avatars, logos).
 
-### 2a. Database (one migration)
-
-New table `business_plans`:
-
-| column | type | notes |
-|---|---|---|
-| `id` | uuid PK | |
-| `audience` | text | one of `institutions`, `ngos`, `corporates`, `individuals` |
-| `name` | text | e.g. "Freemium", "Growth", "Enterprise" |
-| `price_label` | text | e.g. "KES 0", "KES 8,500", "Custom" |
-| `price_suffix` | text nullable | e.g. "/mo" |
-| `cta_label` | text | e.g. "Get started free" |
-| `cta_to` | text | route or "#" |
-| `features` | text[] | bullet list |
-| `is_recommended` | bool default false | shows the "RECOMMENDED" ribbon |
-| `sort_order` | int default 0 | |
-| `is_active` | bool default true | |
-| `created_at` / `updated_at` | timestamptz | |
-
-RLS:
-- **Public SELECT** where `is_active = true` (homepage needs unauthenticated reads).
-- **INSERT / UPDATE / DELETE** restricted to `is_super_admin(auth.uid())`.
-
-Seed: insert all current rows from `src/data/businessPlans.ts` so the homepage looks identical on first load.
-
-### 2b. Admin UI
-
-New page `src/pages/AdminPlans.tsx`, route `/admin/plans`, linked from `AdminDashboard` sidebar:
-
-- Tabs per audience (Institutions / NGOs / Corporates / Individuals).
-- Table per tab: Name, Price, Recommended, Active, Order, Actions.
-- "Add plan" button → dialog with form (name, price label, suffix, CTA label, CTA target, features as multi-line, recommended checkbox, sort order).
-- Edit / Delete row actions with confirm.
-- Drag-free reorder via `sort_order` number input (keep simple).
-
-### 2c. Wire homepage to DB
-
-- New hook `useBusinessPlans()` in `src/hooks/useBusinessPlans.ts` — fetches active plans grouped by audience, falls back to static data while loading.
-- Update `src/components/business/HomePlansSection.tsx` and `src/components/business/BusinessAudiencePage.tsx` to source `tiers` from the hook instead of `audienceList[].tiers`. Keep the audience metadata (icon, label, theme) static — only the **plans** become dynamic.
-
----
-
-## Out of scope this turn
-
-- Drag-and-drop reordering UI (using number input instead).
-- Per-tenant plan overrides.
-- Currency switching (label is free text).
-- Connecting plans to actual checkout / payments.
-
----
-
-## Order of execution
-
-1. Migration for `business_plans` table + seed.
-2. Hook + refactor `HomePlansSection` and `BusinessAudiencePage` to read from DB.
-3. Admin CRUD page + sidebar link.
-4. New "Student / Instructor" section on homepage.
-
-Reply **"approve"** to proceed, or tell me what to adjust.
+Shall I proceed?
