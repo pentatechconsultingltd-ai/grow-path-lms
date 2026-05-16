@@ -284,7 +284,7 @@ const Index = () => {
                 tone: { bg: "bg-blue-50 dark:bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
                 title: "Workforce training at scale",
                 desc: "Compliance training, onboarding, and skills development — managed by HR with seat-based billing and team cohorts.",
-                bullets: ["Dedicated subdomain", "Compliance tracking", "M-Pesa / invoice billing"],
+                bullets: ["Dedicated subdomain", "Compliance tracking", "Course completion certificates", "M-Pesa / invoice billing"],
               },
               {
                 Icon: GraduationCap,
@@ -292,7 +292,7 @@ const Index = () => {
                 tone: { bg: "bg-gray-100 dark:bg-white/5", text: "text-gray-600 dark:text-gray-300" },
                 title: "Universities, colleges and TVETs",
                 desc: "Semester-based programmes, cohort management, graded assignments and certificates for academic institutions.",
-                bullets: ["Academic calendar support", "Department management", "B2B annual licensing"],
+                bullets: ["Academic calendar support", "Department management", "Course completion certificates", "B2B annual licensing"],
               },
               {
                 Icon: Handshake,
@@ -300,7 +300,7 @@ const Index = () => {
                 tone: { bg: "bg-emerald-50 dark:bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
                 title: "Impact-driven learning",
                 desc: "Women-focused, rural, and community organisations get a branded learning space with impact reporting for donor accountability.",
-                bullets: ["Freemium / grant-funded", "Impact and donor reports", "Swahili interface"],
+                bullets: ["Freemium / grant-funded", "Impact and donor reports", "Course completion certificates", "Swahili interface"],
               },
               {
                 Icon: UserCircle,
