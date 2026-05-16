@@ -89,7 +89,8 @@ const InstitutionLayoutInner = () => {
             const active = location.pathname === item.href;
             return (
               <Link key={item.href} to={item.href} onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? s.navActive : s.navInactive}`}>
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? s.navActive : s.navInactive}`}
+                style={active ? s.navActiveStyle : undefined}>
                 <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
