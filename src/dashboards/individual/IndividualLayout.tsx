@@ -71,7 +71,7 @@ const IndividualLayoutInner = () => {
           {tenant.logo_url ? (
             <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded-lg object-cover bg-white/10" />
           ) : (
-            <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${s.logoFallback}`}>
+            <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${s.logoFallback}`} style={s.logoFallbackStyle}>
               {tenant.name.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -89,7 +89,8 @@ const IndividualLayoutInner = () => {
             const active = location.pathname === item.href;
             return (
               <Link key={item.href} to={item.href} onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? s.navActive : s.navInactive}`}>
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? s.navActive : s.navInactive}`}
+                style={active ? s.navActiveStyle : undefined}>
                 <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
