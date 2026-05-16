@@ -101,12 +101,13 @@ const Courses = () => {
       <CategoriesNavbar active={category} onSelect={setCategory} />
 
       {/* Hero */}
-      <div className="bg-primary dark:from-muted/30 dark:to-muted/10 py-10 md:py-14">
-        <div className="container">
-          <h1 className="text-2xl font-bold md:text-3xl text-foreground">
+      <div className="bg-[#080D0B] py-16 md:py-20">
+        <div className="mx-auto max-w-[1120px] px-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Course library</p>
+          <h1 className="mt-4 text-[32px] font-bold leading-[1.15] text-[#F9FAFB] md:text-[40px]">
             Explore Our Course Library
           </h1>
-          <p className="mt-2 text-muted-foreground max-w-2xl">
+          <p className="mt-4 max-w-[560px] text-[16px] leading-[1.7] text-[#9CA3AF]">
             Choose from our curated courses and learning paths. Find the right course to upskill and advance your career.
           </p>
         </div>
