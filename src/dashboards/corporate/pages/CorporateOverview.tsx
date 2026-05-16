@@ -6,9 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle } from "@/components/icons";
+import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle, Info } from "@/components/icons";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
+import { toTitleCase } from "@/lib/titleCase";
 
 interface Stats {
   trainees: number;
