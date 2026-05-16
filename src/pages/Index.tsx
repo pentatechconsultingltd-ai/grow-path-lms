@@ -270,37 +270,107 @@ const Index = () => {
             ))}
           </div>
 
-          <div
-            className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#0c1815] p-6"
-            style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#9CA3AF]">{activeTab} · Lesson 2</span>
-              <span className="rounded bg-[#00C896]/15 px-2 py-0.5 text-[11px] font-semibold text-[#00C896]">LIVE</span>
-            </div>
-            <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-              <div className="rounded-md bg-[#1E2E28] p-6 text-[#F9FAFB]">
-                <p className="text-sm font-semibold text-[#00C896]">Note from instructor</p>
-                <p className="mt-3 text-lg font-semibold leading-snug">
-                  Please reflect on circular saw safety procedures and rate your preparedness considering potential real
-                  world challenges.
-                </p>
-              </div>
-              <div className="rounded-md bg-[#1E2E28] p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">What would you like to add?</p>
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
-                    <button
-                      key={opt}
-                      className="rounded-md bg-[#00C896] py-3 text-xs font-semibold text-[#080D0B] hover:bg-[#00B085]"
-                    >
-                      {opt}
+          {activeTab === "Instructors" ? (
+            <div
+              className="mt-10 overflow-hidden rounded-xl border border-[#1E2E28] bg-[#080D0B]"
+              style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
+            >
+              <div className="grid md:grid-cols-[220px_1fr]">
+                {/* Sidebar */}
+                <aside className="border-r border-[#1E2E28] bg-[#0c1815] p-4">
+                  <div className="mb-6 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896] text-[#080D0B] font-bold">L</div>
+                    <span className="text-sm font-semibold text-[#F9FAFB]">Instructor Hub</span>
+                  </div>
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Main</p>
+                  <nav className="space-y-1 text-sm">
+                    {[
+                      { label: "Dashboard", active: false },
+                      { label: "My Courses", active: true },
+                      { label: "Students", active: false },
+                      { label: "Revenue", active: false },
+                      { label: "Analytics", active: false },
+                      { label: "Messages", active: false },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className={`rounded-md px-3 py-2 ${item.active ? "bg-[#00C896]/15 text-[#00C896] font-semibold" : "text-[#9CA3AF]"}`}
+                      >
+                        {item.label}
+                      </div>
+                    ))}
+                  </nav>
+                </aside>
+
+                {/* Main */}
+                <div className="p-6">
+                  <div className="mb-6 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-[#F9FAFB]">My Courses</h3>
+                      <p className="mt-1 text-sm text-[#9CA3AF]">1 course assigned to you</p>
+                    </div>
+                    <button className="rounded-md bg-[#00C896] px-4 py-2 text-sm font-semibold text-[#080D0B] hover:bg-[#00B085]">
+                      + Create Course
                     </button>
-                  ))}
+                  </div>
+
+                  <div className="overflow-hidden rounded-lg border border-[#1E2E28]">
+                    <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 border-b border-[#1E2E28] px-5 py-3 text-xs font-semibold text-[#9CA3AF]">
+                      <span>Course</span>
+                      <span>Category</span>
+                      <span>Level</span>
+                      <span>Students</span>
+                      <span>Status</span>
+                    </div>
+                    <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] items-center gap-4 px-5 py-4 text-sm text-[#F9FAFB]">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#1E2E28] text-[11px] font-semibold text-[#00C896]">GE</div>
+                        <span className="font-semibold">Generative AI for beginners</span>
+                      </div>
+                      <span className="text-[#9CA3AF]">Machine Learning</span>
+                      <span className="text-[#9CA3AF]">Beginner</span>
+                      <span className="text-[#9CA3AF]">0</span>
+                      <span>
+                        <span className="rounded-md border border-[#00C896]/40 px-2 py-0.5 text-xs font-semibold text-[#00C896]">Live</span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div
+              className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#0c1815] p-6"
+              style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-[#9CA3AF]">{activeTab} · Lesson 2</span>
+                <span className="rounded bg-[#00C896]/15 px-2 py-0.5 text-[11px] font-semibold text-[#00C896]">LIVE</span>
+              </div>
+              <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+                <div className="rounded-md bg-[#1E2E28] p-6 text-[#F9FAFB]">
+                  <p className="text-sm font-semibold text-[#00C896]">Note from instructor</p>
+                  <p className="mt-3 text-lg font-semibold leading-snug">
+                    Please reflect on circular saw safety procedures and rate your preparedness considering potential real
+                    world challenges.
+                  </p>
+                </div>
+                <div className="rounded-md bg-[#1E2E28] p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">What would you like to add?</p>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
+                      <button
+                        key={opt}
+                        className="rounded-md bg-[#00C896] py-3 text-xs font-semibold text-[#080D0B] hover:bg-[#00B085]"
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
