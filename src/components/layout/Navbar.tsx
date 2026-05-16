@@ -124,7 +124,7 @@ const Navbar = () => {
                   <AvatarFallback className="bg-accent/20 text-primary-foreground text-xs font-semibold">{initials}</AvatarFallback>
                 </Avatar>
               </Link>
-              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5" onClick={handleSignOut}>
+              <Button size="sm" className="bg-white text-[hsl(var(--teal))] hover:bg-white/90 rounded-full px-5" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4 mr-1" /> Log out
               </Button>
             </>
@@ -133,7 +133,7 @@ const Navbar = () => {
               <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-accent hover:bg-primary-foreground/10" onClick={() => openAuthDialog("login")}>
                 Log in
               </Button>
-              <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5 font-semibold" onClick={() => openAuthDialog("signup")}>
+              <Button size="sm" className="bg-white text-[hsl(var(--teal))] hover:bg-white/90 rounded-full px-5 font-semibold" onClick={() => openAuthDialog("signup")}>
                 Apply Now
               </Button>
             </>
@@ -189,7 +189,7 @@ const Navbar = () => {
                   <Button variant="outline" size="sm" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
                     <Link to={dashboardPath} onClick={() => setMobileOpen(false)}>Dashboard</Link>
                   </Button>
-                  <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
+                  <Button size="sm" className="bg-white text-[hsl(var(--teal))] hover:bg-white/90" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
                     Log out
                   </Button>
                 </>
@@ -198,7 +198,7 @@ const Navbar = () => {
                   <Button variant="outline" size="sm" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("login"); }}>
                     Log in
                   </Button>
-                  <Button size="sm" className="bg-accent text-accent-foreground" onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}>
+                  <Button size="sm" className="bg-white text-[hsl(var(--teal))]" onClick={() => { setMobileOpen(false); openAuthDialog("signup"); }}>
                     Apply Now
                   </Button>
                 </>
