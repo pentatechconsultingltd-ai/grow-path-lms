@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, BookOpen, Heart, Award, HelpCircle, LogOut, Menu, X, Layers, Compass
-} from "lucide-react";
+} from "@/components/icons";
 import { useState } from "react";
 
 const navItems = [

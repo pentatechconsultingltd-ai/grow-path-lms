@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { BookOpen, Heart, Award, Compass } from "lucide-react";
+import { BookOpen, Heart, Award, Compass } from "@/components/icons";
 
 const tabs = [
   { id: "courses", label: "My Courses", icon: BookOpen, href: "/student/courses" },

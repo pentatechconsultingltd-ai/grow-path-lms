@@ -11,7 +11,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { BookOpen, Plus, Users, Shield, Clock } from "lucide-react";
+import { BookOpen, Plus, Users, Shield, Clock } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useNgo as useTenant } from "../context";
 import { useAuth } from "@/contexts/AuthContext";

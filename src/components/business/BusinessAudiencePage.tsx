@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Quote, Star } from "lucide-react";
+import { ArrowRight, CheckCircle2, Quote, Star } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import PricingTiers from "./PricingTiers";
 import BookDemoButton from "./BookDemoButton";

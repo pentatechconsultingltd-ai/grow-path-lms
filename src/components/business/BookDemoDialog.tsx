@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { CalendarIcon, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { CalendarIcon, CheckCircle2, Loader2, Sparkles } from "@/components/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

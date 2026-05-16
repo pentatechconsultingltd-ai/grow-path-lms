@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   DollarSign, Search, Download, CreditCard, CheckCircle2, Clock, XCircle, RefreshCw, MoreHorizontal, ChevronLeft, ChevronRight,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";

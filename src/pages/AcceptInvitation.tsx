@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import {
   GraduationCap, BookOpen, Building2, CheckCircle2, AlertCircle, Loader2, Sparkles, ArrowRight,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 interface InvitationData {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Clock, Mail, TrendingUp } from "lucide-react";
+import { CheckCircle2, Clock, Mail, TrendingUp } from "@/components/icons";
 
 interface Props {
   invitations: Array<{

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X } from "@/components/icons";
 import { categories } from "@/data/mockData";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";

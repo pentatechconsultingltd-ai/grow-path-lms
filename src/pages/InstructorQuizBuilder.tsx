@@ -15,7 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import {
   ArrowLeft, Plus, Trash2, Edit2, Save, HelpCircle, CheckCircle, XCircle
-} from "lucide-react";
+} from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 interface Quiz {

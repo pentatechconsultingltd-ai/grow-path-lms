@@ -18,7 +18,7 @@ import {
   Wallet, Ticket, ShoppingBag, Trophy, Sparkles, Bell, Globe, Settings,
   Briefcase, FileText, CreditCard, ArrowDownToLine, Plus, CheckCircle2, Clock, Heart, ArrowRight,
   Camera, Loader2, Trash2
-} from "lucide-react";
+} from "@/components/icons";
 
 interface Purchase {
   id: string;

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, ChevronRight, Play, LayoutGrid, CheckCircle2 } from "lucide-react";
+import { BookOpen, ChevronRight, Play, LayoutGrid, CheckCircle2 } from "@/components/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";

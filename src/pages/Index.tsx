@@ -25,7 +25,7 @@ import {
   Briefcase,
   User,
   ArrowUpRight,
-} from "lucide-react";
+} from "@/components/icons";
 import CourseCard from "@/components/courses/CourseCard";
 import HomePlansSection from "@/components/business/HomePlansSection";
 import HomeVideo from "@/components/home/HomeVideo";

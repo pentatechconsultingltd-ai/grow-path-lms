@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Flame, Play, ArrowRight, Sparkles } from "lucide-react";
+import { Flame, Play, ArrowRight, Sparkles } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 interface DashboardHeroProps {

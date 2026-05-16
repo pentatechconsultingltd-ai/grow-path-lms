@@ -18,7 +18,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Upload, FileText, ExternalLink, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, FileText, ExternalLink, X } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 
 interface Resource {

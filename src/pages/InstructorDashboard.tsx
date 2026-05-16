@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Users, BookOpen, DollarSign, TrendingUp, Plus, Eye, Star,
   ArrowUpRight, ArrowDownRight
-} from "lucide-react";
+} from "@/components/icons";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";

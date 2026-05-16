@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Archive, FileDown, AlertTriangle, Calendar } from "lucide-react";
+import { ArrowLeft, Archive, FileDown, AlertTriangle, Calendar } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useNgo as useTenant } from "../context";
 import { toast } from "@/hooks/use-toast";

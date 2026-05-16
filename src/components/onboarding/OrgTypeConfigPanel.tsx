@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, X, Upload } from "lucide-react";
+import { Plus, X, Upload } from "@/components/icons";
 
 export type OrgType = "institution" | "corporate" | "ngo" | "individual";
 

@@ -13,7 +13,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2, Eye, Building2 } from "lucide-react";
+import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2, Eye, Building2 } from "@/components/icons";
 import { InvitationAnalytics } from "@/components/admin/InvitationAnalytics";
 import { InviterBreakdown } from "@/components/admin/InviterBreakdown";
 

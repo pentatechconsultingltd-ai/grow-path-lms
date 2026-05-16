@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Settings, Globe, CreditCard, ToggleRight, Save, Loader2, Mail } from "lucide-react";
+import { Settings, Globe, CreditCard, ToggleRight, Save, Loader2, Mail } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 interface SettingsMap {

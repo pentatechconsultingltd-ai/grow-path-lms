@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@/components/icons";
 
 export function isAtRisk(lastActive: string | null | undefined): boolean {
   if (!lastActive) return true;

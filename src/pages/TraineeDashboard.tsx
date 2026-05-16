@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { Award, BookOpen, Calendar, Flame, LogOut } from "lucide-react";
+import { Award, BookOpen, Calendar, Flame, LogOut } from "@/components/icons";
 import { JoinButton } from "@/features/live-classes/JoinButton";
 import type { LiveSession } from "@/features/live-classes/types";
 

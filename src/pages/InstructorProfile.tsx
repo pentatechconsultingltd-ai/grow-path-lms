@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Save, Upload, User, Globe, Twitter, Linkedin, Github } from "lucide-react";
+import { Save, Upload, User, Globe, Twitter, Linkedin, Github } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 const InstructorProfile = () => {

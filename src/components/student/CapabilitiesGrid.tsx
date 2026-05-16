@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   Compass, GraduationCap, PlayCircle, FileCheck, Users, UserCircle, Lock,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface Capability {
   title: string;

@@ -10,7 +10,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { BookOpen, Plus, Users, ImagePlus, Loader2 } from "lucide-react";
+import { BookOpen, Plus, Users, ImagePlus, Loader2 } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 import CourseNameLink from "@/components/courses/CourseNameLink";
 import CourseThumbnail from "@/components/courses/CourseThumbnail";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Award, Download } from "lucide-react";
+import { Award, Download } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from "jspdf";
 

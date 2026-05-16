@@ -30,7 +30,7 @@ import {
   User as UserIcon,
   Bell,
   ChevronRight,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface ProfileStats {
   fullName: string;

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   MoreHorizontal, ExternalLink, Pencil, Eye, Copy, UserPlus, Trash2,
   CheckCircle2, EyeOff, Archive,
-} from "lucide-react";
+} from "@/components/icons";
 
 export type ActionStatus = "draft" | "under_review" | "published" | "archived";
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import CourseCard from "./CourseCard";
 import { Input } from "@/components/ui/input";

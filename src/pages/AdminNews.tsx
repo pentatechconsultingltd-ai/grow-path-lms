@@ -18,7 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, ExternalLink, Upload, X } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Upload, X } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 

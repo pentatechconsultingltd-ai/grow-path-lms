@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, Phone, Mail } from "lucide-react";
+import { GraduationCap, Phone, Mail } from "@/components/icons";
 
 const Footer = () => (
   <footer className="gradient-dark mt-auto">

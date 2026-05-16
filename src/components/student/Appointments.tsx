@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronRight } from "@/components/icons";
 
 const appointments = [
   { title: "Q&A Session – Student Support", datetime: "04/16/2026, 04:00 PM" },

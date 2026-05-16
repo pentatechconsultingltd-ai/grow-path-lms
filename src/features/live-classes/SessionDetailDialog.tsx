@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Send, Calendar as CalIcon, Mail } from "lucide-react";
+import { Send, Calendar as CalIcon, Mail } from "@/components/icons";
 import { JoinButton } from "./JoinButton";
 import { downloadIcs } from "./lib/ics";
 import type { LiveSession, LiveAttendee } from "./types";

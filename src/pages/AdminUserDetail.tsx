@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, BookOpen, Calendar, CheckCircle2, CreditCard, Mail, Clock } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, CheckCircle2, CreditCard, Mail, Clock } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 interface Profile {

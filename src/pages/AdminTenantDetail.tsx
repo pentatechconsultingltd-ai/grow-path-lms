@@ -15,7 +15,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity, Copy, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity, Copy, RefreshCw, ShieldCheck, UserPlus } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 import { logTenantActivity } from "@/lib/activityLog";

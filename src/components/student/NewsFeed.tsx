@@ -1,4 +1,4 @@
-import { ChevronRight, Newspaper } from "lucide-react";
+import { ChevronRight, Newspaper } from "@/components/icons";
 
 const newsItems = [
   { title: "Platform Updates", date: "04/10/2026", excerpt: "New features have been added to improve your learning experience..." },

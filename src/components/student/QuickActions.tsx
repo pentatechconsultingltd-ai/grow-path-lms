@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, Library, HelpCircle } from "lucide-react";
+import { BookOpen, Library, HelpCircle } from "@/components/icons";
 
 const actions = [
   {

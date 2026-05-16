@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, Play, CheckCircle2, ArrowRight, User } from "lucide-react";
+import { BookOpen, Play, CheckCircle2, ArrowRight, User } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";

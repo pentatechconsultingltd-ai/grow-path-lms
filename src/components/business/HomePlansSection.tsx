@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import PricingTiers from "./PricingTiers";
 import { audienceList, AudienceKey } from "@/data/businessPlans";

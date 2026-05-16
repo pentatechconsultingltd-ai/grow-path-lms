@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Upload, X, Video } from "lucide-react";
+import { Upload, X, Video } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 
 interface VideoSetting {

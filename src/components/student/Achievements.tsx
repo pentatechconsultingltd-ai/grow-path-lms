@@ -1,4 +1,4 @@
-import { Award, Flame, TrendingUp, Trophy, Lock } from "lucide-react";
+import { Award, Flame, TrendingUp, Trophy, Lock } from "@/components/icons";
 
 interface AchievementsProps {
   certificateCount: number;

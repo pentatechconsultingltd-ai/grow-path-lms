@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, BellRing, CheckCheck, Award, AlarmClock } from "lucide-react";
+import { Bell, BellRing, CheckCheck, Award, AlarmClock } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
