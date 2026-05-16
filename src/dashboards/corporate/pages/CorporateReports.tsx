@@ -223,11 +223,14 @@ const CorporateReports = () => {
                     </Select>
                   </div>
                 )}
-                <div className="flex items-end">
+                <div className="flex flex-col justify-end">
                   <Button onClick={generate} disabled={generating} className="w-full">
                     {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
                     Generate {TYPE_LABELS[t]} report
                   </Button>
+                  <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+                    Produces a downloadable PDF and CSV. The file will appear in Recent runs below and can be shared via a 7-day secure link.
+                  </p>
                 </div>
               </CardContent>
             </Card>
