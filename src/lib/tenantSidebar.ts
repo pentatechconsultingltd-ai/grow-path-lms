@@ -1,26 +1,30 @@
 /**
- * Derives sidebar styling variants from a tenant's brand color.
- * Used by tenant admin layouts (corporate, institution, ngo, individual)
- * to fill the left pane with the brand color while keeping text legible.
+ * Derives sidebar styling variants for tenant admin layouts.
  *
- * Returns inline styles + class fragments. The darker tint / hover variants
- * are computed via layered black/white overlays so they work for any hue.
+ * Design: fixed neutral dark sidebar (same across all tenants). The tenant's
+ * brand color is only used as an accent for the active nav item and logo
+ * fallback square — never as the sidebar background. This keeps fonts and
+ * UI chrome legible regardless of which brand color a tenant picks.
  */
 export interface TenantSidebarStyles {
-  /** Inline style for the <aside> element. */
+  /** Inline style for the <aside> element (left empty — bg is class-based). */
   aside: React.CSSProperties;
-  /** Class string for the aside (text color, transitions, etc). */
+  /** Class string for the aside (fixed dark bg, white text). */
   asideClass: string;
-  /** Class for the brand fallback square. */
+  /** Class for the brand fallback square (color applied via logoFallbackStyle). */
   logoFallback: string;
+  /** Inline style for the brand fallback square (brand color background). */
+  logoFallbackStyle: React.CSSProperties;
   /** Class for the tenant name. */
   brandName: string;
   /** Class for the small role label. */
   brandRole: string;
   /** Class for the workspace section label. */
   sectionLabel: string;
-  /** Class for an active nav item (darker tint of brand). */
+  /** Class for an active nav item. */
   navActive: string;
+  /** Inline style for an active nav item (brand color background). */
+  navActiveStyle: React.CSSProperties;
   /** Class for an inactive nav item with hover. */
   navInactive: string;
   /** Class for divider borders. */
@@ -34,19 +38,19 @@ export interface TenantSidebarStyles {
 }
 
 export function getTenantSidebarStyles(brandColor?: string | null): TenantSidebarStyles {
-  const bg = brandColor || "hsl(var(--primary))";
+  const accent = brandColor || "hsl(var(--primary))";
   return {
-    aside: { backgroundColor: bg },
-    asideClass: "text-white",
-    logoFallback: "bg-white/15 text-white",
+    aside: {},
+    asideClass: "bg-[#1F2937] dark:bg-[#111827] text-white",
+    logoFallback: "text-white",
+    logoFallbackStyle: { backgroundColor: accent },
     brandName: "text-white",
-    brandRole: "text-white/70",
+    brandRole: "text-white/60",
     sectionLabel: "text-white/60",
-    // Darker tint: black overlay at 25% sits over the brand color
-    navActive: "bg-black/25 text-white font-semibold shadow-inner",
-    // Hover background: white overlay at 10% lightens the brand color
-    navInactive: "text-white/90 hover:bg-white/10 hover:text-white font-medium",
-    divider: "border-white/15",
+    navActive: "text-white font-semibold shadow-inner",
+    navActiveStyle: { backgroundColor: accent },
+    navInactive: "text-white/85 hover:bg-white/10 hover:text-white font-medium",
+    divider: "border-white/10",
     footerLink: "text-white/85 hover:bg-white/10 hover:text-white",
     signOut: "text-white hover:bg-white/15",
     closeIcon: "text-white/80",
