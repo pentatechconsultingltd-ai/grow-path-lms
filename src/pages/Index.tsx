@@ -3,22 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthDialog } from "@/contexts/AuthDialogContext";
 import {
-  ArrowRight,
   PlayCircle,
   CurrencyDollar,
   ChartLineUp,
   Lightning,
   Clock,
-  Buildings,
-  Briefcase,
-  HandHeart,
   GraduationCap,
-  Certificate,
   Users,
   CalendarCheck,
-  ShieldCheck,
-  CheckCircle,
-  Star,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
