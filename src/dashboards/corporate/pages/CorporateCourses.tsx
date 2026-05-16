@@ -11,11 +11,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { BookOpen, Plus, Users, Shield, Clock } from "@/components/icons";
+import { BookOpen, Plus, Users, Shield, Clock, ChevronLeft, ChevronRight } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { stripHtml } from "@/lib/html";
+
+const PAGE_SIZE = 12;
 
 interface Course {
   id: string; title: string; category: string; level: string;
