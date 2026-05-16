@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useNgo as useTenant } from "../context";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Download, FileText, Share2, Calendar, Loader2, Copy, Trash2 } from "lucide-react";
+import { Download, FileText, Share2, Calendar, Loader2, Copy, Trash2 } from "@/components/icons";
 
 type ReportType = "completion" | "compliance" | "engagement";
 

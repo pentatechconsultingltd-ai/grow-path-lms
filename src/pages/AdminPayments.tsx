@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   DollarSign, Search, Download, CreditCard, CheckCircle2, Clock, XCircle, RefreshCw, MoreHorizontal, ChevronLeft, ChevronRight,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -184,7 +184,7 @@ const AdminPayments = () => {
                 <p className="text-xs font-medium text-muted-foreground">{s.label}</p>
                 <p className="mt-1 text-xl font-bold">{s.value}</p>
               </div>
-              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.bg}`}>
+              <div className={`flex h-10 w-10 items-center justify-center rounded-md ${s.bg}`}>
                 <s.icon className={`h-5 w-5 ${s.color}`} />
               </div>
             </CardContent>

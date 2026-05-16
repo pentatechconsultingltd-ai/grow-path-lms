@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { CalendarIcon, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { CalendarIcon, CheckCircle2, Loader2, Sparkles } from "@/components/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -445,7 +445,7 @@ export default function BookDemoDialog({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-5 shadow-sm">
+    <div className="space-y-4 rounded-md border border-border/60 bg-card/50 p-5 ">
       <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </h3>

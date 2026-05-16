@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   Compass, GraduationCap, PlayCircle, FileCheck, Users, UserCircle, Lock,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface Capability {
   title: string;
@@ -97,10 +97,10 @@ const CapabilitiesGrid = () => {
         {capabilities.map((cap) => (
           <div
             key={cap.title}
-            className="rounded-2xl border border-border bg-card p-5 hover:border-primary/30 hover:shadow-md transition-all"
+            className="rounded-md border border-border bg-card p-5 hover:border-primary/30 hover: transition-all"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${cap.bg}`}>
+              <div className={`flex h-10 w-10 items-center justify-center rounded-md ${cap.bg}`}>
                 <cap.icon className={`h-5 w-5 ${cap.color}`} />
               </div>
               <h3 className="font-semibold text-foreground">{cap.title}</h3>

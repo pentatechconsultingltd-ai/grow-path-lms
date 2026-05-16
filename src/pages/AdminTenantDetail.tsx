@@ -15,7 +15,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity, Copy, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Pause, Play, Activity, Copy, RefreshCw, ShieldCheck, UserPlus } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 import { logTenantActivity } from "@/lib/activityLog";
@@ -480,7 +480,7 @@ const AdminTenantDetail = () => {
       </Tabs>
 
       {saving && (
-        <div className="fixed bottom-4 right-4 bg-card border rounded-lg shadow-lg px-3 py-2 text-xs flex items-center gap-2">
+        <div className="fixed bottom-4 right-4 bg-card border rounded-lg  px-3 py-2 text-xs flex items-center gap-2">
           <Loader2 className="h-3 w-3 animate-spin" />Saving…
         </div>
       )}

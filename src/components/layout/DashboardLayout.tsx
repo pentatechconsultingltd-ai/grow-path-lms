@@ -5,7 +5,7 @@ import {
   Home, BookOpen, Users, DollarSign, BarChart3, Settings, LogOut,
   Bell, Search, Menu, X, ChevronDown, GraduationCap, FileText,
   ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag, Video
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

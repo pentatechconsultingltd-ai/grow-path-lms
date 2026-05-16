@@ -15,7 +15,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Building2, Plus, Trash2, UserPlus, BookPlus, Users, BookOpen } from "lucide-react";
+import { Building2, Plus, Trash2, UserPlus, BookPlus, Users, BookOpen } from "@/components/icons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageLoading } from "@/components/ui/skeletons";
 

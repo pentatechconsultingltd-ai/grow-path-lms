@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { FileText, Download, File } from "lucide-react";
+import { FileText, Download, File } from "@/components/icons";
 
 interface Resource {
   id: string;

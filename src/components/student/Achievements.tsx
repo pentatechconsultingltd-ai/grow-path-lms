@@ -1,4 +1,4 @@
-import { Award, Flame, TrendingUp, Trophy, Lock } from "lucide-react";
+import { Award, Flame, TrendingUp, Trophy, Lock } from "@/components/icons";
 
 interface AchievementsProps {
   certificateCount: number;
@@ -58,7 +58,7 @@ const Achievements = ({ certificateCount, streakDays, completedCount }: Achievem
           return (
             <div
               key={badge.title}
-              className={`relative rounded-xl border bg-card p-4 shadow-sm transition-all ${
+              className={`relative rounded-md border bg-card p-4  transition-all ${
                 badge.unlocked
                   ? "border-border hover:border-foreground/20"
                   : "border-dashed border-border/60"

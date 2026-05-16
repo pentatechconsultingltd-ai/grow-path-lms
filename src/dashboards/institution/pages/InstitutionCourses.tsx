@@ -11,7 +11,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { BookOpen, Plus, Users, Shield, Clock } from "lucide-react";
+import { BookOpen, Plus, Users, Shield, Clock } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useInstitution as useTenant } from "../context";
 import { useAuth } from "@/contexts/AuthContext";
@@ -191,7 +191,7 @@ const InstitutionCourses = () => {
       <Card key={c.id} className="overflow-hidden">
         {c.thumbnail_url
           ? <div className="aspect-video bg-muted" style={{ backgroundImage: `url(${c.thumbnail_url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
-          : <div className="flex aspect-video items-center justify-center bg-gradient-to-br from-muted to-muted/40"><BookOpen className="h-10 w-10 text-muted-foreground" /></div>}
+          : <div className="flex aspect-video items-center justify-center bg-primary/10"><BookOpen className="h-10 w-10 text-muted-foreground" /></div>}
         <CardContent className="space-y-2 p-4">
           <div className="flex items-start justify-between gap-2">
             <Link to={`/instructor/courses/${c.id}/curriculum`} className="font-medium leading-tight text-foreground hover:underline">{c.title}</Link>

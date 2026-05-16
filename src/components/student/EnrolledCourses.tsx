@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, Play, CheckCircle2, ArrowRight, User } from "lucide-react";
+import { BookOpen, Play, CheckCircle2, ArrowRight, User } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
     return (
       <section>
         <SectionHeader title="Enrolled Courses" subtitle="Pick up where you left off" />
-        <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+        <div className="rounded-md border border-dashed border-border bg-card p-10 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
             <BookOpen className="h-6 w-6 text-muted-foreground" />
           </div>
@@ -81,7 +81,7 @@ const EnrolledCourses = ({ enrollments, progressMap }: EnrolledCoursesProps) => 
           return (
             <div
               key={e.id}
-              className="group rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all animate-fade-in"
+              className="group rounded-md border border-border bg-card overflow-hidden hover:border-primary/40 hover: transition-all animate-fade-in"
             >
               <div className="relative aspect-[16/9] bg-muted overflow-hidden">
                 {e.courses.thumbnail_url ? (

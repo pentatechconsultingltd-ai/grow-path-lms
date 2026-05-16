@@ -8,7 +8,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { PageLoading } from "@/components/ui/skeletons";
-import { Plus, Building2, Users, DollarSign, BookOpen, Award } from "lucide-react";
+import { Plus, Building2, Users, DollarSign, BookOpen, Award } from "@/components/icons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 
 interface TenantRow {

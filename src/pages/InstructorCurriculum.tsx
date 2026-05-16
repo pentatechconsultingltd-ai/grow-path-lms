@@ -17,7 +17,7 @@ import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
   ArrowLeft, Plus, GripVertical, ChevronDown, ChevronRight,
   Trash2, Edit2, Video, FileText, Headphones, BookOpen, Save, Layers
-} from "lucide-react";
+} from "@/components/icons";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { PageLoading } from "@/components/ui/skeletons";
 

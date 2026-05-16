@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const base =
   "relative overflow-hidden rounded-md bg-muted/70 animate-pulse " +
-  "before:absolute before:inset-0 before:-translate-x-full before:bg-gradient-to-r " +
+  "before:absolute before:inset-0 before:-translate-x-full before:bg-primary " +
   "before:from-transparent before:via-white/10 before:to-transparent " +
   "before:animate-[shimmer_1.6s_infinite]";
 
@@ -20,7 +20,7 @@ export const SkeletonBlock = ({ className, ...props }: React.HTMLAttributes<HTML
 
 /** A metric/stat card skeleton — matches typical dashboard KPI cards. */
 export const SkeletonMetric = ({ className }: { className?: string }) => (
-  <div className={cn("rounded-xl border bg-card p-5 shadow-sm space-y-3", className)}>
+  <div className={cn("rounded-md border bg-card p-5  space-y-3", className)}>
     <SkeletonBlock className="h-4 w-24" />
     <SkeletonBlock className="h-8 w-32" />
     <SkeletonBlock className="h-3 w-20" />
@@ -29,7 +29,7 @@ export const SkeletonMetric = ({ className }: { className?: string }) => (
 
 /** A card skeleton — for course/list cards. */
 export const SkeletonCard = ({ className }: { className?: string }) => (
-  <div className={cn("rounded-xl border bg-card p-4 shadow-sm space-y-3", className)}>
+  <div className={cn("rounded-md border bg-card p-4  space-y-3", className)}>
     <SkeletonBlock className="aspect-video w-full" />
     <SkeletonBlock className="h-5 w-3/4" />
     <SkeletonBlock className="h-4 w-1/2" />
@@ -79,7 +79,7 @@ export const DashboardPageSkeleton = ({
         {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
       </div>
     )}
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-md border bg-card">
       <div className="p-4 border-b">
         <SkeletonBlock className="h-5 w-40" />
       </div>

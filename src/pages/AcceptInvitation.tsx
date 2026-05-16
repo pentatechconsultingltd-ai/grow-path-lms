@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import {
   GraduationCap, BookOpen, Building2, CheckCircle2, AlertCircle, Loader2, Sparkles, ArrowRight,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 interface InvitationData {
@@ -130,10 +130,10 @@ const AcceptInvitation = () => {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-b from-background to-muted/30">
+      <div className="min-h-screen flex items-center justify-center px-4 bg-primary">
         <Card className="max-w-md w-full">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-destructive/10">
               <AlertCircle className="h-6 w-6 text-destructive" />
             </div>
             <CardTitle>Invitation Unavailable</CardTitle>
@@ -149,10 +149,10 @@ const AcceptInvitation = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/30 px-4 py-12">
+    <div className="min-h-screen bg-primary px-4 py-12">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-6">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl gradient-primary shadow-lg">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-md gradient-primary ">
             <GraduationCap className="h-7 w-7 text-primary-foreground" />
           </div>
         </div>
@@ -256,7 +256,7 @@ const AcceptInvitation = () => {
           <div className="text-center space-y-6 animate-in fade-in zoom-in-95 duration-700">
             <div className="relative mx-auto w-24 h-24">
               <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" />
-              <div className="relative h-24 w-24 rounded-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-xl">
+              <div className="relative h-24 w-24 rounded-full bg-primary flex items-center justify-center ">
                 <CheckCircle2 className="h-12 w-12 text-primary-foreground" />
               </div>
             </div>

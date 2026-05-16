@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Video } from "lucide-react";
+import { Video } from "@/components/icons";
 import type { LiveSession } from "./types";
 
 export function JoinButton({ session, size = "sm" }: { session: LiveSession; size?: "sm" | "default" }) {

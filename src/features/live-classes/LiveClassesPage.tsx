@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Calendar as CalIcon, List as ListIcon, Pencil, Trash2 } from "lucide-react";
+import { Plus, Calendar as CalIcon, List as ListIcon, Pencil, Trash2 } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SessionFormDialog } from "./SessionFormDialog";

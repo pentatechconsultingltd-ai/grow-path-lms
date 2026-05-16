@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, BellRing, CheckCheck, Award, AlarmClock } from "lucide-react";
+import { Bell, BellRing, CheckCheck, Award, AlarmClock } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -151,7 +151,7 @@ const NotificationBell = () => {
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-[380px] p-0 overflow-hidden bg-card border-border shadow-2xl"
+        className="w-[380px] p-0 overflow-hidden bg-card border-border "
       >
         {/* Header */}
         <div className="px-5 pt-5 pb-3">

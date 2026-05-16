@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { Gauge, AlertCircle, RotateCw } from "lucide-react";
+import { Gauge, AlertCircle, RotateCw } from "@/components/icons";
 
 interface VideoPlayerProps {
   src: string;

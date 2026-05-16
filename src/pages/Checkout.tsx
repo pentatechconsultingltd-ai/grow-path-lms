@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   BookOpen, CreditCard, Smartphone, CheckCircle, ArrowLeft, ShieldCheck, Lock,
-} from "lucide-react";
+} from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 const Checkout = () => {

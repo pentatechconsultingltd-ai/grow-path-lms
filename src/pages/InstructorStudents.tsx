@@ -14,7 +14,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, UserPlus, Users, BookOpen, CheckCircle2 } from "lucide-react";
+import { Search, UserPlus, Users, BookOpen, CheckCircle2 } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 interface CourseRow {

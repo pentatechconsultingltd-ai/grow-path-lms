@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import {
   BookOpen, Search, Play, CheckCircle2, ShoppingCart, Sparkles, User, Building2, Eye, Lock,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -310,7 +310,7 @@ const StudentCourses = () => {
               <PageLoading />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card p-12 text-center">
+            <div className="rounded-md border border-border bg-card p-12 text-center">
               <BookOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
               <p className="font-semibold text-foreground text-lg">No courses found</p>
               <p className="text-sm text-muted-foreground mt-1">Try adjusting your filters or search</p>
@@ -325,7 +325,7 @@ const StudentCourses = () => {
                 return (
                   <Card
                     key={course.id}
-                    className="overflow-hidden border border-border hover:shadow-lg transition-all hover:border-primary/30 h-full flex flex-col group"
+                    className="overflow-hidden border border-border hover: transition-all hover:border-primary/30 h-full flex flex-col group"
                   >
                     <Link to={`/courses/${course.id}`} className="block">
                       <div className="relative aspect-[16/10] bg-muted overflow-hidden">

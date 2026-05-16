@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, Clock } from "@/components/icons";
 
 interface NewsPost {
   id: string;
@@ -70,7 +70,7 @@ const NewsDetail = () => {
       <div className="container py-16">
         <div className="mx-auto h-6 w-40 animate-pulse rounded bg-muted" />
         <div className="mx-auto mt-6 h-10 w-3/4 animate-pulse rounded bg-muted" />
-        <div className="mt-10 h-72 w-full animate-pulse rounded-2xl bg-muted" />
+        <div className="mt-10 h-72 w-full animate-pulse rounded-md bg-muted" />
       </div>
     );
   }
@@ -158,11 +158,11 @@ const NewsDetail = () => {
           <img
             src={post.cover_image_url}
             alt={post.title}
-            className="aspect-video w-full rounded-2xl border object-cover shadow-lg"
+            className="aspect-video w-full rounded-md border object-cover "
             loading="lazy"
           />
         ) : (
-          <div className="aspect-video w-full rounded-2xl border bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30 shadow-lg" />
+          <div className="aspect-video w-full rounded-md border bg-primary " />
         )}
       </div>
 
@@ -185,12 +185,12 @@ const NewsDetail = () => {
                 <Link
                   key={n.id}
                   to={`/news/${n.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg"
+                  className="group flex flex-col overflow-hidden rounded-md border bg-card transition-all hover:-translate-y-1 hover:"
                 >
                   {n.cover_image_url ? (
                     <img src={n.cover_image_url} alt={n.title} className="aspect-video w-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="aspect-video bg-gradient-to-br from-[hsl(var(--brand-primary))]/30 to-[hsl(var(--teal))]/30" />
+                    <div className="aspect-video bg-primary" />
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <span className="self-start rounded-full bg-[hsl(var(--teal))] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">

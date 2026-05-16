@@ -19,7 +19,7 @@ import {
   Award,
   Zap,
   Tag,
-} from "lucide-react";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -198,7 +198,7 @@ const CourseDetail = () => {
     <div className="bg-background pb-16">
       {/* HERO — full-bleed thumbnail with title overlay (matches Figma reference) */}
       <div className="relative">
-        <div className="relative h-[280px] w-full overflow-hidden bg-gradient-to-br from-slate-900 to-slate-700 sm:h-[360px] md:h-[440px]">
+        <div className="relative h-[280px] w-full overflow-hidden bg-primary sm:h-[360px] md:h-[440px]">
           {course.thumbnail_url ? (
             <img
               src={course.thumbnail_url}
@@ -210,7 +210,7 @@ const CourseDetail = () => {
               <BookOpen className="h-24 w-24" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <div className="absolute inset-0 bg-primary" />
 
           {/* Title block bottom-left */}
           <div className="absolute inset-x-0 bottom-0">
@@ -229,7 +229,7 @@ const CourseDetail = () => {
                 )}
               </div>
               <div className="flex items-start justify-between gap-4">
-                <h1 className="text-2xl font-bold leading-tight text-white drop-shadow-lg sm:text-3xl md:text-4xl">
+                <h1 className="text-2xl font-bold leading-tight text-white drop- sm:text-3xl md:text-4xl">
                   {course.title}
                 </h1>
                 <div className="flex shrink-0 items-center gap-2">
@@ -292,13 +292,13 @@ const CourseDetail = () => {
                 </div>
 
                 {modules.length === 0 ? (
-                  <div className="rounded-xl border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
+                  <div className="rounded-md border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
                     No modules yet. The instructor is still building this course — check back soon!
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {modules.map((mod, mi) => (
-                      <div key={mod.id} className="overflow-hidden rounded-xl border">
+                      <div key={mod.id} className="overflow-hidden rounded-md border">
                         <button
                           onClick={() => toggleModule(mod.id)}
                           className="flex w-full items-center justify-between bg-muted/40 p-4 text-left transition-colors hover:bg-muted"
@@ -353,7 +353,7 @@ const CourseDetail = () => {
 
               {/* ─── INSTRUCTOR ─── */}
               <TabsContent value="instructor" className="pt-2">
-                <div className="rounded-xl border bg-card p-6">
+                <div className="rounded-md border bg-card p-6">
                   <div className="flex items-start gap-4">
                     <Avatar className="h-16 w-16 border">
                       <AvatarImage src={instructorAvatar || undefined} alt={instructorName} />
@@ -387,7 +387,7 @@ const CourseDetail = () => {
 
           {/* STICKY PURCHASE CARD — overlaps the hero on lg+, like the reference */}
           <aside className="lg:col-span-1 lg:-mt-48">
-            <div className="sticky top-20 overflow-hidden rounded-2xl border bg-card shadow-xl ring-1 ring-black/5">
+            <div className="sticky top-20 overflow-hidden rounded-md border bg-card  ring-1 ring-black/5">
               {/* Preview image / video */}
               <div className="relative aspect-video w-full overflow-hidden bg-muted">
                 {course.thumbnail_url ? (
@@ -409,7 +409,7 @@ const CourseDetail = () => {
                     className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors hover:bg-black/40"
                     aria-label="Play promo video"
                   >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[hsl(var(--teal))] shadow-xl">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[hsl(var(--teal))] ">
                       <PlayCircle className="h-9 w-9" />
                     </span>
                   </a>

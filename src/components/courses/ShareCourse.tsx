@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Share2, Link as LinkIcon, Twitter, Facebook, Linkedin, MessageCircle, Check } from "lucide-react";
+import { Share2, Link as LinkIcon, Twitter, Facebook, Linkedin, MessageCircle, Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

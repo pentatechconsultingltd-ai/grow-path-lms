@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { BookOpen, Heart, Award, Compass } from "lucide-react";
+import { BookOpen, Heart, Award, Compass } from "@/components/icons";
 
 const tabs = [
   { id: "courses", label: "My Courses", icon: BookOpen, href: "/student/courses" },
@@ -15,7 +15,7 @@ interface DashboardTabsProps {
 const DashboardTabs = ({ active }: DashboardTabsProps) => {
   const navigate = useNavigate();
   return (
-    <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-card border border-border p-1.5">
+    <div className="flex items-center gap-1 overflow-x-auto rounded-md bg-card border border-border p-1.5">
       {tabs.map((tab) => {
         const isActive = active === tab.id;
         return (
@@ -24,7 +24,7 @@ const DashboardTabs = ({ active }: DashboardTabsProps) => {
             onClick={() => navigate(tab.href)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
               isActive
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground "
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
           >

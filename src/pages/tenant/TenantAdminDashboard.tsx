@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle } from "lucide-react";
+import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 

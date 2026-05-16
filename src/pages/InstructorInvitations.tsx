@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
+import { Copy, Mail, RefreshCw, Trash2, UserPlus, Upload, FileSpreadsheet, Loader2 } from "@/components/icons";
 
 interface Invitation {
   id: string;
@@ -189,7 +189,7 @@ John Smith,john@example.com,Intro to Web Development,
                   <FileSpreadsheet className="h-4 w-4 mr-2" /> Download sample CSV
                 </Button>
                 <div
-                  className="border-2 border-dashed rounded-xl p-8 text-center hover:bg-muted/40 cursor-pointer transition"
+                  className="border-2 border-dashed rounded-md p-8 text-center hover:bg-muted/40 cursor-pointer transition"
                   onClick={() => fileRef.current?.click()}
                 >
                   {bulkLoading ? (

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, AlertCircle } from "lucide-react";
+import { Download, FileText, AlertCircle } from "@/components/icons";
 
 interface PublicReportData {
   type: string;

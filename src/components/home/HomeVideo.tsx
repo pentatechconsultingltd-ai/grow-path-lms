@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 
 interface VideoSetting {
@@ -46,9 +46,9 @@ const HomeVideo = () => {
 
   return (
     <div className="relative">
-      <div className="absolute -left-3 -top-3 h-20 w-20 rounded-2xl border-4 border-[hsl(var(--teal))]" />
-      <div className="absolute -bottom-3 -right-3 h-24 w-24 rounded-2xl border-4 border-[hsl(var(--brand-primary))]" />
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-gradient-to-br from-[hsl(var(--brand-primary))] to-[hsl(var(--teal))] shadow-2xl">
+      <div className="absolute -left-3 -top-3 h-20 w-20 rounded-md border-4 border-[hsl(var(--teal))]" />
+      <div className="absolute -bottom-3 -right-3 h-24 w-24 rounded-md border-4 border-[hsl(var(--brand-primary))]" />
+      <div className="relative aspect-video overflow-hidden rounded-md bg-primary ">
         {playing && embedSrc ? (
           <iframe
             src={`${embedSrc}?autoplay=1`}
@@ -76,7 +76,7 @@ const HomeVideo = () => {
                 onClick={() => video?.url && setPlaying(true)}
                 disabled={!video?.url}
                 aria-label={video?.url ? "Play video" : "Video coming soon"}
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[hsl(var(--brand-primary))] shadow-xl transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-70"
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[hsl(var(--brand-primary))]  transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <Play className="ml-1 h-7 w-7 fill-current" />
               </button>

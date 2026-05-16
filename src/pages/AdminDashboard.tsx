@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Users, BookOpen, DollarSign, GraduationCap, Star, Mail, ArrowUpRight,
-} from "lucide-react";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -142,7 +142,7 @@ const AdminDashboard = () => {
                   <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
                   <p className="mt-1 text-2xl font-bold">{stat.value}</p>
                 </div>
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.bg}`}>
+                <div className={`flex h-11 w-11 items-center justify-center rounded-md ${stat.bg}`}>
                   <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
                 </div>
               </div>

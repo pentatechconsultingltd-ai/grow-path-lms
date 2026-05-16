@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, Send } from "lucide-react";
+import { Star, Send } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 
 interface Review {

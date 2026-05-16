@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, BookOpen, Calendar, CheckCircle2, CreditCard, Mail, Clock } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, CheckCircle2, CreditCard, Mail, Clock } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
 interface Profile {
@@ -259,7 +259,7 @@ const StatCard = ({ icon: Icon, label, value, bg, color }: any) => (
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
           <p className="mt-1 text-xl font-bold">{value}</p>
         </div>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${bg}`}>
+        <div className={`flex h-10 w-10 items-center justify-center rounded-md ${bg}`}>
           <Icon className={`h-5 w-5 ${color}`} />
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Award, Download } from "lucide-react";
+import { Award, Download } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import jsPDF from "jspdf";
 
@@ -63,7 +63,7 @@ const CertificatesList = () => {
 
   if (certs.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-card p-8 text-center">
+      <div className="rounded-md border border-border bg-card p-8 text-center">
         <Award className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
         <p className="font-medium text-foreground">No certificates yet</p>
         <p className="text-sm text-muted-foreground mt-1">Complete a course to earn your first certificate</p>
@@ -77,7 +77,7 @@ const CertificatesList = () => {
         <Award className="h-5 w-5 text-warning" /> Certificates
       </h2>
       {certs.map((c) => (
-        <div key={c.id} className="flex items-center gap-4 rounded-lg border bg-card p-4 hover:shadow-sm transition-shadow">
+        <div key={c.id} className="flex items-center gap-4 rounded-lg border bg-card p-4 hover: transition-shadow">
           <Award className="h-8 w-8 text-warning shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm truncate">{c.course_title}</p>

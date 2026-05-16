@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import RichTextEditor from "@/components/instructor/RichTextEditor";
 import {
   BookOpen, Save, ArrowLeft, Plus, X, Image, Target, Award, PlusCircle, Send,
-} from "lucide-react";
+} from "@/components/icons";
 
 const DEFAULT_CATEGORIES = [
   "Web Development", "Mobile Development", "Data Science", "Machine Learning",

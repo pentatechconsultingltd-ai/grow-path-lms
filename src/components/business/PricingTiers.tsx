@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { PlanTier } from "@/data/businessPlans";
 
@@ -14,7 +14,7 @@ const PricingTiers = ({ tiers }: PricingTiersProps) => {
       {tiers.map((tier) => (
         <div
           key={tier.name}
-          className="relative flex flex-col rounded-2xl border border-white/5 bg-[#0b1120] p-6 text-slate-100 shadow-sm"
+          className="relative flex flex-col rounded-md border border-white/5 bg-[#0b1120] p-6 text-slate-100 "
         >
           <h3 className="text-center text-base font-medium text-slate-200">{tier.name}</h3>
 
