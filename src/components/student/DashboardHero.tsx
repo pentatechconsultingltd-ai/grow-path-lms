@@ -28,7 +28,7 @@ const DashboardHero = ({
 }: DashboardHeroProps) => {
   return (
     <section
-      className="rounded-xl border border-primary/10 bg-primary/[0.05] px-4 py-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between animate-fade-in"
+      className="rounded-md border border-primary/10 bg-primary/[0.05] px-4 py-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between animate-fade-in"
       aria-label="Dashboard hero"
     >
       {/* LEFT — greeting */}

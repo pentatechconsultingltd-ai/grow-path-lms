@@ -125,7 +125,7 @@ const AdminReports = () => {
         {summaryCards.map((s) => (
           <Card key={s.label}>
             <CardContent className="p-4 text-center">
-              <div className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl ${s.bg}`}>
+              <div className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-md ${s.bg}`}>
                 <s.icon className={`h-5 w-5 ${s.color}`} />
               </div>
               <p className="text-lg font-bold">{s.value}</p>

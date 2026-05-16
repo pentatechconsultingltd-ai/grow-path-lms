@@ -21,7 +21,7 @@ interface Props {
 const PAGE = 8;
 
 const SkeletonCard = () => (
-  <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+  <div className="overflow-hidden rounded-md border border-border/60 bg-card">
     <Skeleton className="aspect-[16/10] w-full" />
     <div className="space-y-3 p-4">
       <Skeleton className="h-4 w-20" />
@@ -197,7 +197,7 @@ const RelatedCourses = ({ currentId, category }: Props) => {
       </div>
 
       {!loading && filtered.length === 0 && (
-        <div className="mt-8 rounded-xl border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
+        <div className="mt-8 rounded-md border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
           No courses match your search. Try a different keyword or filter.
         </div>
       )}

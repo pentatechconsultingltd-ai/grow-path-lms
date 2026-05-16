@@ -56,7 +56,7 @@ const AuthDebugPanel = () => {
 
   return (
     <div
-      className="fixed bottom-3 left-3 z-[9998] w-[260px] rounded-md border border-border/60 bg-background/95 p-3 text-[11px] font-mono shadow-lg backdrop-blur"
+      className="fixed bottom-3 left-3 z-[9998] w-[260px] rounded-md border border-border/60 bg-background/95 p-3 text-[11px] font-mono  backdrop-blur"
       role="status"
     >
       <div className="mb-2 flex items-center justify-between">

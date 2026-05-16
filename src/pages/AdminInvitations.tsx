@@ -286,7 +286,7 @@ John Smith,john@example.com,Intro to Web Development,
                   <FileSpreadsheet className="h-4 w-4 mr-2" /> Download sample CSV
                 </Button>
                 <div
-                  className="border-2 border-dashed rounded-xl p-8 text-center hover:bg-muted/40 cursor-pointer transition"
+                  className="border-2 border-dashed rounded-md p-8 text-center hover:bg-muted/40 cursor-pointer transition"
                   onClick={() => fileRef.current?.click()}
                 >
                   {bulkLoading ? (

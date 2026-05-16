@@ -12,7 +12,7 @@ const Status = () => {
   const ts = new Date().toLocaleString();
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-background text-foreground">
-      <section className="w-full max-w-xl rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <section className="w-full max-w-xl rounded-md border border-border bg-card p-8 ">
         <div className="flex items-center gap-3 mb-2">
           <span
             aria-hidden

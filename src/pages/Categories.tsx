@@ -13,7 +13,7 @@ const Categories = () => (
           <Link
             key={cat.id}
             to={`/courses?category=${cat.id}`}
-            className="flex flex-col items-center gap-3 rounded-xl border bg-card p-8 text-center transition-all hover:shadow-lg hover:border-primary/30"
+            className="flex flex-col items-center gap-3 rounded-md border bg-card p-8 text-center transition-all hover: hover:border-primary/30"
           >
             <span className="text-4xl">{cat.icon}</span>
             <h3 className="font-semibold">{cat.name}</h3>

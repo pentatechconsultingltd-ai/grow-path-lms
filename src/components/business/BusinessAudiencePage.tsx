@@ -47,7 +47,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
                 <BookDemoButton
                   userType={demoUserType}
                   size="lg"
-                  className={cn("rounded-full px-7 shadow-lg", t.ctaBg, t.ctaHover, t.ctaText)}
+                  className={cn("rounded-full px-7 ", t.ctaBg, t.ctaHover, t.ctaText)}
                   label={audience.heroCta.label}
                 />
                 <Button
@@ -70,7 +70,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
                     <div
                       key={i}
                       className={cn(
-                        "rounded-2xl bg-white/15 backdrop-blur border border-white/20 flex items-center justify-center text-white",
+                        "rounded-md bg-white/15 backdrop-blur border border-white/20 flex items-center justify-center text-white",
                         i === 0 && "row-span-2",
                       )}
                     >
@@ -78,7 +78,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
                     </div>
                   ))}
                 </div>
-                <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
+                <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-md bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
                   <Icon className="h-10 w-10 text-white" />
                 </div>
               </div>
@@ -103,9 +103,9 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
               return (
                 <div
                   key={p.title}
-                  className="group rounded-2xl border bg-card p-6 transition hover:shadow-md hover:-translate-y-0.5"
+                  className="group rounded-md border bg-card p-6 transition hover: hover:-translate-y-0.5"
                 >
-                  <div className={cn("mb-4 flex h-11 w-11 items-center justify-center rounded-xl", t.accentSoft, t.accentText)}>
+                  <div className={cn("mb-4 flex h-11 w-11 items-center justify-center rounded-md", t.accentSoft, t.accentText)}>
                     <PIcon className="h-5 w-5" />
                   </div>
                   <h3 className="text-base font-bold">{p.title}</h3>
@@ -131,8 +131,8 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
             {audience.solutions.map((s) => {
               const SIcon = s.icon;
               return (
-                <div key={s.title} className="rounded-2xl border bg-card p-6 transition hover:shadow-md">
-                  <div className={cn("mb-4 flex h-12 w-12 items-center justify-center rounded-xl", t.accentBg)}>
+                <div key={s.title} className="rounded-md border bg-card p-6 transition hover:">
+                  <div className={cn("mb-4 flex h-12 w-12 items-center justify-center rounded-md", t.accentBg)}>
                     <SIcon className={cn("h-6 w-6", t.ctaText)} />
                   </div>
                   <h3 className="text-base font-bold">{s.title}</h3>
@@ -156,7 +156,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
               <div
                 key={u.title}
                 className={cn(
-                  "relative rounded-2xl border bg-card p-7 overflow-hidden",
+                  "relative rounded-md border bg-card p-7 overflow-hidden",
                   "before:absolute before:inset-x-0 before:top-0 before:h-1",
                   t.accentBg,
                   "before:bg-current",
@@ -182,7 +182,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
             {audience.metrics.map((m) => (
               <div
                 key={m.label}
-                className="rounded-2xl border border-white/20 bg-white/10 backdrop-blur p-6 text-center"
+                className="rounded-md border border-white/20 bg-white/10 backdrop-blur p-6 text-center"
               >
                 <div className="text-3xl font-bold md:text-4xl">{m.value}</div>
                 <div className="mt-1.5 text-sm text-white/80">{m.label}</div>
@@ -203,7 +203,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
             {audience.testimonials.map((tt) => (
               <figure
                 key={tt.author}
-                className="relative rounded-2xl border bg-card p-7"
+                className="relative rounded-md border bg-card p-7"
               >
                 <Quote className={cn("absolute right-6 top-6 h-8 w-8 opacity-20", t.accentText)} />
                 <div className={cn("flex gap-0.5 mb-3", t.accentText)}>
@@ -258,7 +258,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
                 <BookDemoButton
                   userType={demoUserType}
                   size="lg"
-                  className={cn("rounded-full px-8 shadow-lg", t.ctaBg, t.ctaHover, t.ctaText)}
+                  className={cn("rounded-full px-8 ", t.ctaBg, t.ctaHover, t.ctaText)}
                   label={audience.finalCtaLabel}
                 />
                 <Button

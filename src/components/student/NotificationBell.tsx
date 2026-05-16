@@ -151,7 +151,7 @@ const NotificationBell = () => {
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-[380px] p-0 overflow-hidden bg-card border-border shadow-2xl"
+        className="w-[380px] p-0 overflow-hidden bg-card border-border "
       >
         {/* Header */}
         <div className="px-5 pt-5 pb-3">

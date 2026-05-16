@@ -19,7 +19,7 @@ const BackToTop = () => {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       size="icon"
       aria-label="Back to top"
-      className="fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full bg-[hsl(var(--teal))] text-white shadow-xl hover:bg-[hsl(var(--teal))]/90"
+      className="fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full bg-[hsl(var(--teal))] text-white  hover:bg-[hsl(var(--teal))]/90"
     >
       <ArrowUp className="h-5 w-5" />
     </Button>

@@ -134,7 +134,7 @@ const ProfileMenu = () => {
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-80 p-0 overflow-y-auto max-h-[85vh] bg-card border-border shadow-2xl"
+        className="w-80 p-0 overflow-y-auto max-h-[85vh] bg-card border-border "
       >
         {/* Header — profile snapshot */}
         <div className="p-4 border-b border-border">

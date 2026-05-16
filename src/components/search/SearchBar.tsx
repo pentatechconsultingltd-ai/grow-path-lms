@@ -118,7 +118,7 @@ const SearchBar = ({
       </form>
 
       {open && recent.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg overflow-hidden">
+        <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-lg border border-border bg-popover text-popover-foreground  overflow-hidden">
           <div className="flex items-center justify-between px-3 py-2 border-b border-border">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               Recent searches

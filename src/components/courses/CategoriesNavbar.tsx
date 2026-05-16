@@ -369,7 +369,7 @@ const CategoriesNavbar = ({ active, onSelect }: Props) => {
                     id={menuId}
                     role="menu"
                     aria-label={`${cat.name} subcategories`}
-                    className="absolute left-0 top-full z-50 flex bg-popover text-popover-foreground border rounded-md shadow-xl min-w-[640px]"
+                    className="absolute left-0 top-full z-50 flex bg-popover text-popover-foreground border rounded-md  min-w-[640px]"
                   >
                     <ul className="w-60 border-r py-2" role="none">
                       {subs.map((sub, sidx) => (

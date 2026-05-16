@@ -36,7 +36,7 @@ const StatCard = ({
   return (
     <Card className="overflow-hidden">
       <CardContent className="p-5 flex items-center gap-4">
-        <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${tones[tone]}`}>
+        <div className={`h-12 w-12 rounded-md flex items-center justify-center ${tones[tone]}`}>
           <Icon className="h-6 w-6" />
         </div>
         <div className="min-w-0">

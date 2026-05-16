@@ -415,7 +415,7 @@ const AdminDemoRequests = () => {
               </div>
 
               {Object.keys(active.extra_details ?? {}).length > 0 && (
-                <div className="rounded-xl border bg-muted/30 p-4">
+                <div className="rounded-md border bg-muted/30 p-4">
                   <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                     Additional details
                   </h4>
@@ -435,7 +435,7 @@ const AdminDemoRequests = () => {
                   <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                     Message
                   </h4>
-                  <p className="rounded-xl border bg-card p-4 text-sm whitespace-pre-wrap">
+                  <p className="rounded-md border bg-card p-4 text-sm whitespace-pre-wrap">
                     {active.message}
                   </p>
                 </div>
@@ -502,7 +502,7 @@ const MetricCard = ({
 }) => (
   <Card>
     <CardContent className="flex items-center gap-4 p-5">
-      <div className={cn("flex h-11 w-11 items-center justify-center rounded-xl", accent)}>
+      <div className={cn("flex h-11 w-11 items-center justify-center rounded-md", accent)}>
         {icon}
       </div>
       <div>
@@ -522,7 +522,7 @@ const DetailRow = ({
   label: string;
   value: string;
 }) => (
-  <div className="rounded-xl border bg-card p-3">
+  <div className="rounded-md border bg-card p-3">
     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
       {icon}
       {label}

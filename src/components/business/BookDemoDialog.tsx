@@ -445,7 +445,7 @@ export default function BookDemoDialog({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-5 shadow-sm">
+    <div className="space-y-4 rounded-md border border-border/60 bg-card/50 p-5 ">
       <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </h3>

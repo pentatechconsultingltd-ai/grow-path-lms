@@ -480,7 +480,7 @@ const AdminTenantDetail = () => {
       </Tabs>
 
       {saving && (
-        <div className="fixed bottom-4 right-4 bg-card border rounded-lg shadow-lg px-3 py-2 text-xs flex items-center gap-2">
+        <div className="fixed bottom-4 right-4 bg-card border rounded-lg  px-3 py-2 text-xs flex items-center gap-2">
           <Loader2 className="h-3 w-3 animate-spin" />Saving…
         </div>
       )}
