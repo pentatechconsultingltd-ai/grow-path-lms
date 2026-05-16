@@ -88,6 +88,7 @@ export const Heart = P("Heart");
 export const HelpCircle = P("Question");
 export const Home = P("House");
 export const Image = P("Image");
+export const Info = P("Info");
 export const Italic = P("TextItalic");
 export const KeyRound = P("Key");
 export const Layers = P("Stack");

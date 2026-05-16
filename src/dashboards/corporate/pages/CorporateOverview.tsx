@@ -6,9 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle } from "@/components/icons";
+import { Users, BookOpen, Award, CheckCircle2, ShieldCheck, ArrowRight, Calendar, AlertTriangle, Info } from "@/components/icons";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
+import { toTitleCase } from "@/lib/titleCase";
 
 interface Stats {
   trainees: number;
@@ -169,12 +171,21 @@ const CorporateOverview = () => {
   const seatColor = seatPct >= 100 ? "bg-destructive" : seatPct >= 90 ? "bg-amber-500" : "bg-primary";
 
   const cards = [
-    { label: "Total trainees", value: stats?.trainees, icon: Users, empty: "Invite first trainee", to: "/corporate/trainees" },
-    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users, empty: "Create cohort", to: "/corporate/cohorts" },
-    { label: "Courses", value: stats?.courses, icon: BookOpen, empty: "Browse catalog", to: "/corporate/courses" },
-    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2, suffix: true },
-    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true },
+    { label: "Total trainees", value: stats?.trainees, icon: Users, empty: "Invite first trainee", to: "/corporate/trainees", tip: "Active learners with the trainee role in this workspace." },
+    { label: "Active cohorts", value: stats?.activeCohorts, icon: Users, empty: "Create cohort", to: "/corporate/cohorts", tip: "Cohorts whose start date has passed and end date has not." },
+    { label: "Courses", value: stats?.courses, icon: BookOpen, empty: "Browse catalog", to: "/corporate/courses", tip: "Courses owned by your workspace, including drafts." },
+    { label: "Completion rate", value: stats ? `${stats.completionRate}%` : null, icon: CheckCircle2, suffix: true, tip: "Share of all enrollments in your courses that have been completed." },
+    { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true, tip: "Share of trainees who finished every mandatory cohort course on or before its deadline." },
   ];
+
+  // Onboarding checklist — first-run guidance, hides itself once everything is done
+  const checklist = [
+    { label: "Invite your first trainee", done: (stats?.trainees ?? 0) > 0, to: "/corporate/trainees" },
+    { label: "Create your first cohort", done: (stats?.activeCohorts ?? 0) > 0 || activeCohorts.length > 0, to: "/corporate/cohorts" },
+    { label: "Add a course to a cohort", done: (stats?.courses ?? 0) > 0, to: "/corporate/courses" },
+    { label: "Brand your workspace", done: !!(tenant?.brand_color || tenant?.logo_url), to: "/corporate/settings" },
+  ];
+  const showChecklist = !loading && checklist.some((s) => !s.done);
 
   const pendingTotal = pending.invites + pending.drafts + pending.deadlines.length;
 
@@ -185,24 +196,67 @@ const CorporateOverview = () => {
         <p className="text-sm text-muted-foreground">Tenant-scoped metrics for {tenant?.slug}.cloudproject.click</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map((c) => (
-          <Card key={c.label}>
-            <CardContent className="p-5">
-              <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-                <c.icon className="h-3.5 w-3.5" /> {c.label}
-              </div>
-              {loading || c.value == null ? (
-                <Skeleton className="h-8 w-20" />
-              ) : c.value === 0 && c.to ? (
-                <Link to={c.to} className="text-sm font-medium text-primary hover:underline">{c.empty} →</Link>
-              ) : (
-                <p className="text-2xl font-bold">{c.value}</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <TooltipProvider delayDuration={150}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {cards.map((c) => (
+            <Card key={c.label}>
+              <CardContent className="p-5">
+                <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                  <c.icon className="h-3.5 w-3.5" /> <span className="flex-1">{c.label}</span>
+                  {c.tip && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" aria-label={`About ${c.label}`} className="text-muted-foreground/70 hover:text-foreground">
+                          <Info className="h-3.5 w-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[220px] text-xs leading-snug">{c.tip}</TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
+                {loading || c.value == null ? (
+                  <Skeleton className="h-8 w-20" />
+                ) : c.value === 0 && c.to ? (
+                  <Link to={c.to} className="text-sm font-medium text-primary hover:underline">{c.empty} →</Link>
+                ) : (
+                  <p className="text-2xl font-bold">{c.value}</p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </TooltipProvider>
+
+      {showChecklist && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CheckCircle2 className="h-4 w-4 text-primary" /> Get started
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">A few quick steps to set up your workspace.</p>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {checklist.map((s) => (
+                <li key={s.label}>
+                  <Link
+                    to={s.to}
+                    className={`flex items-center justify-between rounded-md border p-3 text-sm hover:bg-muted ${s.done ? "opacity-60" : ""}`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${s.done ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/30"}`}>
+                        {s.done && <CheckCircle2 className="h-3 w-3" />}
+                      </span>
+                      <span className={s.done ? "line-through" : "font-medium"}>{s.label}</span>
+                    </span>
+                    {!s.done && <ArrowRight className="h-4 w-4 text-muted-foreground" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -220,10 +274,10 @@ const CorporateOverview = () => {
                 {activeCohorts.map((c) => (
                   <div key={c.id}>
                     <div className="mb-1 flex items-center justify-between text-sm">
-                      <Link to={`/corporate/cohorts/${c.id}`} className="font-medium hover:underline">{c.name}</Link>
+                      <Link to={`/corporate/cohorts/${c.id}`} className="font-medium hover:underline">{toTitleCase(c.name)}</Link>
                       <span className="text-muted-foreground">{c.member_count} trainees · {c.completion}%</span>
                     </div>
-                    {c.department && <p className="mb-1 text-xs text-muted-foreground">{c.department}</p>}
+                    {c.department && <p className="mb-1 text-xs text-muted-foreground">{toTitleCase(c.department)}</p>}
                     <Progress value={c.completion} className="h-2" />
                   </div>
                 ))}
@@ -257,7 +311,7 @@ const CorporateOverview = () => {
                   <Link key={i} to={`/corporate/cohorts/${d.cohort_id}`} className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 p-3 text-sm hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/20">
                     <span className="flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4 text-amber-600" />
-                      <span><span className="font-medium">{d.course_title}</span> · {d.cohort_name} due {new Date(d.deadline).toLocaleDateString()}</span>
+                      <span><span className="font-medium">{d.course_title}</span> · {toTitleCase(d.cohort_name)} due {new Date(d.deadline).toLocaleDateString()}</span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </Link>

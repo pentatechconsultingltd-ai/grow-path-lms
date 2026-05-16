@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { toTitleCase } from "@/lib/titleCase";
 
 interface Cohort {
   id: string; name: string; department: string | null;
@@ -235,9 +236,9 @@ const CorporateCohorts = () => {
                     return (
                       <TableRow key={c.id}>
                         <TableCell>
-                          <Link to={`/corporate/cohorts/${c.id}`} className="font-medium text-primary hover:underline">{c.name}</Link>
+                          <Link to={`/corporate/cohorts/${c.id}`} className="font-medium text-primary hover:underline">{toTitleCase(c.name)}</Link>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{c.department || "—"}</TableCell>
+                        <TableCell className="text-muted-foreground">{c.department ? toTitleCase(c.department) : "—"}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           <div className="flex items-center gap-1"><Calendar className="h-3 w-3" />{c.start_date}</div>
                         </TableCell>

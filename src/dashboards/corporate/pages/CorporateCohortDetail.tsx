@@ -10,6 +10,7 @@ import { ArrowLeft, Archive, FileDown, AlertTriangle, Calendar } from "@/compone
 import { supabase } from "@/integrations/supabase/client";
 import { useCorporate as useTenant } from "../context";
 import { toast } from "@/hooks/use-toast";
+import { toTitleCase } from "@/lib/titleCase";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -146,9 +147,9 @@ const CorporateCohortDetail = () => {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">{cohort.name}</h1>
+          <h1 className="text-2xl font-bold">{toTitleCase(cohort.name)}</h1>
           <p className="text-sm text-muted-foreground">
-            {cohort.department && <>{cohort.department} · </>}
+            {cohort.department && <>{toTitleCase(cohort.department)} · </>}
             {cohort.start_date} → {cohort.end_date} · seats {members.length}/{cohort.seat_limit}
             {cohort.archived_at && <Badge variant="outline" className="ml-2">Archived</Badge>}
           </p>
