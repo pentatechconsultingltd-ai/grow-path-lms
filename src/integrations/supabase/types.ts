@@ -1702,6 +1702,59 @@ export type Database = {
           },
         ]
       }
+      tenant_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          invoice_number: string
+          issued_at: string
+          paid_at: string | null
+          pdf_url: string | null
+          period_end: string | null
+          period_start: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_number: string
+          issued_at?: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_invoices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_onboarding_config: {
         Row: {
           config: Json
@@ -1754,6 +1807,7 @@ export type Database = {
           payment_method: string | null
           plan: Database["public"]["Enums"]["tenant_plan"]
           seat_limit: number
+          secondary_color: string | null
           slug: string
           status: Database["public"]["Enums"]["tenant_status"]
           storage_limit_gb: number
@@ -1779,6 +1833,7 @@ export type Database = {
           payment_method?: string | null
           plan?: Database["public"]["Enums"]["tenant_plan"]
           seat_limit?: number
+          secondary_color?: string | null
           slug: string
           status?: Database["public"]["Enums"]["tenant_status"]
           storage_limit_gb?: number
@@ -1804,6 +1859,7 @@ export type Database = {
           payment_method?: string | null
           plan?: Database["public"]["Enums"]["tenant_plan"]
           seat_limit?: number
+          secondary_color?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["tenant_status"]
           storage_limit_gb?: number

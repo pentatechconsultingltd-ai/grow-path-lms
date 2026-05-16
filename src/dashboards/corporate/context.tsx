@@ -17,6 +17,7 @@ export interface CorporateTenant {
   custom_domain: string | null;
   logo_url: string | null;
   brand_color: string;
+  secondary_color: string | null;
   seat_limit: number;
   instructor_limit: number;
   storage_limit_gb: number;
