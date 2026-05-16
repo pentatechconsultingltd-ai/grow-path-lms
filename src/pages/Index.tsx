@@ -14,6 +14,7 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
+import ctaGraduation from "@/assets/cta-graduation.png";
 
 interface PlatformStats {
   courses: number;
