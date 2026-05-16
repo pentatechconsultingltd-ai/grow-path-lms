@@ -1,69 +1,76 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, Phone, Mail } from "@/components/icons";
+import { GraduationCap, Phone, EnvelopeSimple } from "@phosphor-icons/react";
 
 const Footer = () => (
-  <footer className="gradient-dark mt-auto">
-    <div className="container py-10 md:py-14">
-      <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
+  <footer className="mt-auto bg-[#080D0B]">
+    <div className="mx-auto max-w-[1120px] px-6 py-16 md:py-20">
+      <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <Link to="/" className="flex items-center gap-2.5 font-bold text-lg text-primary-foreground mb-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent">
-              <GraduationCap className="h-4 w-4 text-accent-foreground" />
+          <Link to="/" className="mb-5 flex items-center gap-2.5 text-[#F9FAFB]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896]">
+              <GraduationCap weight="bold" className="h-4 w-4 text-[#080D0B]" />
             </div>
-            <span>LearnHub</span>
+            <span className="text-base font-semibold">LearnHub</span>
           </Link>
-          <p className="text-sm text-primary-foreground/60 mb-4">
-            Quality education accessible to everyone, everywhere.
+          <p className="mb-5 text-sm leading-7 text-[#9CA3AF]">
+            Quality education accessible to everyone, everywhere across Africa.
           </p>
-          <div className="space-y-2 text-sm text-primary-foreground/70">
+          <div className="space-y-2 text-sm text-[#9CA3AF]">
             <div className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-accent" />
+              <Phone weight="regular" className="h-4 w-4 text-[#00C896]" />
               <span>+254 700 000 112</span>
             </div>
             <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-accent" />
+              <EnvelopeSimple weight="regular" className="h-4 w-4 text-[#00C896]" />
               <span>info@learnhub.com</span>
             </div>
           </div>
         </div>
+
         <div>
-          <h4 className="mb-4 text-sm font-semibold text-primary-foreground">Quick Links</h4>
-          <div className="flex flex-col gap-2.5 text-sm text-primary-foreground/60">
-            <Link to="/courses" className="hover:text-accent transition-colors">Browse Courses</Link>
-            <Link to="/categories" className="hover:text-accent transition-colors">Categories</Link>
-            <Link to="/about" className="hover:text-accent transition-colors">About Us</Link>
-            <span className="cursor-default">FAQ</span>
+          <h4 className="mb-5 text-sm font-semibold text-[#F9FAFB]">Quick Links</h4>
+          <div className="flex flex-col gap-3 text-sm text-[#9CA3AF]">
+            <Link to="/courses" className="transition-colors hover:text-[#F9FAFB]">Browse Courses</Link>
+            <Link to="/categories" className="transition-colors hover:text-[#F9FAFB]">Categories</Link>
+            <Link to="/business/institutions" className="transition-colors hover:text-[#F9FAFB]">For Business</Link>
+            <Link to="/news" className="transition-colors hover:text-[#F9FAFB]">News</Link>
           </div>
         </div>
+
         <div>
-          <h4 className="mb-4 text-sm font-semibold text-primary-foreground">For Instructors</h4>
-          <div className="flex flex-col gap-2.5 text-sm text-primary-foreground/60">
-            <Link to="/signup" className="hover:text-accent transition-colors">Become an Instructor</Link>
-            <Link to="/instructor/dashboard" className="hover:text-accent transition-colors">Instructor Dashboard</Link>
+          <h4 className="mb-5 text-sm font-semibold text-[#F9FAFB]">For Instructors</h4>
+          <div className="flex flex-col gap-3 text-sm text-[#9CA3AF]">
+            <Link to="/signup?role=instructor" className="transition-colors hover:text-[#F9FAFB]">Become an Instructor</Link>
+            <Link to="/instructor/dashboard" className="transition-colors hover:text-[#F9FAFB]">Instructor Dashboard</Link>
           </div>
         </div>
+
         <div>
-          <h4 className="mb-4 text-sm font-semibold text-primary-foreground">Newsletter</h4>
-          <p className="text-sm text-primary-foreground/60 mb-4">
+          <h4 className="mb-5 text-sm font-semibold text-[#F9FAFB]">Newsletter</h4>
+          <p className="mb-4 text-sm leading-7 text-[#9CA3AF]">
             Sign up to get the latest updates.
           </p>
-          <div className="flex">
+          <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
             <input
               type="email"
-              placeholder="Enter email"
-              className="flex-1 rounded-l-lg border-0 bg-primary-foreground/10 px-3 py-2 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:outline-none focus:ring-1 focus:ring-accent"
+              placeholder="you@email.com"
+              className="flex-1 rounded-md border border-[#1E2E28] bg-[#111C18] px-3 py-2.5 text-sm text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#00C896] focus:outline-none"
             />
-            <button className="rounded-r-lg bg-accent px-4 py-2 text-accent-foreground hover:bg-accent/90 transition-colors">
-              <Mail className="h-4 w-4" />
+            <button
+              type="submit"
+              className="rounded-md bg-[#00C896] px-4 py-2.5 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
+            >
+              Join
             </button>
-          </div>
+          </form>
         </div>
       </div>
-      <div className="mt-10 border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-primary-foreground/50">
+
+      <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#1E2E28] pt-6 text-xs text-[#9CA3AF] md:flex-row">
         <span>© 2026 LearnHub. All rights reserved.</span>
-        <div className="flex gap-4">
-          <span className="hover:text-primary-foreground/80 cursor-pointer">Terms & Conditions</span>
-          <span className="hover:text-primary-foreground/80 cursor-pointer">Privacy Policy</span>
+        <div className="flex gap-6">
+          <Link to="#" className="hover:text-[#F9FAFB]">Terms</Link>
+          <Link to="#" className="hover:text-[#F9FAFB]">Privacy</Link>
         </div>
       </div>
     </div>
