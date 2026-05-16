@@ -40,4 +40,6 @@ export interface LiveClassesScope {
   tenantId: string;
   basePath: string;     // e.g. "/corporate"
   dashboardLabel: string; // e.g. "Corporate"
+  /** Optional inline explainer card shown when no sessions exist at all. */
+  emptyHelp?: import("react").ReactNode;
 }

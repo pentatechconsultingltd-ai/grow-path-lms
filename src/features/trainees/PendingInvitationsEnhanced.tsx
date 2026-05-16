@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Info } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -68,10 +70,24 @@ export const PendingInvitationsEnhanced = ({ tenantId }: { tenantId: string }) =
           <CardTitle>Pending invitations</CardTitle>
           <div className="flex items-center gap-4">
             <Badge variant="secondary">Acceptance: {acceptanceRate}%</Badge>
-            <div className="flex items-center gap-2">
-              <Label htmlFor="autorem" className="text-xs">Auto-remind after 3 days</Label>
-              <Switch id="autorem" checked={autoReminder} onCheckedChange={setAutoReminder} />
-            </div>
+            <TooltipProvider>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="autorem" className="flex items-center gap-1 text-xs">
+                  Auto-remind after 3 days
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" aria-label="What does auto-remind do?" className="text-muted-foreground hover:text-foreground">
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-xs text-xs">
+                      Automatically resends the invitation email to trainees who have not accepted their invitation after 3 days.
+                    </TooltipContent>
+                  </Tooltip>
+                </Label>
+                <Switch id="autorem" checked={autoReminder} onCheckedChange={setAutoReminder} />
+              </div>
+            </TooltipProvider>
           </div>
         </div>
       </CardHeader>
