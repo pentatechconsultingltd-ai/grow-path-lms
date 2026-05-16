@@ -311,7 +311,7 @@ const CorporateOverview = () => {
                   <Link key={i} to={`/corporate/cohorts/${d.cohort_id}`} className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 p-3 text-sm hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/20">
                     <span className="flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4 text-amber-600" />
-                      <span><span className="font-medium">{d.course_title}</span> · {d.cohort_name} due {new Date(d.deadline).toLocaleDateString()}</span>
+                      <span><span className="font-medium">{d.course_title}</span> · {toTitleCase(d.cohort_name)} due {new Date(d.deadline).toLocaleDateString()}</span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </Link>
