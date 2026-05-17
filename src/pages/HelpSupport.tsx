@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { HelpCircle, Mail, BookOpen, MessageSquare, ExternalLink } from "@/components/icons";
+import SupportChat from "@/components/support/SupportChat";
 
 const FAQS = [
   {
