@@ -1841,6 +1841,68 @@ export type Database = {
           },
         ]
       }
+      tenant_signup_requests: {
+        Row: {
+          cohort_id: string | null
+          created_at: string
+          department: string | null
+          email: string
+          full_name: string
+          id: string
+          message: string | null
+          phone: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["tenant_signup_status"]
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          cohort_id?: string | null
+          created_at?: string
+          department?: string | null
+          email: string
+          full_name: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["tenant_signup_status"]
+          tenant_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          cohort_id?: string | null
+          created_at?: string
+          department?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["tenant_signup_status"]
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_signup_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           admin_email: string
@@ -2128,6 +2190,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      tenant_seat_usage: { Args: { _tenant_id: string }; Returns: number }
       user_tenant_id: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
@@ -2149,6 +2212,7 @@ export type Database = {
       invitation_status: "pending" | "accepted" | "expired" | "revoked"
       notification_type: "course_completed" | "course_inactive" | "general"
       tenant_plan: "freemium" | "growth" | "enterprise" | "custom"
+      tenant_signup_status: "pending" | "approved" | "rejected" | "waitlist"
       tenant_status: "active" | "suspended" | "trial"
       tenant_type: "institution" | "corporate" | "ngo" | "individual"
     }
@@ -2298,6 +2362,7 @@ export const Constants = {
       invitation_status: ["pending", "accepted", "expired", "revoked"],
       notification_type: ["course_completed", "course_inactive", "general"],
       tenant_plan: ["freemium", "growth", "enterprise", "custom"],
+      tenant_signup_status: ["pending", "approved", "rejected", "waitlist"],
       tenant_status: ["active", "suspended", "trial"],
       tenant_type: ["institution", "corporate", "ngo", "individual"],
     },
