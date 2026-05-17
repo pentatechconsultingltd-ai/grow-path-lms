@@ -44,7 +44,7 @@ const Footer = () => {
         <div>
           <h4 className="mb-5 text-sm font-semibold text-[#F9FAFB]">For Instructors</h4>
           <div className="flex flex-col gap-3 text-sm text-[#9CA3AF]">
-            <Link to="/signup?role=instructor" className="transition-colors hover:text-[#F9FAFB]">Become an Instructor</Link>
+            <button type="button" onClick={() => setApplyOpen(true)} className="text-left transition-colors hover:text-[#F9FAFB]">Become an Instructor</button>
             <Link to="/instructor/dashboard" className="transition-colors hover:text-[#F9FAFB]">Instructor Dashboard</Link>
           </div>
         </div>
