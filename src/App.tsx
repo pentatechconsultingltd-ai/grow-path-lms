@@ -105,6 +105,7 @@ const IndividualCohorts      = lazy(() => import("./dashboards/individual/pages/
 const IndividualCohortDetail = lazy(() => import("./dashboards/individual/pages/IndividualCohortDetail"));
 const IndividualTrainees     = lazy(() => import("./dashboards/individual/pages/IndividualTrainees"));
 const IndividualUsers        = lazy(() => import("./dashboards/individual/pages/IndividualUsers"));
+const IndividualRequests     = lazy(() => import("./dashboards/individual/pages/IndividualRequests"));
 const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/IndividualCourses"));
 const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
 const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
