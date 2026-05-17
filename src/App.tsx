@@ -451,6 +451,7 @@ const App = () => {
             <Route path="/individual/reports"        element={<IndividualReports />} />
             <Route path="/individual/live-classes"   element={<IndividualLiveClasses />} />
             <Route path="/individual/settings"       element={<IndividualSettings />} />
+            <Route path="/individual/help"           element={<IndividualHelp />} />
           </Route>
 
           <Route
