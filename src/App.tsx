@@ -87,6 +87,10 @@ const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/C
 const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
 const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
 const CorporateBilling       = lazy(() => import("./dashboards/corporate/pages/CorporateBilling"));
+const CorporateHelp          = lazy(() => import("./dashboards/corporate/pages/CorporateHelp"));
+const InstitutionHelp        = lazy(() => import("./dashboards/institution/pages/InstitutionHelp"));
+const NgoHelp                = lazy(() => import("./dashboards/ngo/pages/NgoHelp"));
+const IndividualHelp         = lazy(() => import("./dashboards/individual/pages/IndividualHelp"));
 
 const NgoLayout              = lazy(() => import("./dashboards/ngo/NgoLayout"));
 const NgoOverview            = lazy(() => import("./dashboards/ngo/pages/NgoOverview"));
