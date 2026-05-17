@@ -78,7 +78,9 @@ const Footer = () => {
         </div>
       </div>
     </div>
+    <InstructorApplicationDialog open={applyOpen} onOpenChange={setApplyOpen} />
   </footer>
-);
+  );
+};
 
 export default Footer;
