@@ -155,7 +155,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data?.user && data?.session) {
+      // Proactively hydrate so navigation after sign-in doesn't race the
+      // async onAuthStateChange listener (which would otherwise leave
+      // role/profile null and force a manual reload).
+      setSession(data.session);
+      setUser(data.user);
+      setInitialising(false);
+      setRoleLoading(true);
+      await Promise.all([
+        fetchUserRole(data.user.id),
+        fetchProfile(data.user.id),
+      ]);
+      recordSession(data.user.id).catch(() => {});
+    }
     return { error: error as Error | null };
   };
 
