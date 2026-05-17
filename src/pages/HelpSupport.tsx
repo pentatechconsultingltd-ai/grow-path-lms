@@ -106,11 +106,16 @@ const HelpSupport = () => {
               <CardHeader className="space-y-2">
                 <MessageSquare className="h-5 w-5 text-primary" />
                 <CardTitle className="text-base">Live Chat</CardTitle>
-                <CardDescription>Coming soon — use email meanwhile.</CardDescription>
+                <CardDescription>Get instant answers from our assistant.</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" size="sm" className="w-full" disabled>
-                  Unavailable
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => document.getElementById("live-chat")?.scrollIntoView({ behavior: "smooth" })}
+                >
+                  Start chat
                 </Button>
               </CardContent>
             </Card>
