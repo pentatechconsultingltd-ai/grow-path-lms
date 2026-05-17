@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { GraduationCap, Phone, EnvelopeSimple } from "@phosphor-icons/react";
 import InstructorApplicationDialog from "@/components/instructor/InstructorApplicationDialog";
 
-const Footer = () => (
+const Footer = () => {
+  const [applyOpen, setApplyOpen] = useState(false);
+  return (
   <footer className="mt-auto bg-[#080D0B]">
     <div className="mx-auto max-w-[1120px] px-6 py-16 md:py-20">
       <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
