@@ -121,6 +121,11 @@ const HelpSupport = () => {
             </Card>
           </div>
 
+          {/* Live chat */}
+          <div id="live-chat" className="scroll-mt-8">
+            <SupportChat />
+          </div>
+
           {/* FAQ */}
           <Card>
             <CardHeader>
