@@ -79,8 +79,38 @@ const AuthDialog = () => {
       return;
     }
     setSignupLoading(true);
-    // Public self-signup is restricted to students. Instructors and tenant
-    // learners (NGO/Corporate/Institution) are provisioned by their org admin.
+
+    // Tenant subdomain: register as pending membership request.
+    if (tenant) {
+      const { error: authError } = await signUp(email, password, name, "student");
+      if (authError) {
+        setSignupLoading(false);
+        toast({ title: "Signup failed", description: authError.message, variant: "destructive" });
+        return;
+      }
+      // Capture auth user id if a session was created (auto-confirm).
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error: reqError } = await supabase
+        .from("tenant_signup_requests")
+        .insert({
+          tenant_id: tenant.id,
+          user_id: user?.id ?? null,
+          email,
+          full_name: name,
+          phone: phone || null,
+          department: department || null,
+          message: message || null,
+        });
+      setSignupLoading(false);
+      if (reqError) {
+        toast({ title: "Request not saved", description: reqError.message, variant: "destructive" });
+        return;
+      }
+      setRequestSent(true);
+      return;
+    }
+
+    // Public (root domain) signup — student account.
     const { error } = await signUp(email, password, name, "student");
     setSignupLoading(false);
     if (error) {
