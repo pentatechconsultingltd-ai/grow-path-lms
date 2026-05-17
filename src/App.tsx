@@ -82,6 +82,7 @@ const CorporateCohorts       = lazy(() => import("./dashboards/corporate/pages/C
 const CorporateCohortDetail  = lazy(() => import("./dashboards/corporate/pages/CorporateCohortDetail"));
 const CorporateTrainees      = lazy(() => import("./dashboards/corporate/pages/CorporateTrainees"));
 const CorporateUsers         = lazy(() => import("./dashboards/corporate/pages/CorporateUsers"));
+const CorporateRequests      = lazy(() => import("./dashboards/corporate/pages/CorporateRequests"));
 const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/CorporateCourses"));
 const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
 const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
