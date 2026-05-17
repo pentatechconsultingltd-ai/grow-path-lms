@@ -417,6 +417,7 @@ const App = () => {
             <Route path="/ngo/cohorts/:id"           element={<NgoCohortDetail />} />
             <Route path="/ngo/trainees"              element={<NgoTrainees />} />
             <Route path="/ngo/users"                 element={<NgoUsers />} />
+            <Route path="/ngo/requests"              element={<NgoRequests />} />
             <Route path="/ngo/courses"               element={<NgoCourses />} />
             <Route path="/ngo/reports"               element={<NgoReports />} />
             <Route path="/ngo/live-classes"          element={<NgoLiveClasses />} />
