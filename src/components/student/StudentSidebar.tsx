@@ -11,7 +11,7 @@ const navItems = [
   { label: "Explore Catalog", icon: Compass, href: "/courses" },
   { label: "Wishlist", icon: Heart, href: "/profile?tab=wishlist" },
   { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
-  { label: "Help & Support", icon: HelpCircle, href: "/profile?tab=settings" },
+  { label: "Help & Support", icon: HelpCircle, href: "/help" },
 ];
 
 const StudentSidebar = () => {
