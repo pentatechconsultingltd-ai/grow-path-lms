@@ -87,6 +87,10 @@ const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/C
 const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
 const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
 const CorporateBilling       = lazy(() => import("./dashboards/corporate/pages/CorporateBilling"));
+const CorporateHelp          = lazy(() => import("./dashboards/corporate/pages/CorporateHelp"));
+const InstitutionHelp        = lazy(() => import("./dashboards/institution/pages/InstitutionHelp"));
+const NgoHelp                = lazy(() => import("./dashboards/ngo/pages/NgoHelp"));
+const IndividualHelp         = lazy(() => import("./dashboards/individual/pages/IndividualHelp"));
 
 const NgoLayout              = lazy(() => import("./dashboards/ngo/NgoLayout"));
 const NgoOverview            = lazy(() => import("./dashboards/ngo/pages/NgoOverview"));
@@ -383,6 +387,7 @@ const App = () => {
             <Route path="/institution/reports"       element={<InstitutionReports />} />
             <Route path="/institution/live-classes"  element={<InstitutionLiveClasses />} />
             <Route path="/institution/settings"      element={<InstitutionSettings />} />
+            <Route path="/institution/help"          element={<InstitutionHelp />} />
           </Route>
 
           {/* Corporate dashboard — fully isolated namespace */}
@@ -404,6 +409,7 @@ const App = () => {
             <Route path="/corporate/live-classes"    element={<CorporateLiveClasses />} />
             <Route path="/corporate/billing"         element={<CorporateBilling />} />
             <Route path="/corporate/settings"        element={<CorporateSettings />} />
+            <Route path="/corporate/help"            element={<CorporateHelp />} />
           </Route>
 
           {/* NGO dashboard — fully isolated namespace */}
@@ -424,6 +430,7 @@ const App = () => {
             <Route path="/ngo/reports"               element={<NgoReports />} />
             <Route path="/ngo/live-classes"          element={<NgoLiveClasses />} />
             <Route path="/ngo/settings"              element={<NgoSettings />} />
+            <Route path="/ngo/help"                  element={<NgoHelp />} />
           </Route>
 
           {/* Individual dashboard — fully isolated namespace */}
@@ -444,6 +451,7 @@ const App = () => {
             <Route path="/individual/reports"        element={<IndividualReports />} />
             <Route path="/individual/live-classes"   element={<IndividualLiveClasses />} />
             <Route path="/individual/settings"       element={<IndividualSettings />} />
+            <Route path="/individual/help"           element={<IndividualHelp />} />
           </Route>
 
           <Route

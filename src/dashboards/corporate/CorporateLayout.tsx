@@ -113,7 +113,7 @@ const CorporateLayoutInner = () => {
           })}
         </nav>
         <div className="mt-auto border-t border-white/10 p-3 space-y-1">
-          <Link to="#" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white">
+          <Link to="/corporate/help" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white">
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
           <button onClick={handleSignOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white hover:bg-white/15">

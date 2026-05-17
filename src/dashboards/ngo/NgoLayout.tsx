@@ -99,7 +99,7 @@ const NgoLayoutInner = () => {
           })}
         </nav>
         <div className={`mt-auto border-t p-3 space-y-1 ${s.divider}`}>
-          <Link to="#" className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${s.footerLink}`}>
+          <Link to="/ngo/help" onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${s.footerLink}`}>
             <HelpCircle className="h-4 w-4" /> Help
           </Link>
           <button onClick={handleSignOut} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm ${s.signOut}`}>
