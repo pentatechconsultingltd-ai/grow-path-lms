@@ -430,6 +430,7 @@ const App = () => {
             <Route path="/ngo/reports"               element={<NgoReports />} />
             <Route path="/ngo/live-classes"          element={<NgoLiveClasses />} />
             <Route path="/ngo/settings"              element={<NgoSettings />} />
+            <Route path="/ngo/help"                  element={<NgoHelp />} />
           </Route>
 
           {/* Individual dashboard — fully isolated namespace */}
