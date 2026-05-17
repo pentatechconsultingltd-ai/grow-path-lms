@@ -290,6 +290,14 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/help"
+            element={
+              <ProtectedRoute redirectInstructor>
+                <HelpSupport />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Instructor dashboard with sidebar */}
           <Route
