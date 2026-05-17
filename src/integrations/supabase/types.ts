@@ -780,6 +780,60 @@ export type Database = {
         }
         Relationships: []
       }
+      instructor_applications: {
+        Row: {
+          course_description: string
+          course_title: string
+          created_at: string
+          created_user_id: string | null
+          email: string
+          experience: string | null
+          expertise: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          course_description: string
+          course_title: string
+          created_at?: string
+          created_user_id?: string | null
+          email: string
+          experience?: string | null
+          expertise?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          course_description?: string
+          course_title?: string
+          created_at?: string
+          created_user_id?: string | null
+          email?: string
+          experience?: string | null
+          expertise?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lesson_progress: {
         Row: {
           completed: boolean

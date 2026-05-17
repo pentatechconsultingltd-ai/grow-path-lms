@@ -71,6 +71,72 @@ Deno.serve(async (req) => {
       return json(200, { ok: true });
     }
 
+    if (action === "approve_application") {
+      const { application_id, password } = body;
+      if (!application_id || !password) return json(400, { error: "application_id & password required" });
+
+      const { data: app, error: appErr } = await admin
+        .from("instructor_applications")
+        .select("*")
+        .eq("id", application_id)
+        .maybeSingle();
+      if (appErr || !app) return json(404, { error: "Application not found" });
+      if (app.status === "approved") return json(400, { error: "Already approved" });
+
+      const email = String(app.email).trim().toLowerCase();
+      const full_name = app.full_name || "";
+      const bio = app.expertise || null;
+
+      // Create the auth user
+      const { data: created, error: createErr } = await admin.auth.admin.createUser({
+        email, password, email_confirm: true,
+        user_metadata: { full_name, role: "instructor" },
+      });
+      if (createErr) return json(400, { error: createErr.message });
+
+      const uid = created.user!.id;
+      await admin.from("user_roles").update({ role: "instructor" }).eq("user_id", uid);
+      if (bio) await admin.from("profiles").update({ bio }).eq("user_id", uid);
+
+      await admin.from("instructor_applications").update({
+        status: "approved",
+        reviewed_by: caller.id,
+        reviewed_at: new Date().toISOString(),
+        created_user_id: uid,
+      }).eq("id", application_id);
+
+      // Send credentials email (non-fatal)
+      try {
+        const origin = req.headers.get("origin") || "";
+        await admin.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "member-welcome",
+            recipientEmail: email,
+            idempotencyKey: `instructor-welcome-${uid}`,
+            templateData: {
+              name: full_name, email, password,
+              loginUrl: origin ? `${origin}/login` : "",
+            },
+          },
+        });
+      } catch (_) { /* non-fatal */ }
+
+      return json(200, { user_id: uid });
+    }
+
+    if (action === "reject_application") {
+      const { application_id, note } = body;
+      if (!application_id) return json(400, { error: "application_id required" });
+      const { error } = await admin.from("instructor_applications").update({
+        status: "rejected",
+        review_note: note || null,
+        reviewed_by: caller.id,
+        reviewed_at: new Date().toISOString(),
+      }).eq("id", application_id);
+      if (error) return json(400, { error: error.message });
+      return json(200, { ok: true });
+    }
+
     return json(400, { error: "Unknown action" });
   } catch (e) {
     return json(500, { error: (e as Error).message });

@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { GraduationCap, Phone, EnvelopeSimple } from "@phosphor-icons/react";
+import InstructorApplicationDialog from "@/components/instructor/InstructorApplicationDialog";
 
-const Footer = () => (
+const Footer = () => {
+  const [applyOpen, setApplyOpen] = useState(false);
+  return (
   <footer className="mt-auto bg-[#080D0B]">
     <div className="mx-auto max-w-[1120px] px-6 py-16 md:py-20">
       <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
@@ -40,7 +44,7 @@ const Footer = () => (
         <div>
           <h4 className="mb-5 text-sm font-semibold text-[#F9FAFB]">For Instructors</h4>
           <div className="flex flex-col gap-3 text-sm text-[#9CA3AF]">
-            <Link to="/signup?role=instructor" className="transition-colors hover:text-[#F9FAFB]">Become an Instructor</Link>
+            <button type="button" onClick={() => setApplyOpen(true)} className="text-left transition-colors hover:text-[#F9FAFB]">Become an Instructor</button>
             <Link to="/instructor/dashboard" className="transition-colors hover:text-[#F9FAFB]">Instructor Dashboard</Link>
           </div>
         </div>
@@ -74,7 +78,9 @@ const Footer = () => (
         </div>
       </div>
     </div>
+    <InstructorApplicationDialog open={applyOpen} onOpenChange={setApplyOpen} />
   </footer>
-);
+  );
+};
 
 export default Footer;
