@@ -26,10 +26,11 @@ Deno.serve(async (req) => {
       await admin.auth.getUser(auth.replace("Bearer ", ""));
     if (authErr || !caller) return json(401, { error: "Unauthorized" });
 
-    const { data: roleRow } = await admin
+    const { data: roleRows } = await admin
       .from("user_roles").select("role")
-      .eq("user_id", caller.id).eq("role", "admin").maybeSingle();
-    if (!roleRow) return json(403, { error: "Admin only" });
+      .eq("user_id", caller.id)
+      .in("role", ["admin", "super_admin"]);
+    if (!roleRows || roleRows.length === 0) return json(403, { error: "Admin only" });
 
     const body = await req.json();
     const action: string = body.action;
