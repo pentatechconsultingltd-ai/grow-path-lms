@@ -17,6 +17,7 @@ const baseNav = [
   { label: "Cohorts",      icon: UsersRound,     href: "/corporate/cohorts" },
   { label: "Trainees",     icon: GraduationCap,  href: "/corporate/trainees" },
   { label: "Users",        icon: Users,          href: "/corporate/users" },
+  { label: "Requests",     icon: UserPlus,       href: "/corporate/requests" },
   { label: "Courses",      icon: BookOpen,       href: "/corporate/courses" },
   { label: "Live Classes", icon: Video,          href: "/corporate/live-classes", flag: "live_classes" as const },
   { label: "Reports",      icon: BarChart3,      href: "/corporate/reports" },
