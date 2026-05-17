@@ -11,6 +11,21 @@ const json = (status: number, body: unknown) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+async function findUserByEmail(admin: ReturnType<typeof createClient>, email: string) {
+  const normalized = email.trim().toLowerCase();
+
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+
+    const existing = data.users.find((user) => user.email?.trim().toLowerCase() === normalized);
+    if (existing) return existing;
+    if (data.users.length < 1000) break;
+  }
+
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -88,16 +103,33 @@ Deno.serve(async (req) => {
       const full_name = app.full_name || "";
       const bio = app.expertise || null;
 
-      // Create the auth user
-      const { data: created, error: createErr } = await admin.auth.admin.createUser({
-        email, password, email_confirm: true,
-        user_metadata: { full_name, role: "instructor" },
-      });
-      if (createErr) return json(400, { error: createErr.message });
+      let uid: string;
+      const existingUser = await findUserByEmail(admin, email);
 
-      const uid = created.user!.id;
-      await admin.from("user_roles").update({ role: "instructor" }).eq("user_id", uid);
-      if (bio) await admin.from("profiles").update({ bio }).eq("user_id", uid);
+      if (existingUser) {
+        uid = existingUser.id;
+        const { error: updateAuthErr } = await admin.auth.admin.updateUserById(uid, {
+          password,
+          email_confirm: true,
+          user_metadata: { ...(existingUser.user_metadata ?? {}), full_name, role: "instructor" },
+        });
+        if (updateAuthErr) return json(400, { error: updateAuthErr.message });
+      } else {
+        const { data: created, error: createErr } = await admin.auth.admin.createUser({
+          email, password, email_confirm: true,
+          user_metadata: { full_name, role: "instructor" },
+        });
+        if (createErr) return json(400, { error: createErr.message });
+        uid = created.user!.id;
+      }
+
+      await admin.from("user_roles").delete().eq("user_id", uid).neq("role", "super_admin");
+      const { error: roleErr } = await admin
+        .from("user_roles")
+        .upsert({ user_id: uid, role: "instructor" }, { onConflict: "user_id,role" });
+      if (roleErr) return json(400, { error: roleErr.message });
+
+      await admin.from("profiles").upsert({ user_id: uid, full_name, bio }, { onConflict: "user_id" });
 
       await admin.from("instructor_applications").update({
         status: "approved",
