@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIndividual, IndividualProvider } from "./context";
 import { supabase } from "@/integrations/supabase/client";
 import IndividualFirstLoginPasswordChange from "./pages/IndividualFirstLoginPasswordChange";
-import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video } from "@/components/icons";
+import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video, UserPlus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -18,6 +18,7 @@ const baseNav = [
   { label: "Cohorts",      icon: UsersRound,     href: "/individual/cohorts" },
   { label: "Trainees",     icon: GraduationCap,  href: "/individual/trainees" },
   { label: "Users",        icon: Users,          href: "/individual/users" },
+  { label: "Requests",     icon: UserPlus,       href: "/individual/requests" },
   { label: "Courses",      icon: BookOpen,       href: "/individual/courses" },
   { label: "Live Classes", icon: Video,          href: "/individual/live-classes", flag: "live_classes" as const },
   { label: "Reports",      icon: BarChart3,      href: "/individual/reports" },

@@ -71,6 +71,7 @@ const InstitutionCohorts     = lazy(() => import("./dashboards/institution/pages
 const InstitutionCohortDetail= lazy(() => import("./dashboards/institution/pages/InstitutionCohortDetail"));
 const InstitutionTrainees    = lazy(() => import("./dashboards/institution/pages/InstitutionTrainees"));
 const InstitutionUsers       = lazy(() => import("./dashboards/institution/pages/InstitutionUsers"));
+const InstitutionRequests    = lazy(() => import("./dashboards/institution/pages/InstitutionRequests"));
 const InstitutionCourses     = lazy(() => import("./dashboards/institution/pages/InstitutionCourses"));
 const InstitutionReports     = lazy(() => import("./dashboards/institution/pages/InstitutionReports"));
 const InstitutionSettings    = lazy(() => import("./dashboards/institution/pages/InstitutionSettings"));
@@ -81,6 +82,7 @@ const CorporateCohorts       = lazy(() => import("./dashboards/corporate/pages/C
 const CorporateCohortDetail  = lazy(() => import("./dashboards/corporate/pages/CorporateCohortDetail"));
 const CorporateTrainees      = lazy(() => import("./dashboards/corporate/pages/CorporateTrainees"));
 const CorporateUsers         = lazy(() => import("./dashboards/corporate/pages/CorporateUsers"));
+const CorporateRequests      = lazy(() => import("./dashboards/corporate/pages/CorporateRequests"));
 const CorporateCourses       = lazy(() => import("./dashboards/corporate/pages/CorporateCourses"));
 const CorporateReports       = lazy(() => import("./dashboards/corporate/pages/CorporateReports"));
 const CorporateSettings      = lazy(() => import("./dashboards/corporate/pages/CorporateSettings"));
@@ -92,6 +94,7 @@ const NgoCohorts             = lazy(() => import("./dashboards/ngo/pages/NgoCoho
 const NgoCohortDetail        = lazy(() => import("./dashboards/ngo/pages/NgoCohortDetail"));
 const NgoTrainees            = lazy(() => import("./dashboards/ngo/pages/NgoTrainees"));
 const NgoUsers               = lazy(() => import("./dashboards/ngo/pages/NgoUsers"));
+const NgoRequests            = lazy(() => import("./dashboards/ngo/pages/NgoRequests"));
 const NgoCourses             = lazy(() => import("./dashboards/ngo/pages/NgoCourses"));
 const NgoReports             = lazy(() => import("./dashboards/ngo/pages/NgoReports"));
 const NgoSettings            = lazy(() => import("./dashboards/ngo/pages/NgoSettings"));
@@ -102,6 +105,7 @@ const IndividualCohorts      = lazy(() => import("./dashboards/individual/pages/
 const IndividualCohortDetail = lazy(() => import("./dashboards/individual/pages/IndividualCohortDetail"));
 const IndividualTrainees     = lazy(() => import("./dashboards/individual/pages/IndividualTrainees"));
 const IndividualUsers        = lazy(() => import("./dashboards/individual/pages/IndividualUsers"));
+const IndividualRequests     = lazy(() => import("./dashboards/individual/pages/IndividualRequests"));
 const IndividualCourses      = lazy(() => import("./dashboards/individual/pages/IndividualCourses"));
 const IndividualReports      = lazy(() => import("./dashboards/individual/pages/IndividualReports"));
 const IndividualSettings     = lazy(() => import("./dashboards/individual/pages/IndividualSettings"));
@@ -374,6 +378,7 @@ const App = () => {
             <Route path="/institution/cohorts/:id"   element={<InstitutionCohortDetail />} />
             <Route path="/institution/trainees"      element={<InstitutionTrainees />} />
             <Route path="/institution/users"         element={<InstitutionUsers />} />
+            <Route path="/institution/requests"      element={<InstitutionRequests />} />
             <Route path="/institution/courses"       element={<InstitutionCourses />} />
             <Route path="/institution/reports"       element={<InstitutionReports />} />
             <Route path="/institution/live-classes"  element={<InstitutionLiveClasses />} />
@@ -393,6 +398,7 @@ const App = () => {
             <Route path="/corporate/cohorts/:id"     element={<CorporateCohortDetail />} />
             <Route path="/corporate/trainees"        element={<CorporateTrainees />} />
             <Route path="/corporate/users"           element={<CorporateUsers />} />
+            <Route path="/corporate/requests"        element={<CorporateRequests />} />
             <Route path="/corporate/courses"         element={<CorporateCourses />} />
             <Route path="/corporate/reports"         element={<CorporateReports />} />
             <Route path="/corporate/live-classes"    element={<CorporateLiveClasses />} />
@@ -413,6 +419,7 @@ const App = () => {
             <Route path="/ngo/cohorts/:id"           element={<NgoCohortDetail />} />
             <Route path="/ngo/trainees"              element={<NgoTrainees />} />
             <Route path="/ngo/users"                 element={<NgoUsers />} />
+            <Route path="/ngo/requests"              element={<NgoRequests />} />
             <Route path="/ngo/courses"               element={<NgoCourses />} />
             <Route path="/ngo/reports"               element={<NgoReports />} />
             <Route path="/ngo/live-classes"          element={<NgoLiveClasses />} />
@@ -432,6 +439,7 @@ const App = () => {
             <Route path="/individual/cohorts/:id"    element={<IndividualCohortDetail />} />
             <Route path="/individual/trainees"       element={<IndividualTrainees />} />
             <Route path="/individual/users"          element={<IndividualUsers />} />
+            <Route path="/individual/requests"       element={<IndividualRequests />} />
             <Route path="/individual/courses"        element={<IndividualCourses />} />
             <Route path="/individual/reports"        element={<IndividualReports />} />
             <Route path="/individual/live-classes"   element={<IndividualLiveClasses />} />

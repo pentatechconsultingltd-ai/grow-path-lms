@@ -28,7 +28,11 @@ const AuthDialog = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [department, setDepartment] = useState("");
+  const [message, setMessage] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,8 +79,38 @@ const AuthDialog = () => {
       return;
     }
     setSignupLoading(true);
-    // Public self-signup is restricted to students. Instructors and tenant
-    // learners (NGO/Corporate/Institution) are provisioned by their org admin.
+
+    // Tenant subdomain: register as pending membership request.
+    if (tenant) {
+      const { error: authError } = await signUp(email, password, name, "student");
+      if (authError) {
+        setSignupLoading(false);
+        toast({ title: "Signup failed", description: authError.message, variant: "destructive" });
+        return;
+      }
+      // Capture auth user id if a session was created (auto-confirm).
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error: reqError } = await supabase
+        .from("tenant_signup_requests")
+        .insert({
+          tenant_id: tenant.id,
+          user_id: user?.id ?? null,
+          email,
+          full_name: name,
+          phone: phone || null,
+          department: department || null,
+          message: message || null,
+        });
+      setSignupLoading(false);
+      if (reqError) {
+        toast({ title: "Request not saved", description: reqError.message, variant: "destructive" });
+        return;
+      }
+      setRequestSent(true);
+      return;
+    }
+
+    // Public (root domain) signup — student account.
     const { error } = await signUp(email, password, name, "student");
     setSignupLoading(false);
     if (error) {
@@ -111,12 +145,10 @@ const AuthDialog = () => {
         </div>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")} className="w-full px-6">
-          {!tenant && (
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Log in</TabsTrigger>
-              <TabsTrigger value="signup">Sign up</TabsTrigger>
-            </TabsList>
-          )}
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="login">Log in</TabsTrigger>
+            <TabsTrigger value="signup">{tenant ? "Request access" : "Sign up"}</TabsTrigger>
+          </TabsList>
 
           <TabsContent value="login" className="pt-4 pb-6">
             <form onSubmit={handleLogin} className="space-y-4">
@@ -170,56 +202,68 @@ const AuthDialog = () => {
           </TabsContent>
 
           <TabsContent value="signup" className="pt-4 pb-6">
+            {requestSent ? (
+              <div className="space-y-3 text-center py-4">
+                <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-2xl">✓</div>
+                <h3 className="font-semibold text-base">Request submitted</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your request to join <span className="font-medium">{tenant?.name}</span> is pending approval by the organisation admin. You'll be notified by email once approved.
+                </p>
+                <Button variant="outline" className="w-full" onClick={closeAuthDialog}>Close</Button>
+              </div>
+            ) : (
             <form onSubmit={handleSignup} className="space-y-4">
+              {tenant && (
+                <p className="text-xs text-muted-foreground rounded-md bg-muted/50 p-2 leading-relaxed">
+                  Joining <span className="font-medium text-foreground">{tenant.name}</span>. Your request will be reviewed by the organisation admin before you can access courses.
+                </p>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="auth-signup-name">Full Name</Label>
-                <Input
-                  id="auth-signup-name"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
+                <Input id="auth-signup-name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="auth-signup-email">Email</Label>
-                <Input
-                  id="auth-signup-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
+                <Input id="auth-signup-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="auth-signup-password">Password</Label>
-                <Input
-                  id="auth-signup-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <Input id="auth-signup-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
+              {tenant && (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="auth-signup-phone">Phone <span className="text-muted-foreground">(optional)</span></Label>
+                      <Input id="auth-signup-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="auth-signup-dept">Department <span className="text-muted-foreground">(optional)</span></Label>
+                      <Input id="auth-signup-dept" value={department} onChange={(e) => setDepartment(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="auth-signup-msg">Message to admin <span className="text-muted-foreground">(optional)</span></Label>
+                    <Input id="auth-signup-msg" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Why you'd like to join" />
+                  </div>
+                </>
+              )}
               <Button className="w-full" size="lg" type="submit" disabled={signupLoading}>
-                {signupLoading ? "Creating account..." : "Create student account"}
+                {signupLoading ? (tenant ? "Submitting..." : "Creating account...") : (tenant ? "Submit request" : "Create student account")}
               </Button>
-              <p className="text-center text-[11px] text-muted-foreground leading-relaxed">
-                Instructors and learners in Institutions, Corporates, or NGOs are added by their organisation admin — not through this form.
-              </p>
+              {!tenant && (
+                <p className="text-center text-[11px] text-muted-foreground leading-relaxed">
+                  Instructors and learners in Institutions, Corporates, or NGOs are added by their organisation admin — not through this form.
+                </p>
+              )}
               <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <button
-                  type="button"
-                  className="text-primary hover:underline font-medium"
-                  onClick={() => setMode("login")}
-                >
+                <button type="button" className="text-primary hover:underline font-medium" onClick={() => setMode("login")}>
                   Log in
                 </button>
               </p>
             </form>
+            )}
           </TabsContent>
         </Tabs>
 

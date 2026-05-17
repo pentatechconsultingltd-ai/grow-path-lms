@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useInstitution, InstitutionProvider } from "./context";
 import { supabase } from "@/integrations/supabase/client";
 import InstitutionFirstLoginPasswordChange from "./pages/InstitutionFirstLoginPasswordChange";
-import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video } from "@/components/icons";
+import { Home, BookOpen, Users, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Building2, HelpCircle, UsersRound, GraduationCap, Video, UserPlus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -18,6 +18,7 @@ const baseNav = [
   { label: "Cohorts",      icon: UsersRound,     href: "/institution/cohorts" },
   { label: "Trainees",     icon: GraduationCap,  href: "/institution/trainees" },
   { label: "Users",        icon: Users,          href: "/institution/users" },
+  { label: "Requests",     icon: UserPlus,       href: "/institution/requests" },
   { label: "Courses",      icon: BookOpen,       href: "/institution/courses" },
   { label: "Live Classes", icon: Video,          href: "/institution/live-classes", flag: "live_classes" as const },
   { label: "Reports",      icon: BarChart3,      href: "/institution/reports" },
