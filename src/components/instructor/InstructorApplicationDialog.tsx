@@ -42,8 +42,16 @@ const InstructorApplicationDialog = ({ open, onOpenChange }: Props) => {
       return;
     }
     setSubmitting(true);
-    const payload = { ...parsed.data, email: parsed.data.email.toLowerCase() };
-    const { error } = await supabase.from("instructor_applications").insert(payload);
+    const d = parsed.data;
+    const { error } = await supabase.from("instructor_applications").insert({
+      full_name: d.full_name,
+      email: d.email.toLowerCase(),
+      phone: d.phone || null,
+      expertise: d.expertise || null,
+      course_title: d.course_title,
+      course_description: d.course_description,
+      experience: d.experience || null,
+    });
     setSubmitting(false);
     if (error) {
       toast({ title: "Submission failed", description: error.message, variant: "destructive" });
