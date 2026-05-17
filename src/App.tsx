@@ -71,6 +71,7 @@ const InstitutionCohorts     = lazy(() => import("./dashboards/institution/pages
 const InstitutionCohortDetail= lazy(() => import("./dashboards/institution/pages/InstitutionCohortDetail"));
 const InstitutionTrainees    = lazy(() => import("./dashboards/institution/pages/InstitutionTrainees"));
 const InstitutionUsers       = lazy(() => import("./dashboards/institution/pages/InstitutionUsers"));
+const InstitutionRequests    = lazy(() => import("./dashboards/institution/pages/InstitutionRequests"));
 const InstitutionCourses     = lazy(() => import("./dashboards/institution/pages/InstitutionCourses"));
 const InstitutionReports     = lazy(() => import("./dashboards/institution/pages/InstitutionReports"));
 const InstitutionSettings    = lazy(() => import("./dashboards/institution/pages/InstitutionSettings"));
