@@ -322,6 +322,7 @@ const App = () => {
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/users/:userId" element={<AdminUserDetail />} />
             <Route path="/admin/instructors" element={<AdminInstructors />} />
+            <Route path="/admin/instructor-applications" element={<AdminInstructorApplications />} />
             <Route path="/admin/institutions" element={<AdminInstitutions />} />
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/reports" element={<AdminReports />} />
