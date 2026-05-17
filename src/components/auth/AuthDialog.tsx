@@ -28,7 +28,11 @@ const AuthDialog = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [department, setDepartment] = useState("");
+  const [message, setMessage] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
