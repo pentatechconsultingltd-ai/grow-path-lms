@@ -145,12 +145,10 @@ const AuthDialog = () => {
         </div>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")} className="w-full px-6">
-          {!tenant && (
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Log in</TabsTrigger>
-              <TabsTrigger value="signup">Sign up</TabsTrigger>
-            </TabsList>
-          )}
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="login">Log in</TabsTrigger>
+            <TabsTrigger value="signup">{tenant ? "Request access" : "Sign up"}</TabsTrigger>
+          </TabsList>
 
           <TabsContent value="login" className="pt-4 pb-6">
             <form onSubmit={handleLogin} className="space-y-4">
