@@ -387,6 +387,7 @@ const App = () => {
             <Route path="/institution/reports"       element={<InstitutionReports />} />
             <Route path="/institution/live-classes"  element={<InstitutionLiveClasses />} />
             <Route path="/institution/settings"      element={<InstitutionSettings />} />
+            <Route path="/institution/help"          element={<InstitutionHelp />} />
           </Route>
 
           {/* Corporate dashboard — fully isolated namespace */}
