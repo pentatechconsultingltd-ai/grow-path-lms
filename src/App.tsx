@@ -436,6 +436,7 @@ const App = () => {
             <Route path="/individual/cohorts/:id"    element={<IndividualCohortDetail />} />
             <Route path="/individual/trainees"       element={<IndividualTrainees />} />
             <Route path="/individual/users"          element={<IndividualUsers />} />
+            <Route path="/individual/requests"       element={<IndividualRequests />} />
             <Route path="/individual/courses"        element={<IndividualCourses />} />
             <Route path="/individual/reports"        element={<IndividualReports />} />
             <Route path="/individual/live-classes"   element={<IndividualLiveClasses />} />
