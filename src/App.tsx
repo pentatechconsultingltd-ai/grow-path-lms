@@ -94,6 +94,7 @@ const NgoCohorts             = lazy(() => import("./dashboards/ngo/pages/NgoCoho
 const NgoCohortDetail        = lazy(() => import("./dashboards/ngo/pages/NgoCohortDetail"));
 const NgoTrainees            = lazy(() => import("./dashboards/ngo/pages/NgoTrainees"));
 const NgoUsers               = lazy(() => import("./dashboards/ngo/pages/NgoUsers"));
+const NgoRequests            = lazy(() => import("./dashboards/ngo/pages/NgoRequests"));
 const NgoCourses             = lazy(() => import("./dashboards/ngo/pages/NgoCourses"));
 const NgoReports             = lazy(() => import("./dashboards/ngo/pages/NgoReports"));
 const NgoSettings            = lazy(() => import("./dashboards/ngo/pages/NgoSettings"));
