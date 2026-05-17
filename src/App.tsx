@@ -409,6 +409,7 @@ const App = () => {
             <Route path="/corporate/live-classes"    element={<CorporateLiveClasses />} />
             <Route path="/corporate/billing"         element={<CorporateBilling />} />
             <Route path="/corporate/settings"        element={<CorporateSettings />} />
+            <Route path="/corporate/help"            element={<CorporateHelp />} />
           </Route>
 
           {/* NGO dashboard — fully isolated namespace */}
