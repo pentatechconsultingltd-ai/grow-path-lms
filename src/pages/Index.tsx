@@ -22,6 +22,9 @@ import ctaGraduation from "@/assets/cta-graduation.png";
 import webDevThumb from "@/assets/web-development-bootcamp.png";
 import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
 import dataSciThumb from "@/assets/data-science-python.png";
+import DemoTypeSelectorDialog from "@/components/business/DemoTypeSelectorDialog";
+import BookDemoDialog from "@/components/business/BookDemoDialog";
+import type { DemoUserType } from "@/lib/demoRequests";
 
 const POPULAR_COURSES = [
   {
