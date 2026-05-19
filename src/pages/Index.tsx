@@ -119,6 +119,8 @@ const Index = () => {
   const { openAuthDialog } = useAuthDialog();
   const [activeTab, setActiveTab] = useState<Tab>("E-learning");
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+  const [demoSelectorOpen, setDemoSelectorOpen] = useState(false);
+  const [demoDialogType, setDemoDialogType] = useState<DemoUserType | null>(null);
 
   useEffect(() => {
     (async () => {
