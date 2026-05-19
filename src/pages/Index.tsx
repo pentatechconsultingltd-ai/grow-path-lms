@@ -22,6 +22,9 @@ import ctaGraduation from "@/assets/cta-graduation.png";
 import webDevThumb from "@/assets/web-development-bootcamp.png";
 import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
 import dataSciThumb from "@/assets/data-science-python.png";
+import DemoTypeSelectorDialog from "@/components/business/DemoTypeSelectorDialog";
+import BookDemoDialog from "@/components/business/BookDemoDialog";
+import type { DemoUserType } from "@/lib/demoRequests";
 
 const POPULAR_COURSES = [
   {
@@ -116,6 +119,8 @@ const Index = () => {
   const { openAuthDialog } = useAuthDialog();
   const [activeTab, setActiveTab] = useState<Tab>("E-learning");
   const [stats, setStats] = useState<PlatformStats>({ courses: 0, learners: 0, instructors: 0, tenants: 0 });
+  const [demoSelectorOpen, setDemoSelectorOpen] = useState(false);
+  const [demoDialogType, setDemoDialogType] = useState<DemoUserType | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -161,7 +166,7 @@ const Index = () => {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button
-                onClick={handlePrimaryCTA}
+                onClick={() => setDemoSelectorOpen(true)}
                 className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
               >
                 Book a demo
@@ -622,6 +627,22 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      <DemoTypeSelectorDialog
+        open={demoSelectorOpen}
+        onOpenChange={setDemoSelectorOpen}
+        onSelect={(type) => {
+          setDemoSelectorOpen(false);
+          setDemoDialogType(type);
+        }}
+      />
+      {demoDialogType && (
+        <BookDemoDialog
+          open={!!demoDialogType}
+          onOpenChange={(o) => !o && setDemoDialogType(null)}
+          userType={demoDialogType}
+        />
+      )}
     </div>
   );
 };
