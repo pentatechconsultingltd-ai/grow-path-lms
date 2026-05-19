@@ -619,7 +619,7 @@ const Index = () => {
           </p>
           <div className="mt-8">
             <button
-              onClick={handlePrimaryCTA}
+              onClick={() => setDemoSelectorOpen(true)}
               className="rounded-md bg-[#080D0B] px-7 py-3 text-sm font-semibold text-[#00C896] transition-colors hover:bg-[#0c1815]"
             >
               Book a demo
