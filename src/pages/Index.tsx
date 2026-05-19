@@ -627,6 +627,22 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      <DemoTypeSelectorDialog
+        open={demoSelectorOpen}
+        onOpenChange={setDemoSelectorOpen}
+        onSelect={(type) => {
+          setDemoSelectorOpen(false);
+          setDemoDialogType(type);
+        }}
+      />
+      {demoDialogType && (
+        <BookDemoDialog
+          open={!!demoDialogType}
+          onOpenChange={(o) => !o && setDemoDialogType(null)}
+          userType={demoDialogType}
+        />
+      )}
     </div>
   );
 };
