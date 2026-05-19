@@ -98,19 +98,19 @@ const NgoCohortDetail = () => {
       if (c.deadline < today) return { label: "Overdue", tone: "late" };
       return { label: `Due ${c.deadline}`, tone: "due" };
     }
-    return { label: "—", tone: "open" };
+    return { label: " ", tone: "open" };
   };
 
   const downloadReport = () => {
     if (!cohort) return;
     const doc = new jsPDF({ orientation: "landscape" });
     doc.setFontSize(16);
-    doc.text(`${tenant?.name ?? ""} — Cohort Report`, 14, 16);
+    doc.text(`${tenant?.name ?? ""}. Cohort Report`, 14, 16);
     doc.setFontSize(11);
     doc.text(`Cohort: ${cohort.name}`, 14, 24);
-    doc.text(`Department: ${cohort.department ?? "—"}`, 14, 30);
+    doc.text(`Department: ${cohort.department ?? " "}`, 14, 30);
     doc.text(`Dates: ${cohort.start_date} → ${cohort.end_date}`, 14, 36);
-    doc.text(`Trainees: ${members.length}/${cohort.seat_limit}    Generated: ${new Date().toLocaleString()}`, 14, 42);
+    doc.text(`Trainees: ${members.length}/${cohort.seat_limit} Generated: ${new Date().toLocaleString()}`, 14, 42);
 
     const headers = ["Trainee", ...courses.map((c) => c.title), "Completion %"];
     const rows = members.map((m) => [
@@ -253,7 +253,7 @@ const NgoCohortDetail = () => {
                   <TableRow key={c.course_id}>
                     <TableCell>{c.title}</TableCell>
                     <TableCell>{c.is_mandatory ? <Badge>Yes</Badge> : <span className="text-muted-foreground">No</span>}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{c.deadline || "—"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{c.deadline || " "}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Reusable skeleton primitives used across all dashboard pages.
- * Page chrome (sidebar, header, navbar) NEVER renders a skeleton — only data regions.
+ * Page chrome (sidebar, header, navbar) NEVER renders a skeleton, only data regions.
  *
  * Subtle shimmer is provided by Tailwind's `animate-pulse`. We layer a gradient
  * sheen for a slightly nicer effect without per-page customisation.
@@ -18,18 +18,18 @@ export const SkeletonBlock = ({ className, ...props }: React.HTMLAttributes<HTML
   <div className={cn(base, className)} {...props} />
 );
 
-/** A metric/stat card skeleton — matches typical dashboard KPI cards. */
+/** A metric/stat card skeleton, matches typical dashboard KPI cards. */
 export const SkeletonMetric = ({ className }: { className?: string }) => (
-  <div className={cn("rounded-md border bg-card p-5  space-y-3", className)}>
+  <div className={cn("rounded-md border bg-card p-5 space-y-3", className)}>
     <SkeletonBlock className="h-4 w-24" />
     <SkeletonBlock className="h-8 w-32" />
     <SkeletonBlock className="h-3 w-20" />
   </div>
 );
 
-/** A card skeleton — for course/list cards. */
+/** A card skeleton, for course/list cards. */
 export const SkeletonCard = ({ className }: { className?: string }) => (
-  <div className={cn("rounded-md border bg-card p-4  space-y-3", className)}>
+  <div className={cn("rounded-md border bg-card p-4 space-y-3", className)}>
     <SkeletonBlock className="aspect-video w-full" />
     <SkeletonBlock className="h-5 w-3/4" />
     <SkeletonBlock className="h-4 w-1/2" />
@@ -40,7 +40,7 @@ export const SkeletonCard = ({ className }: { className?: string }) => (
   </div>
 );
 
-/** A table-row skeleton — matches a typical user / course list row. */
+/** A table-row skeleton, matches a typical user / course list row. */
 export const SkeletonRow = ({ columns = 4, className }: { columns?: number; className?: string }) => (
   <div className={cn("flex items-center gap-4 px-4 py-3 border-b last:border-0", className)}>
     <SkeletonBlock className="h-9 w-9 rounded-full shrink-0" />
@@ -53,7 +53,7 @@ export const SkeletonRow = ({ columns = 4, className }: { columns?: number; clas
 );
 
 /**
- * Generic dashboard page skeleton — used in place of full-page spinners.
+ * Generic dashboard page skeleton, used in place of full-page spinners.
  * Renders a header band, KPI grid, and a list section. Only data regions
  * are skeletons; the surrounding layout chrome stays visible.
  */

@@ -472,12 +472,12 @@ John Smith,john@example.com,Intro to Web Development,
                         </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {inv.institution_id ? institutionMap[inv.institution_id] ?? "—" : "—"}
+                        {inv.institution_id ? institutionMap[inv.institution_id] ?? " " : " "}
                       </TableCell>
                       <TableCell>{inv.course_ids?.length ?? 0}</TableCell>
                       <TableCell><Badge variant={statusVariant(effectiveStatus)}>{effectiveStatus}</Badge></TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {inv.accepted_at ? new Date(inv.accepted_at).toLocaleDateString() : "—"}
+                        {inv.accepted_at ? new Date(inv.accepted_at).toLocaleDateString() : " "}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(inv.expires_at).toLocaleDateString()}
@@ -531,12 +531,12 @@ John Smith,john@example.com,Intro to Web Development,
               <Row label="Invited by" value={inviters.find((p) => p.user_id === detailInv.invited_by)?.full_name ?? "Unknown"} />
               <Row label="Institution" value={
                 detailInv.institution_id ? (
-                  <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> {institutionMap[detailInv.institution_id] ?? "—"}</span>
-                ) : "—"
+                  <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> {institutionMap[detailInv.institution_id] ?? " "}</span>
+                ) : " "
               } />
               <Row label="Created" value={new Date(detailInv.created_at).toLocaleString()} />
               <Row label="Expires" value={new Date(detailInv.expires_at).toLocaleString()} />
-              <Row label="Accepted" value={detailInv.accepted_at ? new Date(detailInv.accepted_at).toLocaleString() : "—"} />
+              <Row label="Accepted" value={detailInv.accepted_at ? new Date(detailInv.accepted_at).toLocaleString() : " "} />
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1.5">Courses ({detailInv.course_ids.length})</p>
                 <div className="rounded-md border p-2 max-h-32 overflow-y-auto space-y-1">

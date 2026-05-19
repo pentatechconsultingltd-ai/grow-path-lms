@@ -86,7 +86,7 @@ export const InviterBreakdown = ({ invitations, inviters, inviterRoles }: Props)
                         {r.students.map((s, i) => <li key={i}>• {s}</li>)}
                       </ul>
                     </details>
-                  ) : <span className="text-muted-foreground/60">—</span>}
+                  ) : <span className="text-muted-foreground/60"> </span>}
                 </TableCell>
               </TableRow>
             ))}

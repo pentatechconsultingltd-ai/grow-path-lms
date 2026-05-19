@@ -13,16 +13,16 @@ import NotificationBell from "@/components/student/NotificationBell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const baseNav = [
-  { label: "Overview",     icon: Home,           href: "/corporate/overview" },
-  { label: "Cohorts",      icon: UsersRound,     href: "/corporate/cohorts" },
-  { label: "Trainees",     icon: GraduationCap,  href: "/corporate/trainees" },
-  { label: "Users",        icon: Users,          href: "/corporate/users" },
-  { label: "Requests",     icon: UserPlus,       href: "/corporate/requests" },
-  { label: "Courses",      icon: BookOpen,       href: "/corporate/courses" },
-  { label: "Live Classes", icon: Video,          href: "/corporate/live-classes", flag: "live_classes" as const },
-  { label: "Reports",      icon: BarChart3,      href: "/corporate/reports" },
-  { label: "Billing",      icon: FileText,       href: "/corporate/billing" },
-  { label: "Settings",     icon: Settings,       href: "/corporate/settings" },
+  { label: "Overview", icon: Home, href: "/corporate/overview" },
+  { label: "Cohorts", icon: UsersRound, href: "/corporate/cohorts" },
+  { label: "Trainees", icon: GraduationCap, href: "/corporate/trainees" },
+  { label: "Users", icon: Users, href: "/corporate/users" },
+  { label: "Requests", icon: UserPlus, href: "/corporate/requests" },
+  { label: "Courses", icon: BookOpen, href: "/corporate/courses" },
+  { label: "Live Classes", icon: Video, href: "/corporate/live-classes", flag: "live_classes" as const },
+  { label: "Reports", icon: BarChart3, href: "/corporate/reports" },
+  { label: "Billing", icon: FileText, href: "/corporate/billing" },
+  { label: "Settings", icon: Settings, href: "/corporate/settings" },
 ];
 
 const CorporateLayoutInner = () => {
@@ -59,7 +59,7 @@ const CorporateLayoutInner = () => {
   const initials = user?.email?.slice(0, 2).toUpperCase() || "U";
   const handleSignOut = async () => { await signOut(); navigate("/login"); };
 
-  // Fixed neutral sidebar — brand color is only used for active item, logo bg, badges, buttons.
+  // Fixed neutral sidebar, brand color is only used for active item, logo bg, badges, buttons.
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}

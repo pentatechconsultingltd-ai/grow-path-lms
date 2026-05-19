@@ -140,7 +140,7 @@ const CorporateCohorts = () => {
     toast({ title: "Cohort created" });
     setOpen(false);
     setName(""); setDepartment(""); setStart(""); setEnd(""); setSeats(50); setSelectedCourses(new Set());
-    // Navigate via Link click effect — simpler: just reload + admin can click in
+    // Navigate via Link click effect, simpler: just reload + admin can click in
     window.location.href = `/corporate/cohorts/${created.id}`;
   };
 
@@ -249,7 +249,7 @@ const CorporateCohorts = () => {
                             {toTitleCase(c.name)}
                           </Link>
                         </TableCell>
-                        <TableCell className="capitalize text-muted-foreground">{c.department ? toTitleCase(c.department) : "—"}</TableCell>
+                        <TableCell className="capitalize text-muted-foreground">{c.department ? toTitleCase(c.department) : " "}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           <div className="flex items-center gap-1"><Calendar className="h-3 w-3" />{c.start_date}</div>
                         </TableCell>

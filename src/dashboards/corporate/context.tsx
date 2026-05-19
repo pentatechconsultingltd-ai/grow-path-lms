@@ -55,7 +55,7 @@ export const CorporateProvider = ({ children }: { children: ReactNode }) => {
       setNotFound(false);
       applyBrandColor(data.brand_color);
     } else if (data) {
-      // Wrong org type for this dashboard tree — treat as not found here.
+      // Wrong org type for this dashboard tree, treat as not found here.
       setTenant(null); setNotFound(true); clearBrandColor();
     } else {
       setTenant(null); setNotFound(true); clearBrandColor();

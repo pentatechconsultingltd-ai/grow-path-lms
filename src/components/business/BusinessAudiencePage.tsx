@@ -94,7 +94,7 @@ const BusinessAudiencePage = ({ audience }: BusinessAudiencePageProps) => {
             <p className={cn("text-xs font-bold uppercase tracking-[0.2em]", t.accentText)}>The Challenge</p>
             <h2 className="mt-2 text-3xl font-bold md:text-4xl">Sound familiar?</h2>
             <p className="mt-3 text-muted-foreground">
-              The problems we hear from {audience.label.toLowerCase()} every day — and what we built to solve them.
+              The problems we hear from {audience.label.toLowerCase()} every day, and what we built to solve them.
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

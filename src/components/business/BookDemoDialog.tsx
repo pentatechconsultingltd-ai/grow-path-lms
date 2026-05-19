@@ -149,7 +149,7 @@ export default function BookDemoDialog({
                   <Sparkles className="h-4 w-4" />
                 </span>
                 <DialogTitle className="text-2xl">
-                  Book a Demo — {USER_TYPE_LABEL[userType]}
+                  Book a Demo, {USER_TYPE_LABEL[userType]}
                 </DialogTitle>
               </div>
               <DialogDescription>

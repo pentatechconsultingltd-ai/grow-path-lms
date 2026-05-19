@@ -280,7 +280,7 @@ function RequestRowItem({
     <TableRow>
       <TableCell className="font-medium">{row.full_name}</TableCell>
       <TableCell className="text-sm">{row.email}</TableCell>
-      <TableCell className="text-sm text-muted-foreground">{row.department || "—"}</TableCell>
+      <TableCell className="text-sm text-muted-foreground">{row.department || " "}</TableCell>
       <TableCell className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleDateString()}</TableCell>
       {(tab === "pending" || tab === "waitlist") && (
         <TableCell>
@@ -306,7 +306,7 @@ function RequestRowItem({
         </TableCell>
       )}
       {tab === "rejected" && (
-        <TableCell className="text-sm text-muted-foreground">{row.review_note || "—"}</TableCell>
+        <TableCell className="text-sm text-muted-foreground">{row.review_note || " "}</TableCell>
       )}
     </TableRow>
   );

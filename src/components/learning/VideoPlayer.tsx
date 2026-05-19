@@ -74,7 +74,7 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
   const firedRef = useRef(false);
   const [retryKey, setRetryKey] = useState(0);
 
-  // Embed (YouTube/Vimeo etc.) — render iframe, skip native controls
+  // Embed (YouTube/Vimeo etc.), render iframe, skip native controls
   if (isEmbedUrl(src)) {
     return (
       <div className="mx-auto max-w-5xl aspect-video bg-black">

@@ -13,7 +13,7 @@ const RouteProgress = () => {
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    // Skip the very first render — no need to show on initial paint.
+    // Skip the very first render, no need to show on initial paint.
     if (navType === "POP" && progress === 0 && !visible) {
       // still animate on back/forward for feedback
     }

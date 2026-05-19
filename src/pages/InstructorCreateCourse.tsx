@@ -124,7 +124,7 @@ const InstructorCreateCourse = () => {
       return;
     }
 
-    // Instructors cannot publish — coerce to draft/under_review
+    // Instructors cannot publish, coerce to draft/under_review
     const effectivePublish = isAdmin ? publish : false;
     const submitForReview = !isAdmin && publish;
 

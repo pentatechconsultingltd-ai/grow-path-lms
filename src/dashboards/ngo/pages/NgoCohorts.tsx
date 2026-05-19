@@ -138,7 +138,7 @@ const NgoCohorts = () => {
     toast({ title: "Cohort created" });
     setOpen(false);
     setName(""); setDepartment(""); setStart(""); setEnd(""); setSeats(50); setSelectedCourses(new Set());
-    // Navigate via Link click effect — simpler: just reload + admin can click in
+    // Navigate via Link click effect, simpler: just reload + admin can click in
     window.location.href = `/ngo/cohorts/${created.id}`;
   };
 
@@ -237,7 +237,7 @@ const NgoCohorts = () => {
                         <TableCell>
                           <Link to={`/ngo/cohorts/${c.id}`} className="font-medium text-primary hover:underline">{c.name}</Link>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{c.department || "—"}</TableCell>
+                        <TableCell className="text-muted-foreground">{c.department || " "}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           <div className="flex items-center gap-1"><Calendar className="h-3 w-3" />{c.start_date}</div>
                         </TableCell>

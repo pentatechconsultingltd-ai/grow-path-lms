@@ -110,7 +110,7 @@ const AuthDialog = () => {
       return;
     }
 
-    // Public (root domain) signup — student account.
+    // Public (root domain) signup, student account.
     const { error } = await signUp(email, password, name, "student");
     setSignupLoading(false);
     if (error) {
@@ -253,7 +253,7 @@ const AuthDialog = () => {
               </Button>
               {!tenant && (
                 <p className="text-center text-[11px] text-muted-foreground leading-relaxed">
-                  Instructors and learners in Institutions, Corporates, or NGOs are added by their organisation admin — not through this form.
+                  Instructors and learners in Institutions, Corporates, or NGOs are added by their organisation admin, not through this form.
                 </p>
               )}
               <p className="text-center text-sm text-muted-foreground">

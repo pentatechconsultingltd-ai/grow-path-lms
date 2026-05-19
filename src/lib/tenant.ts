@@ -26,7 +26,7 @@ export function resolveTenantSlug(): string | null {
 
   const host = window.location.hostname;
 
-  // Lovable preview / localhost — never resolve subdomain
+  // Lovable preview / localhost, never resolve subdomain
   if (
     host === "localhost" ||
     host.endsWith(".lovable.app") ||

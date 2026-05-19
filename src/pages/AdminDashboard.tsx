@@ -322,7 +322,7 @@ const AdminDashboard = () => {
                           <Star className="h-3.5 w-3.5 fill-warning text-warning" />
                           <span>{course.rating}</span>
                         </div>
-                      ) : <span className="text-muted-foreground">—</span>}
+                      ) : <span className="text-muted-foreground"> </span>}
                     </td>
                     <td className="py-3">
                       <Badge

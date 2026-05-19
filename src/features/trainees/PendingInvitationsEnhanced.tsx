@@ -115,7 +115,7 @@ export const PendingInvitationsEnhanced = ({ tenantId }: { tenantId: string }) =
                     <TableCell><Badge variant="outline">{inv.status}</Badge></TableCell>
                     <TableCell>{new Date(inv.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      {days == null ? "—" : days <= 0 ? <Badge variant="destructive">Expired</Badge> :
+                      {days == null ? " " : days <= 0 ? <Badge variant="destructive">Expired</Badge> :
                         days < 3 ? <span className="text-destructive">{days}d</span> : `${days}d`}
                     </TableCell>
                     <TableCell><Switch checked={inv.auto_reminder} onCheckedChange={(v) => toggleAutoReminder(inv, v)} /></TableCell>

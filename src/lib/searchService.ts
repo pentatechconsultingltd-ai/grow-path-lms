@@ -238,7 +238,7 @@ export const recordSearch = async (
     // Cast required because generated types omit nullable user_id default
     await supabase.from("search_history").insert(row as never);
   } catch {
-    // Non-fatal — UI still works without backend log
+    // Non-fatal. UI still works without backend log
   }
 };
 

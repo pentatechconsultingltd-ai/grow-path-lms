@@ -178,7 +178,7 @@ const CorporateOverview = () => {
     { label: "Compliance rate", value: stats ? `${stats.complianceRate}%` : null, icon: ShieldCheck, suffix: true, tip: "Share of trainees who finished every mandatory cohort course on or before its deadline." },
   ];
 
-  // Onboarding checklist — first-run guidance, hides itself once everything is done
+  // Onboarding checklist, first-run guidance, hides itself once everything is done
   const checklist = [
     { label: "Invite your first trainee", done: (stats?.trainees ?? 0) > 0, to: "/corporate/trainees" },
     { label: "Create your first cohort", done: (stats?.activeCohorts ?? 0) > 0 || activeCohorts.length > 0, to: "/corporate/cohorts" },

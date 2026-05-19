@@ -14,23 +14,23 @@ import "./index.css";
 // Single QueryClient at the root.
 //
 // Query defaults:
-//   - staleTime 5m: cached data is reused for remounts within 5 minutes (no spinner).
-//   - gcTime 10m:   keep results in memory for back-navigation.
-//   - refetchOnWindowFocus: false — avoids spurious "loading" states on tab switch.
-//   - refetchOnReconnect: true  — silently revalidate when the network comes back.
-//   - refetchOnMount: false — render cached data instantly; background revalidation
-//     still happens through explicit invalidations after mutations.
-//   - retry: 1 — single retry on transient failures.
+// - staleTime 5m: cached data is reused for remounts within 5 minutes (no spinner).
+// - gcTime 10m: keep results in memory for back-navigation.
+// - refetchOnWindowFocus: false, avoids spurious "loading" states on tab switch.
+// - refetchOnReconnect: true , silently revalidate when the network comes back.
+// - refetchOnMount: false, render cached data instantly; background revalidation
+// still happens through explicit invalidations after mutations.
+// - retry: 1, single retry on transient failures.
 //
 // Mutation defaults:
-//   We deliberately do NOT register a global onSuccess that calls
-//   invalidateQueries() with no key — that would re-introduce loading states
-//   across the entire app. Instead, each mutation should invalidate only the
-//   specific query keys it affects. Examples (documented at the call site):
-//     - course publish        → invalidate ['courses'], ['instructor-dashboard']
-//     - enrollment / progress → invalidate ['enrollments', userId], ['student-dashboard']
-//     - user role change      → invalidate ['users'], ['admin-dashboard']
-//     - notifications mark    → invalidate ['notifications', userId]
+// We deliberately do NOT register a global onSuccess that calls
+// invalidateQueries() with no key, that would re-introduce loading states
+// across the entire app. Instead, each mutation should invalidate only the
+// specific query keys it affects. Examples (documented at the call site):
+// - course publish → invalidate ['courses'], ['instructor-dashboard']
+// - enrollment / progress → invalidate ['enrollments', userId], ['student-dashboard']
+// - user role change → invalidate ['users'], ['admin-dashboard']
+// - notifications mark → invalidate ['notifications', userId]
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -54,8 +54,8 @@ const rootEl = document.getElementById("root")!;
  *
  * We render a tiny inline HTML page directly into #root *before* mounting any
  * providers (Helmet, QueryClient, Router, Auth, Tenant). That way, even if any
- * of those providers throw at boot — or if a duplicate React instance breaks
- * hooks — users can still reach /status and see that the server is alive.
+ * of those providers throw at boot, or if a duplicate React instance breaks
+ * hooks, users can still reach /status and see that the server is alive.
  *
  * The full React /status route still exists for in-app navigation; this is
  * purely a safety net for catastrophic boot failures.

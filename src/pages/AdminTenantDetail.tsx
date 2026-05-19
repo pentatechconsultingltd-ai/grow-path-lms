@@ -222,7 +222,7 @@ const AdminTenantDetail = () => {
           <CardContent className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <AlertTriangle className="h-4 w-4 text-orange-500" />
-              Seat limit at {seatPct}% — {stats.learners} of {tenant.seat_limit} seats used.
+              Seat limit at {seatPct}%, {stats.learners} of {tenant.seat_limit} seats used.
             </div>
             <Button size="sm">Upgrade plan</Button>
           </CardContent>
@@ -381,7 +381,7 @@ const AdminTenantDetail = () => {
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Generates a new strong password for this admin (same email). The current password
-                    stops working immediately. You'll see the new password once — copy it before closing.
+                    stops working immediately. You'll see the new password once, copy it before closing.
                   </p>
                 </div>
                 <AlertDialog>
@@ -480,7 +480,7 @@ const AdminTenantDetail = () => {
       </Tabs>
 
       {saving && (
-        <div className="fixed bottom-4 right-4 bg-card border rounded-lg  px-3 py-2 text-xs flex items-center gap-2">
+        <div className="fixed bottom-4 right-4 bg-card border rounded-lg px-3 py-2 text-xs flex items-center gap-2">
           <Loader2 className="h-3 w-3 animate-spin" />Saving…
         </div>
       )}
@@ -491,7 +491,7 @@ const AdminTenantDetail = () => {
           <DialogHeader>
             <DialogTitle>New password generated</DialogTitle>
             <DialogDescription>
-              Copy these credentials now — the password won't be shown again. Share them securely with the tenant admin.
+              Copy these credentials now, the password won't be shown again. Share them securely with the tenant admin.
             </DialogDescription>
           </DialogHeader>
           {credentialDialog && (
@@ -597,7 +597,7 @@ const ActivityLog = ({ tenantId, version }: { tenantId: string; version: number 
         const { data: profs } = await supabase
           .from("profiles").select("user_id, full_name").in("user_id", ids);
         const map: Record<string, string> = {};
-        (profs || []).forEach((p: any) => { map[p.user_id] = p.full_name || "—"; });
+        (profs || []).forEach((p: any) => { map[p.user_id] = p.full_name || " "; });
         setActors(map);
       } else {
         setActors({});

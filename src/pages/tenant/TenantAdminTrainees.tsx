@@ -455,7 +455,7 @@ const TenantAdminTrainees = () => {
             <div className="space-y-2">{[1,2,3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
           ) : filtered.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              {trainees.length === 0 ? "No trainees yet — invite some to get started." : "No trainees match your filters."}
+              {trainees.length === 0 ? "No trainees yet, invite some to get started." : "No trainees match your filters."}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -473,7 +473,7 @@ const TenantAdminTrainees = () => {
                   {filtered.map((t) => (
                     <TableRow key={t.user_id}>
                       <TableCell className="font-medium">{t.full_name || <span className="text-muted-foreground">Unnamed</span>}</TableCell>
-                      <TableCell>{t.cohorts.length ? t.cohorts.map((c) => <Badge key={c.id} variant="secondary" className="mr-1">{c.name}</Badge>) : <span className="text-muted-foreground">—</span>}</TableCell>
+                      <TableCell>{t.cohorts.length ? t.cohorts.map((c) => <Badge key={c.id} variant="secondary" className="mr-1">{c.name}</Badge>) : <span className="text-muted-foreground"> </span>}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Progress value={t.completion} className="h-2 w-20" />

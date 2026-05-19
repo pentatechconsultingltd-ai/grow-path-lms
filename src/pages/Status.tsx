@@ -2,7 +2,7 @@
  * Lightweight /status page.
  *
  * Designed to be ultra-minimal and dependency-free so it can render even when
- * the rest of the app misbehaves. No data fetching, no contexts, no UI kit —
+ * the rest of the app misbehaves. No data fetching, no contexts, no UI kit
  * just plain elements styled with semantic tokens.
  *
  * A fully static fallback also exists at /status.html so users can reach a

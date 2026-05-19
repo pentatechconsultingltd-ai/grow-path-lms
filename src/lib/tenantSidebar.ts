@@ -3,11 +3,11 @@
  *
  * Design: fixed neutral dark sidebar (same across all tenants). The tenant's
  * brand color is only used as an accent for the active nav item and logo
- * fallback square — never as the sidebar background. This keeps fonts and
+ * fallback square, never as the sidebar background. This keeps fonts and
  * UI chrome legible regardless of which brand color a tenant picks.
  */
 export interface TenantSidebarStyles {
-  /** Inline style for the <aside> element (left empty — bg is class-based). */
+  /** Inline style for the <aside> element (left empty, bg is class-based). */
   aside: React.CSSProperties;
   /** Class string for the aside (fixed dark bg, white text). */
   asideClass: string;
