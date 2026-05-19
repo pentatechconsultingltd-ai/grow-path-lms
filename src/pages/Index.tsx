@@ -166,7 +166,7 @@ const Index = () => {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button
-                onClick={handlePrimaryCTA}
+                onClick={() => setDemoSelectorOpen(true)}
                 className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
               >
                 Book a demo
