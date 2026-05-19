@@ -1,6 +1,6 @@
 import DOMPurify from "isomorphic-dompurify";
 
-/** Strip all HTML tags and decode entities — for use in cards / previews. */
+/** Strip all HTML tags and decode entities, for use in cards / previews. */
 export const stripHtml = (html?: string | null): string => {
   if (!html) return "";
   const text = html

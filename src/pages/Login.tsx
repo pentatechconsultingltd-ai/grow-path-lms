@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { useAuthDialog } from "@/contexts/AuthDialogContext";
 
 /**
- * `/login` no longer renders its own page — it auto-opens the global
+ * `/login` no longer renders its own page, it auto-opens the global
  * AuthDialog (login tab) over the home page. This preserves all redirects
  * (e.g. ProtectedRoute → /login) while giving users a pop-in card.
  */

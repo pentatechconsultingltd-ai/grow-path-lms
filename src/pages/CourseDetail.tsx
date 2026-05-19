@@ -196,7 +196,7 @@ const CourseDetail = () => {
 
   return (
     <div className="bg-background pb-16">
-      {/* HERO — full-bleed thumbnail with title overlay (matches Figma reference) */}
+      {/* HERO, full-bleed thumbnail with title overlay (matches Figma reference) */}
       <div className="relative">
         <div className="relative h-[280px] w-full overflow-hidden bg-primary sm:h-[360px] md:h-[440px]">
           {course.thumbnail_url ? (
@@ -263,7 +263,7 @@ const CourseDetail = () => {
 
       <div className="container">
         <div className="grid gap-8 pt-8 lg:grid-cols-3">
-          {/* MAIN — Tabs */}
+          {/* MAIN. Tabs */}
           <div className="lg:col-span-2">
             <Tabs defaultValue="curriculum" className="w-full">
               <div className="mb-6">
@@ -293,7 +293,7 @@ const CourseDetail = () => {
 
                 {modules.length === 0 ? (
                   <div className="rounded-md border bg-muted/30 p-10 text-center text-sm text-muted-foreground">
-                    No modules yet. The instructor is still building this course — check back soon!
+                    No modules yet. The instructor is still building this course, check back soon!
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -385,9 +385,9 @@ const CourseDetail = () => {
             </Tabs>
           </div>
 
-          {/* STICKY PURCHASE CARD — overlaps the hero on lg+, like the reference */}
+          {/* STICKY PURCHASE CARD, overlaps the hero on lg+, like the reference */}
           <aside className="lg:col-span-1 lg:-mt-48">
-            <div className="sticky top-20 overflow-hidden rounded-md border bg-card  ring-1 ring-black/5">
+            <div className="sticky top-20 overflow-hidden rounded-md border bg-card ring-1 ring-black/5">
               {/* Preview image / video */}
               <div className="relative aspect-video w-full overflow-hidden bg-muted">
                 {course.thumbnail_url ? (
@@ -462,7 +462,7 @@ const CourseDetail = () => {
                     onClick={handleEnroll}
                     disabled={enrolling}
                   >
-                    {enrolling ? "Enrolling..." : "Enroll Now — Free"}
+                    {enrolling ? "Enrolling..." : "Enroll Now. Free"}
                   </Button>
                 ) : (
                   <Button

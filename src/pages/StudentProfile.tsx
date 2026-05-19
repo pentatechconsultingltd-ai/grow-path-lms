@@ -40,7 +40,7 @@ const StudentProfile = () => {
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  // Saved snapshot — used to compute profile completion so the % matches the
+  // Saved snapshot, used to compute profile completion so the % matches the
   // header dropdown (which reads from the same DB columns).
   const [savedFullName, setSavedFullName] = useState("");
   const [savedBio, setSavedBio] = useState("");
@@ -141,7 +141,7 @@ const StudentProfile = () => {
 
   const xp = completedLessons * 10 + certCount * 100;
 
-  // Mock financial data — wallet balance derived from completed purchases credit, coupons placeholder
+  // Mock financial data, wallet balance derived from completed purchases credit, coupons placeholder
   const totalSpent = purchases
     .filter((p) => p.status === "completed")
     .reduce((sum, p) => sum + Number(p.amount), 0);

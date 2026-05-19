@@ -2,12 +2,12 @@
  * Authorization & error-mapping helpers.
  *
  * Goals:
- *  - Fail fast when there is no authenticated session.
- *  - Translate Supabase / PostgREST RLS errors into user-friendly messages,
- *    while preserving the raw error in the console for debugging.
- *  - Provide a single helper to stamp ownership fields (e.g. `instructor_id`,
- *    `created_by`, `user_id`) onto insert payloads so we never send a NULL
- *    that would trip an RLS WITH CHECK clause.
+ * - Fail fast when there is no authenticated session.
+ * - Translate Supabase / PostgREST RLS errors into user-friendly messages,
+ * while preserving the raw error in the console for debugging.
+ * - Provide a single helper to stamp ownership fields (e.g. `instructor_id`,
+ * `created_by`, `user_id`) onto insert payloads so we never send a NULL
+ * that would trip an RLS WITH CHECK clause.
  */
 
 import { supabase } from "@/integrations/supabase/client";
@@ -44,7 +44,7 @@ export async function requireAuth(): Promise<AuthContext> {
 /**
  * Stamp ownership fields onto an insert payload. Pass the field name your
  * table uses (`instructor_id`, `user_id`, `created_by`, …). Existing values
- * win — we never overwrite a deliberate admin-supplied owner.
+ * win, we never overwrite a deliberate admin-supplied owner.
  */
 export function withOwner<T extends Record<string, unknown>>(
   payload: T,
@@ -71,7 +71,7 @@ export function mapSupabaseError(error: unknown, action = "perform this action")
   const msg = (e.message || "").toLowerCase();
   const code = e.code || "";
 
-  // RLS violation — most common admin-dashboard pain point.
+  // RLS violation, most common admin-dashboard pain point.
   if (
     code === "42501" ||
     msg.includes("row-level security") ||
@@ -81,7 +81,7 @@ export function mapSupabaseError(error: unknown, action = "perform this action")
     return "You don't have permission to perform this action. Contact an admin or check your role configuration.";
   }
 
-  // NOT NULL on an ownership column — usually means we forgot to stamp it.
+  // NOT NULL on an ownership column, usually means we forgot to stamp it.
   if (code === "23502" || msg.includes("null value in column")) {
     return "Required ownership information is missing. Please refresh and try again.";
   }

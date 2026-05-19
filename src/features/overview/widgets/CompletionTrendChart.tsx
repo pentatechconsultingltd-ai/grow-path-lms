@@ -66,7 +66,7 @@ export const CompletionTrendChart = ({ tenantId }: { tenantId: string }) => {
         ) : !hasData ? (
           <div className="flex h-64 items-center justify-center rounded-md border border-dashed bg-muted/20 px-6 text-center">
             <p className="text-sm text-muted-foreground">
-              No data yet — completion trends will appear once trainees start courses.
+              No data yet, completion trends will appear once trainees start courses.
             </p>
           </div>
         ) : (

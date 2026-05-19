@@ -127,13 +127,13 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     shortLabel: "Institutions",
     tagline: "Universities, TVETs & colleges",
     description:
-      "Equip your campus with a modern learning platform. Curriculum tools, certificates, and analytics — built for educators.",
+      "Equip your campus with a modern learning platform. Curriculum tools, certificates, and analytics, built for educators.",
     icon: Building2,
     path: "/business/institutions",
     heroEyebrow: "For Institutions",
     heroHeadline: "Modernize your campus learning experience",
     heroSubtext:
-      "A complete digital learning platform for universities, TVETs and colleges. Manage curriculum, track student outcomes and issue verified certificates — all in one place.",
+      "A complete digital learning platform for universities, TVETs and colleges. Manage curriculum, track student outcomes and issue verified certificates, all in one place.",
     heroCta: { label: "Request Demo", to: "/#contact" },
     heroSecondaryCta: { label: "Explore plans", to: "#plans" },
     heroIllustrationIcons: [GraduationCap, BookOpen, Award],
@@ -239,13 +239,13 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     shortLabel: "NGOs",
     tagline: "Community & social impact",
     description:
-      "Run training programs at scale. Distribute curriculum to field teams, partners and beneficiaries — even on low bandwidth.",
+      "Run training programs at scale. Distribute curriculum to field teams, partners and beneficiaries, even on low bandwidth.",
     icon: HeartHandshake,
     path: "/business/ngos",
     heroEyebrow: "For NGOs",
     heroHeadline: "Train communities. Measure real impact.",
     heroSubtext:
-      "A learning platform built for community programs — works offline, supports multiple languages, and gives funders the impact data they need.",
+      "A learning platform built for community programs, works offline, supports multiple languages, and gives funders the impact data they need.",
     heroCta: { label: "Start a Program", to: "/signup" },
     heroSecondaryCta: { label: "Talk to our team", to: "/#contact" },
     heroIllustrationIcons: [HandHeart, Globe2, HeartHandshake],
@@ -286,13 +286,13 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
         role: "Programs Lead, Health for All NGO",
       },
       {
-        quote: "We replaced three tools with one platform — and our funders love the impact reports.",
+        quote: "We replaced three tools with one platform, and our funders love the impact reports.",
         author: "Samuel Otieno",
         role: "M&E Director, Rural Futures",
       },
     ],
     finalCtaTitle: "Launch your next training program with us",
-    finalCtaBody: "From field teams to beneficiaries — reach more people with less overhead.",
+    finalCtaBody: "From field teams to beneficiaries, reach more people with less overhead.",
     finalCtaLabel: "Start a Program",
     finalCtaTo: "/signup",
     theme: {
@@ -352,7 +352,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     ],
     painPoints: [
       { icon: TrendingUp, title: "Slow onboarding", body: "New hires take weeks to ramp up without a structured path." },
-      { icon: Target, title: "Skills gaps", body: "Leaders can't see which skills exist on the team — or what's missing." },
+      { icon: Target, title: "Skills gaps", body: "Leaders can't see which skills exist on the team, or what's missing." },
       { icon: BarChart3, title: "No proof of ROI", body: "L&D budgets are hard to justify without engagement and outcome data." },
       { icon: Compass, title: "One-size content", body: "Generic catalogs don't match real role and team needs." },
     ],
@@ -437,7 +437,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
     heroEyebrow: "For Individual Learners",
     heroHeadline: "Level up your skills. Own your career.",
     heroSubtext:
-      "Self-paced courses, real-world projects and verified certificates — all designed to help you grow personally and professionally.",
+      "Self-paced courses, real-world projects and verified certificates, all designed to help you grow personally and professionally.",
     heroCta: { label: "Get Started", to: "/signup" },
     heroSecondaryCta: { label: "Browse courses", to: "/courses" },
     heroIllustrationIcons: [Sparkles, Trophy, PlayCircle],
@@ -453,7 +453,7 @@ export const audiences: Record<AudienceKey, AudienceConfig> = {
       { icon: TrendingUp, title: "No career lift", body: "Learning that doesn't translate into opportunities." },
     ],
     solutions: [
-      { icon: Compass, title: "Personalized paths", body: "Roadmaps based on your goal — career switch, raise, side project." },
+      { icon: Compass, title: "Personalized paths", body: "Roadmaps based on your goal, career switch, raise, side project." },
       { icon: Rocket, title: "Self-paced learning", body: "Learn on your schedule, pause and resume anywhere." },
       { icon: Layers, title: "Real projects", body: "Build a portfolio recruiters actually care about." },
       { icon: Award, title: "Verified certificates", body: "Shareable credentials with public verification links." },

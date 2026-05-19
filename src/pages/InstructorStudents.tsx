@@ -112,7 +112,7 @@ const InstructorStudents = () => {
         user_id: e.user_id,
         full_name: profileMap.get(e.user_id) || "Unnamed",
         course_id: e.course_id,
-        course_title: courseTitle.get(e.course_id) || "—",
+        course_title: courseTitle.get(e.course_id) || " ",
         enrolled_at: e.enrolled_at,
         completed_at: e.completed_at,
       })),

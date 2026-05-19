@@ -48,7 +48,7 @@ const POPULAR_COURSES = [
   {
     id: "3",
     title: "Data Science with Python",
-    description: "From Python basics to machine learning — Pandas, NumPy, Scikit-learn and real datasets.",
+    description: "From Python basics to machine learning. Pandas, NumPy, Scikit-learn and real datasets.",
     instructor: "Amina Hassan",
     category: "Data Science",
     thumbnail: dataSciThumb,
@@ -148,7 +148,7 @@ const Index = () => {
 
   return (
     <div className="bg-white">
-      {/* SECTION 1 — HERO */}
+      {/* SECTION 1. HERO */}
       <section className="bg-[#080D0B]">
         <div className="mx-auto grid max-w-[1120px] items-center gap-16 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
@@ -193,7 +193,7 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Floating product card — mock catalog UI */}
+          {/* Floating product card, mock catalog UI */}
           <div
             className="relative rounded-xl border border-[#1E2E28] bg-[#111C18] p-5"
             style={{ boxShadow: "0 24px 48px rgba(0,0,0,0.4)" }}
@@ -265,7 +265,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 2 — WHO WE TRAIN */}
+      {/* SECTION 2. WHO WE TRAIN */}
       <section className="bg-white py-16 md:py-24 dark:bg-[#080D0B]">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
@@ -274,7 +274,7 @@ const Index = () => {
               Built for every kind of learner
             </h2>
             <p className="mx-auto mt-4 max-w-[560px] text-[15px] leading-[1.6] text-[#6B7280]">
-              One platform. Four distinct training environments — each scoped, branded, and managed independently.
+              One platform. Four distinct training environments, each scoped, branded, and managed independently.
             </p>
           </div>
 
@@ -288,7 +288,7 @@ const Index = () => {
                 label: "Corporate",
                 tone: { bg: "bg-blue-50 dark:bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
                 title: "Workforce training at scale",
-                desc: "Compliance training, onboarding, and skills development — managed by HR with seat-based billing and team cohorts.",
+                desc: "Compliance training, onboarding, and skills development, managed by HR with seat-based billing and team cohorts.",
                 bullets: ["Dedicated subdomain", "Compliance tracking", "Course completion certificates", "M-Pesa / invoice billing"],
               },
               {
@@ -312,7 +312,7 @@ const Index = () => {
                 label: "Individual",
                 tone: { bg: "bg-amber-50 dark:bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
                 title: "Self-paced subscription",
-                desc: "Professionals and career changers access the full course library at their own pace — with certificates, badges, and a career pathway tracker.",
+                desc: "Professionals and career changers access the full course library at their own pace, with certificates, badges, and a career pathway tracker.",
                 bullets: ["Full course library access", "Course completion certificates", "Monthly / annual plans"],
               },
             ].map((c) => (
@@ -334,7 +334,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 3 — PRODUCT IN ACTION */}
+      {/* SECTION 3. PRODUCT IN ACTION */}
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
@@ -525,7 +525,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 4 — POPULAR COURSES */}
+      {/* SECTION 4. POPULAR COURSES */}
       <section className="bg-[#F7F8F7] py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -573,7 +573,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 5 — SOLUTIONS */}
+      {/* SECTION 5. SOLUTIONS */}
       <section className="bg-[#080D0B] py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
@@ -602,7 +602,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* SECTION 6 — CTA BANNER */}
+      {/* SECTION 6. CTA BANNER */}
       <section id="contact" className="relative overflow-hidden bg-[#080D0B]">
         <img
           src={ctaGraduation}

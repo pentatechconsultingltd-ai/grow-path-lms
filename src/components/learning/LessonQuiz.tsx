@@ -114,7 +114,7 @@ const LessonQuiz = ({ lessonId }: { lessonId: string }) => {
 
       {previousAttempt && !submitted && (
         <div className={`text-xs px-3 py-2 rounded-md ${previousAttempt.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
-          Previous attempt: {previousAttempt.score}% — {previousAttempt.passed ? "Passed ✓" : "Not passed"}
+          Previous attempt: {previousAttempt.score}%, {previousAttempt.passed ? "Passed ✓" : "Not passed"}
         </div>
       )}
 

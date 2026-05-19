@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { useAuthDialog } from "@/contexts/AuthDialogContext";
 
 /**
- * `/signup` no longer renders its own page — it auto-opens the global
+ * `/signup` no longer renders its own page, it auto-opens the global
  * AuthDialog (signup tab) over the home page so signup feels like a
  * lightweight pop-in instead of a full page route.
  */

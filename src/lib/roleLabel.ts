@@ -11,6 +11,6 @@ export const roleLabel = (role?: string | null): string => {
     case "trainer": return "Trainer";
     case "student":
     case "trainee": return "Trainee";
-    default: return role ? role.replace(/_/g, " ") : "—";
+    default: return role ? role.replace(/_/g, " ") : " ";
   }
 };

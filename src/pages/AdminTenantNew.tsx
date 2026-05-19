@@ -162,7 +162,7 @@ const AdminTenantNew = () => {
 
     if (provErr || (provRes as any)?.error) {
       toast({
-        title: "Provisioning failed — tenant rolled back",
+        title: "Provisioning failed, tenant rolled back",
         description:
           (provRes as any)?.error ||
           provErr?.message ||
@@ -266,7 +266,7 @@ const AdminTenantNew = () => {
                     className={`text-left p-3 rounded-md border-2 transition-colors ${pwMode === "generated" ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/30"}`}
                   >
                     <p className="text-sm font-medium">Generate strong password</p>
-                    <p className="text-xs text-muted-foreground">Recommended — 14 chars, mixed</p>
+                    <p className="text-xs text-muted-foreground">Recommended, 14 chars, mixed</p>
                   </button>
                   <button
                     type="button"
@@ -313,7 +313,7 @@ const AdminTenantNew = () => {
                   <p className="text-xs text-destructive">Password must be at least 8 characters.</p>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  You'll see the final credentials on the next screen — copy them safely. The admin can change their password after first login.
+                  You'll see the final credentials on the next screen, copy them safely. The admin can change their password after first login.
                 </p>
               </div>
 
@@ -409,7 +409,7 @@ const AdminTenantNew = () => {
               </div>
               <ReviewSection title="Identity" items={[
                 ["Org name", name],
-                ["Admin name", adminName || "—"],
+                ["Admin name", adminName || " "],
                 ["Admin email", adminEmail],
                 ["Password mode", pwMode === "generated" ? "Auto-generated" : "Manually set"],
                 ["Org type", TENANT_TYPE_LABEL[type]],
@@ -450,7 +450,7 @@ const AdminTenantNew = () => {
           <DialogHeader>
             <DialogTitle>Tenant admin {resultDialog?.created ? "created" : "updated"}</DialogTitle>
             <DialogDescription>
-              Copy these credentials now — the password won't be shown again. Share them securely with the tenant admin.
+              Copy these credentials now, the password won't be shown again. Share them securely with the tenant admin.
             </DialogDescription>
           </DialogHeader>
           {resultDialog && (

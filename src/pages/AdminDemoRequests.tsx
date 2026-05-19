@@ -300,11 +300,11 @@ const AdminDemoRequests = () => {
                         {USER_TYPE_LABEL[r.user_type]}
                       </Badge>
                     </TableCell>
-                    <TableCell>{r.organization_name ?? "—"}</TableCell>
+                    <TableCell>{r.organization_name ?? " "}</TableCell>
                     <TableCell>
                       {r.preferred_demo_date
                         ? format(new Date(r.preferred_demo_date), "PP")
-                        : "—"}
+                        : " "}
                     </TableCell>
                     <TableCell>
                       <Select
@@ -399,7 +399,7 @@ const AdminDemoRequests = () => {
                 <DetailRow icon={<Mail className="h-4 w-4" />} label="Email" value={active.email} />
                 <DetailRow icon={<Phone className="h-4 w-4" />} label="Phone" value={active.phone} />
                 <DetailRow label="Country" value={active.country} />
-                <DetailRow label="Organization" value={active.organization_name ?? "—"} />
+                <DetailRow label="Organization" value={active.organization_name ?? " "} />
                 <DetailRow
                   label="Preferred contact"
                   value={active.contact_method.charAt(0).toUpperCase() + active.contact_method.slice(1)}
@@ -409,7 +409,7 @@ const AdminDemoRequests = () => {
                   value={
                     active.preferred_demo_date
                       ? format(new Date(active.preferred_demo_date), "PPP")
-                      : "—"
+                      : " "
                   }
                 />
               </div>

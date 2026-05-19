@@ -19,7 +19,7 @@ interface SessionRow {
   last_active_at: string;
 }
 
-const formatWhen = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
+const formatWhen = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : " ");
 
 export const SecuritySection = () => {
   const { user } = useAuth();
@@ -77,7 +77,7 @@ export const SecuritySection = () => {
             <div className="space-y-2"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
           ) : sessions.length === 0 ? (
             <p className="rounded-md border bg-muted/30 p-4 text-center text-muted-foreground">
-              No tracked sessions yet — sign out and back in to register this device.
+              No tracked sessions yet, sign out and back in to register this device.
             </p>
           ) : (
             <ul className="divide-y rounded-md border">

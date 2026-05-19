@@ -232,7 +232,7 @@ const AdminUserDetail = () => {
                 {purchases.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell className="text-sm text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</TableCell>
-                    <TableCell>{p.course_title ?? "—"}</TableCell>
+                    <TableCell>{p.course_title ?? " "}</TableCell>
                     <TableCell className="capitalize text-sm text-muted-foreground">{p.payment_method}</TableCell>
                     <TableCell>
                       <Badge variant={p.status === "completed" ? "default" : p.status === "pending" ? "secondary" : "destructive"}>

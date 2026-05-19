@@ -101,7 +101,7 @@ const ProfileMenu = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  // Refetch every time dropdown opens — guarantees menu mirrors saved DB state
+  // Refetch every time dropdown opens, guarantees menu mirrors saved DB state
   useEffect(() => {
     if (open && user) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,7 +136,7 @@ const ProfileMenu = () => {
         sideOffset={8}
         className="w-80 p-0 overflow-y-auto max-h-[85vh] bg-card border-border "
       >
-        {/* Header — profile snapshot */}
+        {/* Header, profile snapshot */}
         <div className="p-4 border-b border-border">
           <div className="flex items-start gap-3">
             <Avatar className="h-12 w-12 border-2 border-primary/20">
@@ -173,7 +173,7 @@ const ProfileMenu = () => {
           <span className="text-sm font-bold text-amber-500">{stats.xp}</span>
         </button>
 
-        {/* Quick links — learning */}
+        {/* Quick links, learning */}
         <DropdownMenuLabel className="px-4 pt-3 pb-1 text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
           Learning
         </DropdownMenuLabel>

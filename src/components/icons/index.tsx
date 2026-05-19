@@ -1,5 +1,5 @@
 /**
- * Icon facade — replaces lucide-react with Phosphor Icons under the same names.
+ * Icon facade, replaces lucide-react with Phosphor Icons under the same names.
  * Unmapped names fall back to Lucide so the codebase compiles without per-file edits.
  *
  * Standard sizes (use defaultProps via wrappers): nav 18, card 20, header 24.

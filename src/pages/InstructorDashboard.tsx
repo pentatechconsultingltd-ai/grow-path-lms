@@ -311,7 +311,7 @@ const InstructorDashboard = () => {
                             <span>{course.rating}</span>
                           </div>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-muted-foreground"> </span>
                         )}
                       </td>
                       <td className="py-3 pr-4">

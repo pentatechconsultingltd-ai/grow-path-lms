@@ -465,7 +465,7 @@ const AdminInstitutions = () => {
                           {members.map((m) => (
                             <TableRow key={m.id}>
                               <TableCell className="text-sm font-medium">{m.full_name}</TableCell>
-                              <TableCell className="text-sm text-muted-foreground">{m.email ?? "—"}</TableCell>
+                              <TableCell className="text-sm text-muted-foreground">{m.email ?? " "}</TableCell>
                               <TableCell className="text-xs text-muted-foreground">
                                 {new Date(m.joined_at).toLocaleDateString()}
                               </TableCell>

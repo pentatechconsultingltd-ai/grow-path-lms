@@ -205,7 +205,7 @@ const AdminUsers = () => {
                     <td className="p-4">
                       <Badge className={roleColors[user.role] || ""}>{user.role}</Badge>
                     </td>
-                    <td className="p-4 text-muted-foreground truncate max-w-[200px]">{user.bio || "—"}</td>
+                    <td className="p-4 text-muted-foreground truncate max-w-[200px]">{user.bio || " "}</td>
                     <td className="p-4 text-muted-foreground">{new Date(user.created_at).toLocaleDateString()}</td>
                     <td className="p-4">
                       <div className="flex items-center gap-1">

@@ -170,7 +170,7 @@ function WeeklyCalendar({ sessions, onOpen }: { sessions: LiveSession[]; onOpen:
                   </div>
                 </button>
               ))}
-              {occByDay[i].length === 0 && <div className="text-[11px] text-muted-foreground">—</div>}
+              {occByDay[i].length === 0 && <div className="text-[11px] text-muted-foreground"> </div>}
             </div>
           </Card>
         );

@@ -249,7 +249,7 @@ const AdminPayments = () => {
                       <td className="p-4">
                         <Badge variant="outline" className="capitalize">{p.payment_method}</Badge>
                       </td>
-                      <td className="p-4 text-muted-foreground text-xs font-mono">{p.payment_reference || "—"}</td>
+                      <td className="p-4 text-muted-foreground text-xs font-mono">{p.payment_reference || " "}</td>
                       <td className="p-4">
                         <Badge className={sc.className}>
                           <StatusIcon className="h-3 w-3 mr-1" />

@@ -24,7 +24,7 @@ interface Invoice {
 const fmtMoney = (n: number, cur: string) =>
   new Intl.NumberFormat("en-KE", { style: "currency", currency: cur || "KES" }).format(n);
 
-const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString() : "—");
+const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString() : " ");
 
 export const PlanBillingSection = () => {
   const { tenant } = useCorporate();
@@ -73,7 +73,7 @@ export const PlanBillingSection = () => {
           <div className="flex items-center justify-between rounded-lg border p-3">
             <span className="text-sm text-muted-foreground">Seats used</span>
             <span className="font-medium">
-              {seatsUsed ?? "—"} / {tenant.seat_limit} {seatsUsed != null && <span className="text-xs text-muted-foreground">({seatPct}%)</span>}
+              {seatsUsed ?? " "} / {tenant.seat_limit} {seatsUsed != null && <span className="text-xs text-muted-foreground">({seatPct}%)</span>}
             </span>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
@@ -132,7 +132,7 @@ export const PlanBillingSection = () => {
                             <a href={inv.pdf_url} target="_blank" rel="noreferrer"><Download className="h-4 w-4" /></a>
                           </Button>
                         ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
+                          <span className="text-xs text-muted-foreground"> </span>
                         )}
                       </TableCell>
                     </TableRow>

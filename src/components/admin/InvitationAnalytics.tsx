@@ -97,7 +97,7 @@ export const InvitationAnalytics = ({ invitations }: Props) => {
       : 0;
 
   const formatDuration = (ms: number) => {
-    if (!ms) return "—";
+    if (!ms) return " ";
     const hours = ms / (1000 * 60 * 60);
     if (hours < 1) return `${Math.round(ms / (1000 * 60))}m`;
     if (hours < 24) return `${hours.toFixed(1)}h`;
