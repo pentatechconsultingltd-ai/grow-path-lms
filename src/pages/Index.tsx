@@ -607,40 +607,30 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {SOLUTIONS.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.title} className="rounded-[10px] border border-[#1E2E28] bg-[#111C18] p-7">
-                  <Icon weight="regular" className="h-7 w-7 text-[#00C896]" />
-                  <h3 className="mt-5 text-[18px] font-semibold text-[#F9FAFB]">{s.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#9CA3AF]">{s.body}</p>
-                </div>
-              );
-            })}
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            {SOLUTIONS.map((s) => (
+              <div key={s.title} className="px-2 py-4">
+                <h3 className="text-[18px] font-semibold text-[#F9FAFB]">{s.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[#9CA3AF]">{s.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* SECTION 6. CTA BANNER */}
-      <section id="contact" className="relative overflow-hidden bg-[#080D0B]">
-        <img
-          src={ctaGraduation}
-          alt="Graduates celebrating"
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative mx-auto max-w-[1120px] px-6 py-16 text-center md:py-24">
-          <h2 className="text-[28px] font-bold text-white md:text-[32px]">
+      <section id="contact" className="bg-[#111827]">
+        <div className="mx-auto max-w-[1120px] px-6 py-20 text-center">
+          <h2 className="text-[28px] font-semibold text-white md:text-[32px]">
             Ready to launch your branded learning platform?
           </h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-white/80">
+          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-[#9CA3AF]">
             Book a demo with our team or start a free tenant in minutes. No credit card needed.
           </p>
           <div className="mt-8">
             <button
               onClick={() => setDemoSelectorOpen(true)}
-              className="rounded-md bg-[#080D0B] px-7 py-3 text-sm font-semibold text-[#00C896] transition-colors hover:bg-[#0c1815]"
+              className="rounded-md bg-[#00C896] px-7 py-3 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#00B085]"
             >
               Book a demo
             </button>
