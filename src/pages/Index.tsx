@@ -112,7 +112,6 @@ const SOLUTIONS = [
 ];
 
 const Index = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { openAuthDialog } = useAuthDialog();
   const [activeTab, setActiveTab] = useState<Tab>("E-learning");
@@ -138,11 +137,6 @@ const Index = () => {
       });
     })();
   }, []);
-
-  const handlePrimaryCTA = () => {
-    if (user) navigate("/dashboard");
-    else openAuthDialog("signup");
-  };
 
   return (
     <div className="bg-white">
