@@ -61,7 +61,7 @@ interface PlatformStats {
   tenants: number;
 }
 
-const PARTNER_LOGOS = ["FOR INSTITUTIONS", "NGOs", "CORPORATES", "INDIVIDUAL LEARNERS"];
+
 
 const TABS = ["E-learning", "Instructors", "Live Classes"] as const;
 type Tab = (typeof TABS)[number];
