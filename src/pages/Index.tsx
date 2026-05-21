@@ -15,10 +15,8 @@ import {
   Buildings,
   Handshake,
   UserCircle,
-  Check,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
-import ctaGraduation from "@/assets/cta-graduation.png";
 import webDevThumb from "@/assets/web-development-bootcamp.png";
 import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
 import dataSciThumb from "@/assets/data-science-python.png";
