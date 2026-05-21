@@ -27,8 +27,7 @@ const navLinks = [
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, userRole, signOut } = useAuth();
+  const { user, userRole } = useAuth();
   const { openAuthDialog } = useAuthDialog();
 
   const isActive = (path: string) => path === location.pathname;
@@ -38,11 +37,6 @@ const Navbar = () => {
       e.preventDefault();
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
     }
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/");
   };
 
   const dashboardPath =
