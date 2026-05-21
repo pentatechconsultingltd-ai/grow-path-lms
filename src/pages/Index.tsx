@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthDialog } from "@/contexts/AuthDialogContext";
 import {
@@ -15,10 +15,8 @@ import {
   Buildings,
   Handshake,
   UserCircle,
-  Check,
 } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
-import ctaGraduation from "@/assets/cta-graduation.png";
 import webDevThumb from "@/assets/web-development-bootcamp.png";
 import uiUxThumb from "@/assets/ui-ux-design-masterclass.png";
 import dataSciThumb from "@/assets/data-science-python.png";
@@ -63,7 +61,7 @@ interface PlatformStats {
   tenants: number;
 }
 
-const PARTNER_LOGOS = ["FOR INSTITUTIONS", "NGOs", "CORPORATES", "INDIVIDUAL LEARNERS"];
+
 
 const TABS = ["E-learning", "Instructors", "Live Classes"] as const;
 type Tab = (typeof TABS)[number];
@@ -114,7 +112,6 @@ const SOLUTIONS = [
 ];
 
 const Index = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { openAuthDialog } = useAuthDialog();
   const [activeTab, setActiveTab] = useState<Tab>("E-learning");
@@ -141,62 +138,44 @@ const Index = () => {
     })();
   }, []);
 
-  const handlePrimaryCTA = () => {
-    if (user) navigate("/dashboard");
-    else openAuthDialog("signup");
-  };
-
   return (
     <div className="bg-white">
       {/* SECTION 1. HERO */}
-      <section className="bg-[#080D0B]">
+      <section className="bg-white">
         <div className="mx-auto grid max-w-[1120px] items-center gap-16 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">
               All-in-one learning platform
             </p>
-            <h1 className="text-[32px] font-bold leading-[1.15] text-[#F9FAFB] md:text-[48px]">
+            <h1 className="text-[32px] font-bold leading-[1.15] text-[#111827] md:text-[42px]">
               A complete learning platform.
               <br />
               Setting a new standard for efficient workforce training.
             </h1>
-            <p className="mt-4 max-w-[520px] text-[17px] leading-[1.7] text-[#9CA3AF]">
+            <p className="mt-4 max-w-[520px] text-[17px] leading-[1.7] text-[#6B7280]">
               From onboarding and compliance training to employee development, LearnHub uses AI and automation to cut time
               and costs by up to 90%, while boosting completion rates and engagement across your organisation.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 onClick={() => setDemoSelectorOpen(true)}
-                className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
+                className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
               >
                 Book a demo
               </button>
               <Link
                 to="/courses"
-                className="inline-flex items-center gap-2 rounded-md border-[1.5px] border-white/30 px-6 py-3 text-sm font-semibold text-[#F9FAFB] transition-colors hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-md border-[1.5px] border-[#E5E7EB] px-6 py-3 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
               >
                 <PlayCircle weight="regular" className="h-4 w-4" /> Try for free
               </Link>
-            </div>
-
-            <div className="mt-12">
-              <p className="text-xs font-medium uppercase tracking-[0.1em] text-[#6B7280]">
-                Deliver content · Track progress · Manage access
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
-                {PARTNER_LOGOS.map((logo) => (
-                  <span key={logo} className="text-sm font-semibold tracking-wider text-white/40">
-                    {logo}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
 
           {/* Floating product card, mock catalog UI */}
           <div
             className="relative rounded-xl border border-[#1E2E28] bg-[#111C18] p-5"
-            style={{ boxShadow: "0 24px 48px rgba(0,0,0,0.4)" }}
+            style={{ boxShadow: "0 24px 48px rgba(0,0,0,0.15)" }}
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -215,7 +194,7 @@ const Index = () => {
                 <span
                   key={tag}
                   className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                    i === 0 ? "bg-[#00C896] text-[#080D0B]" : "bg-[#0c1815] text-[#9CA3AF]"
+                    i === 0 ? "bg-[#00C896] text-white" : "bg-[#0c1815] text-[#9CA3AF]"
                   }`}
                 >
                   {tag}
@@ -257,7 +236,7 @@ const Index = () => {
                   <p className="text-[10px] text-[#6B7280]">Continue learning</p>
                 </div>
               </div>
-              <button className="rounded-md bg-[#00C896] px-3 py-1.5 text-[10px] font-semibold text-[#080D0B]">
+              <button className="rounded-md bg-[#00C896] px-3 py-1.5 text-[10px] font-semibold text-white">
                 Resume
               </button>
             </div>
@@ -288,46 +267,34 @@ const Index = () => {
                 label: "Corporate",
                 tone: { bg: "bg-blue-50 dark:bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
                 title: "Workforce training at scale",
-                desc: "Compliance training, onboarding, and skills development, managed by HR with seat-based billing and team cohorts.",
-                bullets: ["Dedicated subdomain", "Compliance tracking", "Course completion certificates", "M-Pesa / invoice billing"],
+                desc: "Seat-based billing, dedicated subdomain, and HR-managed cohorts for compliance training that actually completes.",
               },
               {
                 Icon: GraduationCap,
                 label: "Institution",
                 tone: { bg: "bg-gray-100 dark:bg-white/5", text: "text-gray-600 dark:text-gray-300" },
                 title: "Universities, colleges and TVETs",
-                desc: "Semester-based programmes, cohort management, graded assignments and certificates for academic institutions.",
-                bullets: ["Academic calendar support", "Department management", "Course completion certificates", "B2B annual licensing"],
+                desc: "Semester-based programmes mapped to your academic calendar, with department management and graded assignments.",
               },
               {
                 Icon: Handshake,
                 label: "NGO & community",
                 tone: { bg: "bg-emerald-50 dark:bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
                 title: "Impact-driven learning",
-                desc: "Women-focused, rural, and community organisations get a branded learning space with impact reporting for donor accountability.",
-                bullets: ["Freemium / grant-funded", "Impact and donor reports", "Course completion certificates", "Swahili interface"],
+                desc: "Donor-ready impact reporting baked in, with a branded Swahili-capable space funded by grants or freemium tiers.",
               },
               {
                 Icon: UserCircle,
                 label: "Individual",
                 tone: { bg: "bg-amber-50 dark:bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
                 title: "Self-paced subscription",
-                desc: "Professionals and career changers access the full course library at their own pace, with certificates, badges, and a career pathway tracker.",
-                bullets: ["Full course library access", "Course completion certificates", "Monthly / annual plans"],
+                desc: "Full course library on a monthly or annual plan, with certificates and a career pathway tracker as you progress.",
               },
             ].map((c) => (
               <div key={c.label} className="bg-white px-5 py-7 dark:bg-[#0F0F0F]" style={{ padding: "28px 20px" }}>
                 <p className={`text-center text-[11px] font-semibold uppercase tracking-[0.1em] ${c.tone.text}`}>{c.label}</p>
                 <h3 className="mt-2 text-center text-[16px] font-medium leading-snug text-[#111827] dark:text-white">{c.title}</h3>
-                <p className="mt-3 text-[13px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
-                <ul className="mt-5 space-y-2">
-                  {c.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-[13px] text-[#374151] dark:text-[#D1D5DB]">
-                      <Check size={14} weight="bold" className="mt-1 shrink-0 text-[#00C896]" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-3 text-[14px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
               </div>
             ))}
           </div>
@@ -491,32 +458,77 @@ const Index = () => {
             </div>
           ) : (
             <div
-              className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#0c1815] p-6"
-              style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
+              className="mt-10 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
+              style={{ boxShadow: "0 12px 32px rgba(17,24,39,0.08)" }}
             >
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-[#9CA3AF]">{activeTab} · Lesson 2</span>
-                <span className="rounded bg-[#00C896]/15 px-2 py-0.5 text-[11px] font-semibold text-[#00C896]">LIVE</span>
-              </div>
-              <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-                <div className="rounded-md bg-[#1E2E28] p-6 text-[#F9FAFB]">
-                  <p className="text-sm font-semibold text-[#00C896]">Note from instructor</p>
-                  <p className="mt-3 text-lg font-semibold leading-snug">
-                    Please reflect on circular saw safety procedures and rate your preparedness considering potential real
-                    world challenges.
-                  </p>
-                </div>
-                <div className="rounded-md bg-[#1E2E28] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">What would you like to add?</p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
-                      <button
-                        key={opt}
-                        className="rounded-md bg-[#00C896] py-3 text-xs font-semibold text-[#080D0B] hover:bg-[#00B085]"
+              <div className="grid md:grid-cols-[220px_1fr]">
+                <aside className="border-r border-[#E5E7EB] bg-[#F9FAFB] p-4">
+                  <div className="mb-6 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896] text-white font-bold">L</div>
+                    <span className="text-sm font-semibold text-[#111827]">Admin Overview</span>
+                  </div>
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Workspace</p>
+                  <nav className="space-y-1 text-sm">
+                    {[
+                      { label: "Overview", active: true },
+                      { label: "Cohorts", active: false },
+                      { label: "Trainees", active: false },
+                      { label: "Courses", active: false },
+                      { label: "Reports", active: false },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className={`rounded-md px-3 py-2 ${item.active ? "bg-[#00C896]/10 text-[#111827] font-semibold" : "text-[#6B7280]"}`}
                       >
-                        {opt}
-                      </button>
+                        {item.label}
+                      </div>
                     ))}
+                  </nav>
+                </aside>
+
+                <div className="p-6">
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-[#111827]">Workforce overview</h3>
+                    <p className="mt-1 text-sm text-[#6B7280]">Performance across all active cohorts this quarter.</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    {[
+                      { label: "Active learners", value: "1,284", delta: "+12%" },
+                      { label: "Completion rate", value: "94%", delta: "+6%" },
+                      { label: "Avg. score", value: "87", delta: "+3" },
+                      { label: "Certificates", value: "412", delta: "+48" },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-lg border border-[#F3F4F6] bg-white p-4">
+                        <p className="text-xs font-medium text-[#6B7280]">{s.label}</p>
+                        <p className="mt-2 text-2xl font-bold text-[#111827]">{s.value}</p>
+                        <p className="mt-1 text-xs font-semibold text-[#00C896]">{s.delta} vs last month</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 rounded-lg border border-[#F3F4F6] p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <p className="text-sm font-semibold text-[#111827]">Cohort progress</p>
+                      <span className="text-xs text-[#6B7280]">Last 30 days</span>
+                    </div>
+                    <div className="space-y-3">
+                      {[
+                        { name: "Compliance 2026 · Ops", pct: 92 },
+                        { name: "Sales onboarding · Q2", pct: 76 },
+                        { name: "Leadership track · Mgrs", pct: 58 },
+                      ].map((c) => (
+                        <div key={c.name}>
+                          <div className="mb-1 flex items-center justify-between text-xs">
+                            <span className="font-medium text-[#111827]">{c.name}</span>
+                            <span className="text-[#6B7280]">{c.pct}%</span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+                            <div className="h-full rounded-full bg-[#00C896]" style={{ width: `${c.pct}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -530,14 +542,14 @@ const Index = () => {
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Popular courses</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B7280]">Popular courses</p>
               <h2 className="mt-4 max-w-3xl text-[26px] font-bold leading-tight text-[#111827] md:text-[36px]">
                 Most loved courses from our learners
               </h2>
             </div>
             <Link
               to="/courses"
-              className="text-sm font-semibold text-[#00C896] hover:text-[#00B085]"
+              className="text-sm font-semibold text-[#111827] hover:text-[#00B085]"
             >
               See all courses →
             </Link>
@@ -548,7 +560,7 @@ const Index = () => {
               <Link
                 key={c.id}
                 to={`/courses`}
-                className="group overflow-hidden rounded-lg border border-[#E5E7EB] bg-white transition-all hover:border-[#00C896]/40 hover:shadow-md"
+                className="group overflow-hidden rounded-lg border border-[#F3F4F6] bg-white transition-all hover:border-[#00C896]/40 hover:shadow-md"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[#F1F2F1]">
                   <img
@@ -559,7 +571,7 @@ const Index = () => {
                   />
                 </div>
                 <div className="p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">{c.category}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B7280]">{c.category}</p>
                   <h3 className="mt-3 text-[18px] font-semibold leading-snug text-[#111827]">{c.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#6B7280]">{c.description}</p>
                   <div className="mt-5 flex items-center justify-between text-xs text-[#6B7280]">
@@ -587,40 +599,30 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {SOLUTIONS.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.title} className="rounded-[10px] border border-[#1E2E28] bg-[#111C18] p-7">
-                  <Icon weight="regular" className="h-7 w-7 text-[#00C896]" />
-                  <h3 className="mt-5 text-[18px] font-semibold text-[#F9FAFB]">{s.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#9CA3AF]">{s.body}</p>
-                </div>
-              );
-            })}
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            {SOLUTIONS.map((s) => (
+              <div key={s.title} className="px-2 py-4">
+                <h3 className="text-[18px] font-semibold text-[#F9FAFB]">{s.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[#9CA3AF]">{s.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* SECTION 6. CTA BANNER */}
-      <section id="contact" className="relative overflow-hidden bg-[#080D0B]">
-        <img
-          src={ctaGraduation}
-          alt="Graduates celebrating"
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative mx-auto max-w-[1120px] px-6 py-16 text-center md:py-24">
-          <h2 className="text-[28px] font-bold text-white md:text-[32px]">
+      <section id="contact" className="bg-[#111827]">
+        <div className="mx-auto max-w-[1120px] px-6 py-20 text-center">
+          <h2 className="text-[28px] font-semibold text-white md:text-[32px]">
             Ready to launch your branded learning platform?
           </h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-white/80">
+          <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-[#9CA3AF]">
             Book a demo with our team or start a free tenant in minutes. No credit card needed.
           </p>
           <div className="mt-8">
             <button
               onClick={() => setDemoSelectorOpen(true)}
-              className="rounded-md bg-[#080D0B] px-7 py-3 text-sm font-semibold text-[#00C896] transition-colors hover:bg-[#0c1815]"
+              className="rounded-md bg-[#00C896] px-7 py-3 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#00B085]"
             >
               Book a demo
             </button>

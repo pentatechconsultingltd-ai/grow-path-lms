@@ -62,7 +62,7 @@ const Footer = () => {
             />
             <button
               type="submit"
-              className="rounded-md bg-[#00C896] px-4 py-2.5 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
+              className="rounded-md bg-[#00C896] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
             >
               Join
             </button>
