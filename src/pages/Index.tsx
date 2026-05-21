@@ -275,46 +275,34 @@ const Index = () => {
                 label: "Corporate",
                 tone: { bg: "bg-blue-50 dark:bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
                 title: "Workforce training at scale",
-                desc: "Compliance training, onboarding, and skills development, managed by HR with seat-based billing and team cohorts.",
-                bullets: ["Dedicated subdomain", "Compliance tracking", "Course completion certificates", "M-Pesa / invoice billing"],
+                desc: "Seat-based billing, dedicated subdomain, and HR-managed cohorts for compliance training that actually completes.",
               },
               {
                 Icon: GraduationCap,
                 label: "Institution",
                 tone: { bg: "bg-gray-100 dark:bg-white/5", text: "text-gray-600 dark:text-gray-300" },
                 title: "Universities, colleges and TVETs",
-                desc: "Semester-based programmes, cohort management, graded assignments and certificates for academic institutions.",
-                bullets: ["Academic calendar support", "Department management", "Course completion certificates", "B2B annual licensing"],
+                desc: "Semester-based programmes mapped to your academic calendar, with department management and graded assignments.",
               },
               {
                 Icon: Handshake,
                 label: "NGO & community",
                 tone: { bg: "bg-emerald-50 dark:bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
                 title: "Impact-driven learning",
-                desc: "Women-focused, rural, and community organisations get a branded learning space with impact reporting for donor accountability.",
-                bullets: ["Freemium / grant-funded", "Impact and donor reports", "Course completion certificates", "Swahili interface"],
+                desc: "Donor-ready impact reporting baked in, with a branded Swahili-capable space funded by grants or freemium tiers.",
               },
               {
                 Icon: UserCircle,
                 label: "Individual",
                 tone: { bg: "bg-amber-50 dark:bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
                 title: "Self-paced subscription",
-                desc: "Professionals and career changers access the full course library at their own pace, with certificates, badges, and a career pathway tracker.",
-                bullets: ["Full course library access", "Course completion certificates", "Monthly / annual plans"],
+                desc: "Full course library on a monthly or annual plan, with certificates and a career pathway tracker as you progress.",
               },
             ].map((c) => (
               <div key={c.label} className="bg-white px-5 py-7 dark:bg-[#0F0F0F]" style={{ padding: "28px 20px" }}>
                 <p className={`text-center text-[11px] font-semibold uppercase tracking-[0.1em] ${c.tone.text}`}>{c.label}</p>
                 <h3 className="mt-2 text-center text-[16px] font-medium leading-snug text-[#111827] dark:text-white">{c.title}</h3>
-                <p className="mt-3 text-[13px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
-                <ul className="mt-5 space-y-2">
-                  {c.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-[13px] text-[#374151] dark:text-[#D1D5DB]">
-                      <Check size={14} weight="bold" className="mt-1 shrink-0 text-[#00C896]" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-3 text-[14px] leading-[1.6] text-[#6B7280]">{c.desc}</p>
               </div>
             ))}
           </div>
