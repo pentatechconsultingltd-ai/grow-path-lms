@@ -466,32 +466,77 @@ const Index = () => {
             </div>
           ) : (
             <div
-              className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#0c1815] p-6"
-              style={{ boxShadow: "0 12px 32px rgba(8,13,11,0.12)" }}
+              className="mt-10 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
+              style={{ boxShadow: "0 12px 32px rgba(17,24,39,0.08)" }}
             >
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-[#9CA3AF]">{activeTab} · Lesson 2</span>
-                <span className="rounded bg-[#00C896]/15 px-2 py-0.5 text-[11px] font-semibold text-[#00C896]">LIVE</span>
-              </div>
-              <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-                <div className="rounded-md bg-[#1E2E28] p-6 text-[#F9FAFB]">
-                  <p className="text-sm font-semibold text-[#00C896]">Note from instructor</p>
-                  <p className="mt-3 text-lg font-semibold leading-snug">
-                    Please reflect on circular saw safety procedures and rate your preparedness considering potential real
-                    world challenges.
-                  </p>
-                </div>
-                <div className="rounded-md bg-[#1E2E28] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">What would you like to add?</p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    {["Text", "Image", "Video", "Quiz", "Code", "Embed"].map((opt) => (
-                      <button
-                        key={opt}
-                        className="rounded-md bg-[#00C896] py-3 text-xs font-semibold text-[#080D0B] hover:bg-[#00B085]"
+              <div className="grid md:grid-cols-[220px_1fr]">
+                <aside className="border-r border-[#E5E7EB] bg-[#F9FAFB] p-4">
+                  <div className="mb-6 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896] text-white font-bold">L</div>
+                    <span className="text-sm font-semibold text-[#111827]">Admin Overview</span>
+                  </div>
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Workspace</p>
+                  <nav className="space-y-1 text-sm">
+                    {[
+                      { label: "Overview", active: true },
+                      { label: "Cohorts", active: false },
+                      { label: "Trainees", active: false },
+                      { label: "Courses", active: false },
+                      { label: "Reports", active: false },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className={`rounded-md px-3 py-2 ${item.active ? "bg-[#00C896]/10 text-[#111827] font-semibold" : "text-[#6B7280]"}`}
                       >
-                        {opt}
-                      </button>
+                        {item.label}
+                      </div>
                     ))}
+                  </nav>
+                </aside>
+
+                <div className="p-6">
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-[#111827]">Workforce overview</h3>
+                    <p className="mt-1 text-sm text-[#6B7280]">Performance across all active cohorts this quarter.</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    {[
+                      { label: "Active learners", value: "1,284", delta: "+12%" },
+                      { label: "Completion rate", value: "94%", delta: "+6%" },
+                      { label: "Avg. score", value: "87", delta: "+3" },
+                      { label: "Certificates", value: "412", delta: "+48" },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-lg border border-[#F3F4F6] bg-white p-4">
+                        <p className="text-xs font-medium text-[#6B7280]">{s.label}</p>
+                        <p className="mt-2 text-2xl font-bold text-[#111827]">{s.value}</p>
+                        <p className="mt-1 text-xs font-semibold text-[#00C896]">{s.delta} vs last month</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 rounded-lg border border-[#F3F4F6] p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <p className="text-sm font-semibold text-[#111827]">Cohort progress</p>
+                      <span className="text-xs text-[#6B7280]">Last 30 days</span>
+                    </div>
+                    <div className="space-y-3">
+                      {[
+                        { name: "Compliance 2026 · Ops", pct: 92 },
+                        { name: "Sales onboarding · Q2", pct: 76 },
+                        { name: "Leadership track · Mgrs", pct: 58 },
+                      ].map((c) => (
+                        <div key={c.name}>
+                          <div className="mb-1 flex items-center justify-between text-xs">
+                            <span className="font-medium text-[#111827]">{c.name}</span>
+                            <span className="text-[#6B7280]">{c.pct}%</span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+                            <div className="h-full rounded-full bg-[#00C896]" style={{ width: `${c.pct}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
