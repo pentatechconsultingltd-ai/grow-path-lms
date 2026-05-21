@@ -149,54 +149,41 @@ const Index = () => {
   return (
     <div className="bg-white">
       {/* SECTION 1. HERO */}
-      <section className="bg-[#080D0B]">
+      <section className="bg-white">
         <div className="mx-auto grid max-w-[1120px] items-center gap-16 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">
               All-in-one learning platform
             </p>
-            <h1 className="text-[32px] font-bold leading-[1.15] text-[#F9FAFB] md:text-[48px]">
+            <h1 className="text-[32px] font-bold leading-[1.15] text-[#111827] md:text-[42px]">
               A complete learning platform.
               <br />
               Setting a new standard for efficient workforce training.
             </h1>
-            <p className="mt-4 max-w-[520px] text-[17px] leading-[1.7] text-[#9CA3AF]">
+            <p className="mt-4 max-w-[520px] text-[17px] leading-[1.7] text-[#6B7280]">
               From onboarding and compliance training to employee development, LearnHub uses AI and automation to cut time
               and costs by up to 90%, while boosting completion rates and engagement across your organisation.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 onClick={() => setDemoSelectorOpen(true)}
-                className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-[#080D0B] transition-colors hover:bg-[#00B085]"
+                className="rounded-md bg-[#00C896] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00B085]"
               >
                 Book a demo
               </button>
               <Link
                 to="/courses"
-                className="inline-flex items-center gap-2 rounded-md border-[1.5px] border-white/30 px-6 py-3 text-sm font-semibold text-[#F9FAFB] transition-colors hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-md border-[1.5px] border-[#E5E7EB] px-6 py-3 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
               >
                 <PlayCircle weight="regular" className="h-4 w-4" /> Try for free
               </Link>
-            </div>
-
-            <div className="mt-12">
-              <p className="text-xs font-medium uppercase tracking-[0.1em] text-[#6B7280]">
-                Deliver content · Track progress · Manage access
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3">
-                {PARTNER_LOGOS.map((logo) => (
-                  <span key={logo} className="text-sm font-semibold tracking-wider text-white/40">
-                    {logo}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
 
           {/* Floating product card, mock catalog UI */}
           <div
             className="relative rounded-xl border border-[#1E2E28] bg-[#111C18] p-5"
-            style={{ boxShadow: "0 24px 48px rgba(0,0,0,0.4)" }}
+            style={{ boxShadow: "0 24px 48px rgba(0,0,0,0.15)" }}
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -215,7 +202,7 @@ const Index = () => {
                 <span
                   key={tag}
                   className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                    i === 0 ? "bg-[#00C896] text-[#080D0B]" : "bg-[#0c1815] text-[#9CA3AF]"
+                    i === 0 ? "bg-[#00C896] text-white" : "bg-[#0c1815] text-[#9CA3AF]"
                   }`}
                 >
                   {tag}
@@ -257,7 +244,7 @@ const Index = () => {
                   <p className="text-[10px] text-[#6B7280]">Continue learning</p>
                 </div>
               </div>
-              <button className="rounded-md bg-[#00C896] px-3 py-1.5 text-[10px] font-semibold text-[#080D0B]">
+              <button className="rounded-md bg-[#00C896] px-3 py-1.5 text-[10px] font-semibold text-white">
                 Resume
               </button>
             </div>
