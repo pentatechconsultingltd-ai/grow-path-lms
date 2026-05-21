@@ -550,14 +550,14 @@ const Index = () => {
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">Popular courses</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B7280]">Popular courses</p>
               <h2 className="mt-4 max-w-3xl text-[26px] font-bold leading-tight text-[#111827] md:text-[36px]">
                 Most loved courses from our learners
               </h2>
             </div>
             <Link
               to="/courses"
-              className="text-sm font-semibold text-[#00C896] hover:text-[#00B085]"
+              className="text-sm font-semibold text-[#111827] hover:text-[#00B085]"
             >
               See all courses →
             </Link>
@@ -568,7 +568,7 @@ const Index = () => {
               <Link
                 key={c.id}
                 to={`/courses`}
-                className="group overflow-hidden rounded-lg border border-[#E5E7EB] bg-white transition-all hover:border-[#00C896]/40 hover:shadow-md"
+                className="group overflow-hidden rounded-lg border border-[#F3F4F6] bg-white transition-all hover:border-[#00C896]/40 hover:shadow-md"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[#F1F2F1]">
                   <img
@@ -579,7 +579,7 @@ const Index = () => {
                   />
                 </div>
                 <div className="p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">{c.category}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B7280]">{c.category}</p>
                   <h3 className="mt-3 text-[18px] font-semibold leading-snug text-[#111827]">{c.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#6B7280]">{c.description}</p>
                   <div className="mt-5 flex items-center justify-between text-xs text-[#6B7280]">
