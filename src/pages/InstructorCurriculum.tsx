@@ -69,10 +69,6 @@ const InstructorCurriculum = () => {
   const [lessonDialogOpen, setLessonDialogOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [lessonModuleId, setLessonModuleId] = useState("");
-  const [lessonForm, setLessonForm] = useState({
-    title: "", lesson_type: "video", content: "", video_url: "", duration_minutes: 0,
-  });
-  const [lessonFile, setLessonFile] = useState<File | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!courseId) return;
