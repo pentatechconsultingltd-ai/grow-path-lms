@@ -11,9 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import RichTextEditor from "@/components/instructor/RichTextEditor";
+import LessonEditorDialog, { LessonEditorLesson } from "@/components/instructor/LessonEditorDialog";
 import {
   ArrowLeft, Plus, GripVertical, ChevronDown, ChevronRight,
   Trash2, Edit2, Video, FileText, Headphones, BookOpen, Save, Layers
@@ -39,6 +39,7 @@ interface Lesson {
   duration_minutes: number | null;
   position: number;
   module_id: string;
+  discussion_enabled?: boolean;
 }
 
 const lessonTypeIcons: Record<string, React.ElementType> = {
@@ -68,10 +69,6 @@ const InstructorCurriculum = () => {
   const [lessonDialogOpen, setLessonDialogOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [lessonModuleId, setLessonModuleId] = useState("");
-  const [lessonForm, setLessonForm] = useState({
-    title: "", lesson_type: "video", content: "", video_url: "", duration_minutes: 0,
-  });
-  const [lessonFile, setLessonFile] = useState<File | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!courseId) return;
@@ -162,59 +159,10 @@ const InstructorCurriculum = () => {
   };
   const openLessonDialog = (moduleId: string, lesson?: Lesson) => {
     setLessonModuleId(moduleId);
-    if (lesson) {
-      setEditingLesson(lesson);
-      setLessonForm({
-        title: lesson.title,
-        lesson_type: lesson.lesson_type,
-        content: lesson.content || "",
-        video_url: lesson.video_url || "",
-        duration_minutes: lesson.duration_minutes || 0,
-      });
-    } else {
-      setEditingLesson(null);
-      setLessonForm({ title: "", lesson_type: "video", content: "", video_url: "", duration_minutes: 0 });
-    }
-    setLessonFile(null);
+    setEditingLesson(lesson ?? null);
     setLessonDialogOpen(true);
   };
 
-  const saveLesson = async () => {
-    if (!lessonForm.title) return;
-    try {
-      let fileUrl: string | null = null;
-      if (lessonFile && user) {
-        const ext = lessonFile.name.split(".").pop();
-        const path = `lessons/${user.id}/${Date.now()}.${ext}`;
-        await supabase.storage.from("course-content").upload(path, lessonFile);
-        const { data } = supabase.storage.from("course-content").getPublicUrl(path);
-        fileUrl = data.publicUrl;
-      }
-
-      const mod = modules.find((m) => m.id === lessonModuleId);
-      const payload = {
-        module_id: lessonModuleId,
-        title: lessonForm.title,
-        lesson_type: lessonForm.lesson_type,
-        content: lessonForm.content || null,
-        video_url: lessonForm.video_url || null,
-        file_url: fileUrl || (editingLesson?.file_url ?? null),
-        duration_minutes: lessonForm.duration_minutes || null,
-        position: editingLesson ? editingLesson.position : (mod?.lessons.length ?? 0),
-      };
-
-      const { error } = editingLesson
-        ? await supabase.from("lessons").update(payload).eq("id", editingLesson.id)
-        : await supabase.from("lessons").insert(payload);
-      if (error) throw error;
-
-      toast({ title: editingLesson ? "Lesson Updated" : "Lesson Created" });
-      setLessonDialogOpen(false);
-      fetchData();
-    } catch (err) {
-      toast({ title: "Error", description: mapSupabaseError(err, "save lesson"), variant: "destructive" });
-    }
-  };
 
   const deleteLesson = async (id: string) => {
     if (!confirm("Delete this lesson?")) return;
@@ -424,60 +372,15 @@ const InstructorCurriculum = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Lesson Dialog */}
-      <Dialog open={lessonDialogOpen} onOpenChange={setLessonDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingLesson ? "Edit Lesson" : "Add Lesson"}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label>Lesson Title *</Label>
-                <Input value={lessonForm.title} onChange={(e) => setLessonForm((f) => ({ ...f, title: e.target.value }))} placeholder="e.g. Setting up your environment" />
-              </div>
-              <div>
-                <Label>Type</Label>
-                <Select value={lessonForm.lesson_type} onValueChange={(v) => setLessonForm((f) => ({ ...f, lesson_type: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="video">Video</SelectItem>
-                    <SelectItem value="text">Text</SelectItem>
-                    <SelectItem value="pdf">PDF</SelectItem>
-                    <SelectItem value="audio">Audio</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            {lessonForm.lesson_type === "video" && (
-              <div>
-                <Label>Video URL</Label>
-                <Input value={lessonForm.video_url} onChange={(e) => setLessonForm((f) => ({ ...f, video_url: e.target.value }))} placeholder="https://youtube.com/watch?v=..." />
-              </div>
-            )}
-            <div>
-              <Label>Content</Label>
-              <RichTextEditor content={lessonForm.content} onChange={(html) => setLessonForm((f) => ({ ...f, content: html }))} placeholder="Write lesson content..." />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label>File Attachment</Label>
-                <Input type="file" onChange={(e) => setLessonFile(e.target.files?.[0] || null)} />
-                <p className="text-xs text-muted-foreground mt-1">PDF, slides, or other resources</p>
-              </div>
-              <div>
-                <Label>Duration (minutes)</Label>
-                <Input type="number" min={0} value={lessonForm.duration_minutes}
-                  onChange={(e) => setLessonForm((f) => ({ ...f, duration_minutes: Number(e.target.value) }))} />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setLessonDialogOpen(false)}>Cancel</Button>
-              <Button onClick={saveLesson}><Save className="mr-1 h-4 w-4" /> Save</Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Lesson Editor (4 tabs) */}
+      <LessonEditorDialog
+        open={lessonDialogOpen}
+        onOpenChange={setLessonDialogOpen}
+        moduleId={lessonModuleId}
+        lesson={editingLesson as LessonEditorLesson | null}
+        positionFallback={modules.find((m) => m.id === lessonModuleId)?.lessons.length ?? 0}
+        onSaved={() => fetchData()}
+      />
     </div>
   );
 };

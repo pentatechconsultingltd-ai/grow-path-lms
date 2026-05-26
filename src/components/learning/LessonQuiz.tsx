@@ -11,6 +11,8 @@ interface Question {
   options: string[];
   correct_answer_index: number;
   position: number;
+  question_type?: string;
+  explanation?: string | null;
 }
 
 interface Quiz {
@@ -150,6 +152,9 @@ const LessonQuiz = ({ lessonId }: { lessonId: string }) => {
                       </div>
                     ))}
                   </div>
+                  {q.explanation && (
+                    <p className="text-xs text-muted-foreground italic mt-1">{q.explanation}</p>
+                  )}
                 </div>
               );
             })}
