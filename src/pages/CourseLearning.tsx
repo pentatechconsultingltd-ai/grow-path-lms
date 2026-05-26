@@ -28,6 +28,7 @@ interface Lesson {
   content: string | null;
   file_url: string | null;
   module_id: string;
+  discussion_enabled?: boolean;
 }
 
 interface Module {
