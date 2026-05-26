@@ -273,7 +273,9 @@ const CourseLearning = () => {
                     <TabsTrigger value="content">Content</TabsTrigger>
                     <TabsTrigger value="resources">Resources</TabsTrigger>
                     <TabsTrigger value="quiz">Quiz</TabsTrigger>
-                    <TabsTrigger value="discussion">Discussion</TabsTrigger>
+                    {currentLesson.discussion_enabled !== false && (
+                      <TabsTrigger value="discussion">Discussion</TabsTrigger>
+                    )}
                   </TabsList>
 
                   <TabsContent value="content" className="mt-4">
@@ -297,16 +299,18 @@ const CourseLearning = () => {
                   </TabsContent>
 
                   <TabsContent value="resources" className="mt-4">
-                    <LessonResources courseId={courseId!} />
+                    <LessonResources lessonId={currentLesson.id} courseId={courseId!} />
                   </TabsContent>
 
                   <TabsContent value="quiz" className="mt-4">
                     <LessonQuiz lessonId={currentLesson.id} />
                   </TabsContent>
 
-                  <TabsContent value="discussion" className="mt-4">
-                    <LessonDiscussion lessonId={currentLesson.id} />
-                  </TabsContent>
+                  {currentLesson.discussion_enabled !== false && (
+                    <TabsContent value="discussion" className="mt-4">
+                      <LessonDiscussion lessonId={currentLesson.id} />
+                    </TabsContent>
+                  )}
                 </Tabs>
               </div>
             </>
