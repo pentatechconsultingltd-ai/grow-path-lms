@@ -879,10 +879,55 @@ export type Database = {
           },
         ]
       }
+      lesson_resources: {
+        Row: {
+          created_at: string
+          external_url: string | null
+          file_url: string | null
+          id: string
+          kind: string
+          lesson_id: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          external_url?: string | null
+          file_url?: string | null
+          id?: string
+          kind?: string
+          lesson_id: string
+          position?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          external_url?: string | null
+          file_url?: string | null
+          id?: string
+          kind?: string
+          lesson_id?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_resources_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content: string | null
           created_at: string
+          discussion_enabled: boolean
           duration_minutes: number | null
           file_url: string | null
           id: string
@@ -896,6 +941,7 @@ export type Database = {
         Insert: {
           content?: string | null
           created_at?: string
+          discussion_enabled?: boolean
           duration_minutes?: number | null
           file_url?: string | null
           id?: string
@@ -909,6 +955,7 @@ export type Database = {
         Update: {
           content?: string | null
           created_at?: string
+          discussion_enabled?: boolean
           duration_minutes?: number | null
           file_url?: string | null
           id?: string
@@ -1298,28 +1345,34 @@ export type Database = {
         Row: {
           correct_answer_index: number
           created_at: string
+          explanation: string | null
           id: string
           options: Json
           position: number
           question_text: string
+          question_type: string
           quiz_id: string
         }
         Insert: {
           correct_answer_index: number
           created_at?: string
+          explanation?: string | null
           id?: string
           options?: Json
           position?: number
           question_text: string
+          question_type?: string
           quiz_id: string
         }
         Update: {
           correct_answer_index?: number
           created_at?: string
+          explanation?: string | null
           id?: string
           options?: Json
           position?: number
           question_text?: string
+          question_type?: string
           quiz_id?: string
         }
         Relationships: [
