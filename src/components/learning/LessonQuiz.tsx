@@ -11,6 +11,8 @@ interface Question {
   options: string[];
   correct_answer_index: number;
   position: number;
+  question_type?: string;
+  explanation?: string | null;
 }
 
 interface Quiz {
