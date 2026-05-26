@@ -216,6 +216,15 @@ const EmptyHint = ({ message }: { message: string }) => (
   <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{message}</div>
 );
 
+const SaveFirstPrompt = ({ message, saving, onSave }: { message: string; saving: boolean; onSave: () => void | Promise<void> }) => (
+  <div className="rounded-lg border border-dashed p-6 text-center space-y-3">
+    <p className="text-sm text-muted-foreground">{message}</p>
+    <Button size="sm" onClick={onSave} disabled={saving}>
+      <Save className="mr-1 h-3.5 w-3.5" /> {saving ? "Saving..." : "Save lesson now"}
+    </Button>
+  </div>
+);
+
 /* ---------------- Resources Tab ---------------- */
 const ResourcesTab = ({ lessonId }: { lessonId: string }) => {
   const { user } = useAuth();
