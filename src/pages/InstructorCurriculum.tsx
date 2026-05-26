@@ -159,59 +159,10 @@ const InstructorCurriculum = () => {
   };
   const openLessonDialog = (moduleId: string, lesson?: Lesson) => {
     setLessonModuleId(moduleId);
-    if (lesson) {
-      setEditingLesson(lesson);
-      setLessonForm({
-        title: lesson.title,
-        lesson_type: lesson.lesson_type,
-        content: lesson.content || "",
-        video_url: lesson.video_url || "",
-        duration_minutes: lesson.duration_minutes || 0,
-      });
-    } else {
-      setEditingLesson(null);
-      setLessonForm({ title: "", lesson_type: "video", content: "", video_url: "", duration_minutes: 0 });
-    }
-    setLessonFile(null);
+    setEditingLesson(lesson ?? null);
     setLessonDialogOpen(true);
   };
 
-  const saveLesson = async () => {
-    if (!lessonForm.title) return;
-    try {
-      let fileUrl: string | null = null;
-      if (lessonFile && user) {
-        const ext = lessonFile.name.split(".").pop();
-        const path = `lessons/${user.id}/${Date.now()}.${ext}`;
-        await supabase.storage.from("course-content").upload(path, lessonFile);
-        const { data } = supabase.storage.from("course-content").getPublicUrl(path);
-        fileUrl = data.publicUrl;
-      }
-
-      const mod = modules.find((m) => m.id === lessonModuleId);
-      const payload = {
-        module_id: lessonModuleId,
-        title: lessonForm.title,
-        lesson_type: lessonForm.lesson_type,
-        content: lessonForm.content || null,
-        video_url: lessonForm.video_url || null,
-        file_url: fileUrl || (editingLesson?.file_url ?? null),
-        duration_minutes: lessonForm.duration_minutes || null,
-        position: editingLesson ? editingLesson.position : (mod?.lessons.length ?? 0),
-      };
-
-      const { error } = editingLesson
-        ? await supabase.from("lessons").update(payload).eq("id", editingLesson.id)
-        : await supabase.from("lessons").insert(payload);
-      if (error) throw error;
-
-      toast({ title: editingLesson ? "Lesson Updated" : "Lesson Created" });
-      setLessonDialogOpen(false);
-      fetchData();
-    } catch (err) {
-      toast({ title: "Error", description: mapSupabaseError(err, "save lesson"), variant: "destructive" });
-    }
-  };
 
   const deleteLesson = async (id: string) => {
     if (!confirm("Delete this lesson?")) return;
