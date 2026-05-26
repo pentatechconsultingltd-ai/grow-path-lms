@@ -154,67 +154,21 @@ const LessonEditorDialog = ({ open, onOpenChange, moduleId, lesson, positionFall
         <Tabs value={tab} onValueChange={setTab} className="mt-2">
           <TabsList className="grid grid-cols-4 w-full">
             <TabsTrigger value="content"><FileText className="h-3.5 w-3.5 mr-1.5" />Content</TabsTrigger>
-            <TabsTrigger value="resources" disabled={!savedLessonId}><BookOpen className="h-3.5 w-3.5 mr-1.5" />Resources</TabsTrigger>
-            <TabsTrigger value="quiz" disabled={!savedLessonId}><Trophy className="h-3.5 w-3.5 mr-1.5" />Quiz</TabsTrigger>
+            <TabsTrigger value="resources"><BookOpen className="h-3.5 w-3.5 mr-1.5" />Resources</TabsTrigger>
+            <TabsTrigger value="quiz"><Trophy className="h-3.5 w-3.5 mr-1.5" />Quiz</TabsTrigger>
             <TabsTrigger value="discussion"><MessageSquare className="h-3.5 w-3.5 mr-1.5" />Discussion</TabsTrigger>
           </TabsList>
-
-          {/* CONTENT */}
-          <TabsContent value="content" className="mt-4 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label>Lesson Title *</Label>
-                <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="e.g. Setting up your environment" />
-              </div>
-              <div>
-                <Label>Type</Label>
-                <Select value={form.lesson_type} onValueChange={(v) => setForm((f) => ({ ...f, lesson_type: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="video">Video</SelectItem>
-                    <SelectItem value="text">Text</SelectItem>
-                    <SelectItem value="pdf">PDF</SelectItem>
-                    <SelectItem value="audio">Audio</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            {form.lesson_type === "video" && (
-              <div>
-                <Label>Video URL</Label>
-                <Input value={form.video_url} onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value }))} placeholder="https://youtube.com/watch?v=..." />
-              </div>
-            )}
-            <div>
-              <Label>Description / Content</Label>
-              <RichTextEditor content={form.content} onChange={(html) => setForm((f) => ({ ...f, content: html }))} placeholder="Write the lesson description..." />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label>Primary File</Label>
-                <Input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-                <p className="text-xs text-muted-foreground mt-1">Main lesson file (extra files go in Resources)</p>
-              </div>
-              <div>
-                <Label>Duration (minutes)</Label>
-                <Input type="number" min={0} value={form.duration_minutes}
-                  onChange={(e) => setForm((f) => ({ ...f, duration_minutes: Number(e.target.value) }))} />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2 border-t">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button onClick={handleSaveAndClose} disabled={saving}>
-                <Save className="mr-1 h-4 w-4" /> {savedLessonId ? "Save changes" : "Create lesson"}
-              </Button>
-            </div>
-          </TabsContent>
-
+...
           {/* RESOURCES */}
           <TabsContent value="resources" className="mt-4">
             {savedLessonId ? (
               <ResourcesTab lessonId={savedLessonId} />
             ) : (
-              <EmptyHint message="Save the lesson first to attach resources." />
+              <SaveFirstPrompt
+                message="Save the lesson before adding resources."
+                saving={saving}
+                onSave={async () => { await saveContent(); }}
+              />
             )}
           </TabsContent>
 
@@ -223,7 +177,11 @@ const LessonEditorDialog = ({ open, onOpenChange, moduleId, lesson, positionFall
             {savedLessonId ? (
               <QuizTab lessonId={savedLessonId} lessonTitle={form.title} />
             ) : (
-              <EmptyHint message="Save the lesson first to build a quiz." />
+              <SaveFirstPrompt
+                message="Save the lesson before building a quiz."
+                saving={saving}
+                onSave={async () => { await saveContent(); }}
+              />
             )}
           </TabsContent>
 
