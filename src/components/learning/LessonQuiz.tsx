@@ -152,6 +152,9 @@ const LessonQuiz = ({ lessonId }: { lessonId: string }) => {
                       </div>
                     ))}
                   </div>
+                  {q.explanation && (
+                    <p className="text-xs text-muted-foreground italic mt-1">{q.explanation}</p>
+                  )}
                 </div>
               );
             })}
