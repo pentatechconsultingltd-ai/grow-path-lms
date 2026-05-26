@@ -11,9 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import RichTextEditor from "@/components/instructor/RichTextEditor";
+import LessonEditorDialog, { LessonEditorLesson } from "@/components/instructor/LessonEditorDialog";
 import {
   ArrowLeft, Plus, GripVertical, ChevronDown, ChevronRight,
   Trash2, Edit2, Video, FileText, Headphones, BookOpen, Save, Layers
