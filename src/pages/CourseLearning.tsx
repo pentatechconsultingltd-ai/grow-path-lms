@@ -106,7 +106,7 @@ const CourseLearning = () => {
 
       const { data: modulesData } = await supabase
         .from("modules")
-        .select("id, title, position, lessons(id, title, lesson_type, duration_minutes, position, video_url, content, file_url, module_id)")
+        .select("id, title, position, lessons(id, title, lesson_type, duration_minutes, position, video_url, content, file_url, module_id, discussion_enabled)")
         .eq("course_id", courseId)
         .order("position");
 
