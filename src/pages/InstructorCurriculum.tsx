@@ -39,6 +39,7 @@ interface Lesson {
   duration_minutes: number | null;
   position: number;
   module_id: string;
+  discussion_enabled?: boolean;
 }
 
 const lessonTypeIcons: Record<string, React.ElementType> = {
