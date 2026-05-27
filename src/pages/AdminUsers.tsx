@@ -14,7 +14,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
-import { Search, Pencil, Trash2, Plus, Eye } from "@/components/icons";
+import { Search, Pencil, Trash2, Plus, Eye, Link2 } from "@/components/icons";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -49,6 +49,9 @@ const AdminUsers = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [createForm, setCreateForm] = useState({ email: "", password: "", full_name: "", role: "student" });
   const [creating, setCreating] = useState(false);
+  const [mergeFor, setMergeFor] = useState<UserRow | null>(null);
+  const [mergeWith, setMergeWith] = useState<UserRow | null>(null);
+  const [merging, setMerging] = useState(false);
 
   const fetchUsers = async () => {
     const [profilesRes, rolesRes] = await Promise.all([
@@ -136,6 +139,49 @@ const AdminUsers = () => {
     setCreating(false);
   };
 
+  const normalizeName = (n: string | null) => (n || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const duplicatesByName = (() => {
+    const map = new Map<string, UserRow[]>();
+    users.forEach((u) => {
+      const key = normalizeName(u.full_name);
+      if (!key) return;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(u);
+    });
+    return map;
+  })();
+
+  const findDuplicateFor = (u: UserRow): UserRow | null => {
+    const key = normalizeName(u.full_name);
+    if (!key) return null;
+    const group = duplicatesByName.get(key) || [];
+    if (group.length < 2) return null;
+    // Pick the other most-recent duplicate to surface
+    return group.find((x) => x.user_id !== u.user_id) || null;
+  };
+
+  const openMerge = (a: UserRow) => {
+    const b = findDuplicateFor(a);
+    if (!b) return;
+    // Order: older first (kept), newer second (deleted)
+    const [older, newer] = new Date(a.created_at).getTime() <= new Date(b.created_at).getTime() ? [a, b] : [b, a];
+    setMergeFor(older);
+    setMergeWith(newer);
+  };
+
+  const handleMerge = async () => {
+    if (!mergeFor || !mergeWith) return;
+    setMerging(true);
+    const dupId = mergeWith.user_id;
+    const { error: e1 } = await supabase.from("user_roles").delete().eq("user_id", dupId);
+    if (e1) { toast({ title: "Merge failed", description: mapSupabaseError(e1, "remove duplicate role"), variant: "destructive" }); setMerging(false); return; }
+    const { error: e2 } = await supabase.from("profiles").delete().eq("user_id", dupId);
+    if (e2) { toast({ title: "Merge failed", description: mapSupabaseError(e2, "remove duplicate profile"), variant: "destructive" }); setMerging(false); return; }
+    toast({ title: "Accounts merged", description: `Kept older account, removed duplicate.` });
+    setMergeFor(null); setMergeWith(null); setMerging(false);
+    fetchUsers();
+  };
+
   const filtered = users.filter((u) => {
     const matchSearch = (u.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
       u.user_id.toLowerCase().includes(search.toLowerCase());
@@ -215,6 +261,17 @@ const AdminUsers = () => {
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(user)} title="Edit">
                           <Pencil className="h-4 w-4" />
                         </Button>
+                        {findDuplicateFor(user) && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 gap-1 text-warning hover:text-warning"
+                            onClick={() => openMerge(user)}
+                            title="Merge with duplicate account"
+                          >
+                            <Link2 className="h-4 w-4" /> Merge
+                          </Button>
+                        )}
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteUser(user)} title="Remove">
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -301,6 +358,40 @@ const AdminUsers = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Merge accounts dialog */}
+      <Dialog open={!!mergeFor && !!mergeWith} onOpenChange={(o) => { if (!o) { setMergeFor(null); setMergeWith(null); } }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Merge duplicate accounts</DialogTitle>
+            <DialogDescription>
+              The older account will be kept. The duplicate's profile and role will be removed. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {mergeFor && mergeWith && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                { u: mergeFor, label: "Keep (older)", tone: "border-primary/40 bg-primary/5" },
+                { u: mergeWith, label: "Remove (newer duplicate)", tone: "border-destructive/40 bg-destructive/5" },
+              ].map(({ u, label, tone }) => (
+                <div key={u.user_id} className={`rounded-md border p-4 ${tone}`}>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+                  <p className="mt-2 font-semibold">{u.full_name || "Unnamed"}</p>
+                  <Badge className={`mt-1 ${roleColors[u.role] || ""}`}>{u.role}</Badge>
+                  <dl className="mt-3 space-y-1 text-xs">
+                    <div><dt className="inline text-muted-foreground">UUID: </dt><dd className="inline break-all font-mono">{u.user_id}</dd></div>
+                    <div><dt className="inline text-muted-foreground">Joined: </dt><dd className="inline">{new Date(u.created_at).toLocaleString()}</dd></div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setMergeFor(null); setMergeWith(null); }}>Cancel</Button>
+            <Button onClick={handleMerge} disabled={merging}>{merging ? "Merging..." : "Confirm Merge"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
