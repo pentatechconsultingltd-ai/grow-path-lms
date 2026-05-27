@@ -261,6 +261,17 @@ const AdminUsers = () => {
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(user)} title="Edit">
                           <Pencil className="h-4 w-4" />
                         </Button>
+                        {findDuplicateFor(user) && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 gap-1 text-warning hover:text-warning"
+                            onClick={() => openMerge(user)}
+                            title="Merge with duplicate account"
+                          >
+                            <Link2 className="h-4 w-4" /> Merge
+                          </Button>
+                        )}
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteUser(user)} title="Remove">
                           <Trash2 className="h-4 w-4" />
                         </Button>
