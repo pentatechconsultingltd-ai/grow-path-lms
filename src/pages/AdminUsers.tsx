@@ -139,6 +139,49 @@ const AdminUsers = () => {
     setCreating(false);
   };
 
+  const normalizeName = (n: string | null) => (n || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const duplicatesByName = (() => {
+    const map = new Map<string, UserRow[]>();
+    users.forEach((u) => {
+      const key = normalizeName(u.full_name);
+      if (!key) return;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(u);
+    });
+    return map;
+  })();
+
+  const findDuplicateFor = (u: UserRow): UserRow | null => {
+    const key = normalizeName(u.full_name);
+    if (!key) return null;
+    const group = duplicatesByName.get(key) || [];
+    if (group.length < 2) return null;
+    // Pick the other most-recent duplicate to surface
+    return group.find((x) => x.user_id !== u.user_id) || null;
+  };
+
+  const openMerge = (a: UserRow) => {
+    const b = findDuplicateFor(a);
+    if (!b) return;
+    // Order: older first (kept), newer second (deleted)
+    const [older, newer] = new Date(a.created_at).getTime() <= new Date(b.created_at).getTime() ? [a, b] : [b, a];
+    setMergeFor(older);
+    setMergeWith(newer);
+  };
+
+  const handleMerge = async () => {
+    if (!mergeFor || !mergeWith) return;
+    setMerging(true);
+    const dupId = mergeWith.user_id;
+    const { error: e1 } = await supabase.from("user_roles").delete().eq("user_id", dupId);
+    if (e1) { toast({ title: "Merge failed", description: mapSupabaseError(e1, "remove duplicate role"), variant: "destructive" }); setMerging(false); return; }
+    const { error: e2 } = await supabase.from("profiles").delete().eq("user_id", dupId);
+    if (e2) { toast({ title: "Merge failed", description: mapSupabaseError(e2, "remove duplicate profile"), variant: "destructive" }); setMerging(false); return; }
+    toast({ title: "Accounts merged", description: `Kept older account, removed duplicate.` });
+    setMergeFor(null); setMergeWith(null); setMerging(false);
+    fetchUsers();
+  };
+
   const filtered = users.filter((u) => {
     const matchSearch = (u.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
       u.user_id.toLowerCase().includes(search.toLowerCase());
