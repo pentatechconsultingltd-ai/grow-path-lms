@@ -358,6 +358,40 @@ const AdminUsers = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Merge accounts dialog */}
+      <Dialog open={!!mergeFor && !!mergeWith} onOpenChange={(o) => { if (!o) { setMergeFor(null); setMergeWith(null); } }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Merge duplicate accounts</DialogTitle>
+            <DialogDescription>
+              The older account will be kept. The duplicate's profile and role will be removed. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {mergeFor && mergeWith && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                { u: mergeFor, label: "Keep (older)", tone: "border-primary/40 bg-primary/5" },
+                { u: mergeWith, label: "Remove (newer duplicate)", tone: "border-destructive/40 bg-destructive/5" },
+              ].map(({ u, label, tone }) => (
+                <div key={u.user_id} className={`rounded-md border p-4 ${tone}`}>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+                  <p className="mt-2 font-semibold">{u.full_name || "Unnamed"}</p>
+                  <Badge className={`mt-1 ${roleColors[u.role] || ""}`}>{u.role}</Badge>
+                  <dl className="mt-3 space-y-1 text-xs">
+                    <div><dt className="inline text-muted-foreground">UUID: </dt><dd className="inline break-all font-mono">{u.user_id}</dd></div>
+                    <div><dt className="inline text-muted-foreground">Joined: </dt><dd className="inline">{new Date(u.created_at).toLocaleString()}</dd></div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setMergeFor(null); setMergeWith(null); }}>Cancel</Button>
+            <Button onClick={handleMerge} disabled={merging}>{merging ? "Merging..." : "Confirm Merge"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
