@@ -49,6 +49,9 @@ const AdminUsers = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [createForm, setCreateForm] = useState({ email: "", password: "", full_name: "", role: "student" });
   const [creating, setCreating] = useState(false);
+  const [mergeFor, setMergeFor] = useState<UserRow | null>(null);
+  const [mergeWith, setMergeWith] = useState<UserRow | null>(null);
+  const [merging, setMerging] = useState(false);
 
   const fetchUsers = async () => {
     const [profilesRes, rolesRes] = await Promise.all([
