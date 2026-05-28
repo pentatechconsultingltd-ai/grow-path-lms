@@ -26,6 +26,7 @@ import CourseThumbnail from "@/components/courses/CourseThumbnail";
 import InstructorCell from "@/components/courses/InstructorCell";
 import StatusBadge from "@/components/courses/StatusBadge";
 import CourseActionsMenu from "@/components/courses/CourseActionsMenu";
+import { logAudit } from "@/lib/auditLog";
 
 interface Course {
   id: string;
