@@ -122,10 +122,12 @@ const AdminPlans = () => {
     if (editing) {
       const { error } = await supabase.from("business_plans").update(payload).eq("id", editing.id);
       if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      logAudit("plan.changed", { targetType: "plan", targetId: editing.id, targetLabel: payload.name, metadata: { action: "updated" } });
       toast({ title: "Plan updated" });
     } else {
       const { error } = await supabase.from("business_plans").insert(payload);
       if (error) return toast({ title: "Create failed", description: error.message, variant: "destructive" });
+      logAudit("plan.changed", { targetType: "plan", targetLabel: payload.name, metadata: { action: "created" } });
       toast({ title: "Plan created" });
     }
     setDialogOpen(false);
