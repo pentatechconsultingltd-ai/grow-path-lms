@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logAudit } from "@/lib/auditLog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,10 +108,16 @@ const AdminNews = () => {
     if (editing) {
       const { error } = await supabase.from("news_posts").update(payload).eq("id", editing.id);
       if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      if (payload.is_published && !editing.is_published) {
+        logAudit("announcement.sent", { targetType: "news_post", targetId: editing.id, targetLabel: payload.title });
+      }
       toast({ title: "News post updated" });
     } else {
       const { error } = await supabase.from("news_posts").insert(payload);
       if (error) return toast({ title: "Create failed", description: error.message, variant: "destructive" });
+      if (payload.is_published) {
+        logAudit("announcement.sent", { targetType: "news_post", targetLabel: payload.title });
+      }
       toast({ title: "News post created" });
     }
     setDialogOpen(false);
@@ -130,6 +137,9 @@ const AdminNews = () => {
       .update({ is_published: !p.is_published })
       .eq("id", p.id);
     if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    if (!p.is_published) {
+      logAudit("announcement.sent", { targetType: "news_post", targetId: p.id, targetLabel: p.title });
+    }
     load();
   };
 

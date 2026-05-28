@@ -26,6 +26,7 @@ import CourseThumbnail from "@/components/courses/CourseThumbnail";
 import InstructorCell from "@/components/courses/InstructorCell";
 import StatusBadge from "@/components/courses/StatusBadge";
 import CourseActionsMenu from "@/components/courses/CourseActionsMenu";
+import { logAudit } from "@/lib/auditLog";
 
 interface Course {
   id: string;
@@ -185,6 +186,7 @@ const AdminCourses = () => {
   };
 
   const handleChangeStatus = async (courseId: string, next: "draft" | "under_review" | "published" | "archived") => {
+    const prev = courses.find((c) => c.id === courseId);
     const { error } = await supabase
       .from("courses")
       .update({ status: next, is_published: next === "published" })
@@ -192,6 +194,11 @@ const AdminCourses = () => {
     if (error) {
       toast({ title: "Update failed", description: mapSupabaseError(error), variant: "destructive" });
       return;
+    }
+    if (next === "published" && prev && !prev.is_published) {
+      logAudit("course.published", { targetType: "course", targetId: courseId, targetLabel: prev.title });
+    } else if (next !== "published" && prev?.is_published) {
+      logAudit("course.unpublished", { targetType: "course", targetId: courseId, targetLabel: prev.title, metadata: { status: next } });
     }
     toast({ title: `Status set to ${next}` });
     fetchCourses();

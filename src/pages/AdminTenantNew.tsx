@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { logTenantActivity } from "@/lib/activityLog";
+import { logAudit } from "@/lib/auditLog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -130,6 +131,7 @@ const AdminTenantNew = () => {
     await logTenantActivity(data.id, "tenant.created", {
       targetType: "tenant", targetId: data.id, metadata: { name, plan, slug },
     });
+    logAudit("tenant.created", { targetType: "tenant", targetId: data.id, targetLabel: name, tenantId: data.id, metadata: { plan, slug, type } });
 
     // Persist org-type-specific onboarding config
     await supabase.from("tenant_onboarding_config").insert({

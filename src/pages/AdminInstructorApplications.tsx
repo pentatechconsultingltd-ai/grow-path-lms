@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { logAudit } from "@/lib/auditLog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +85,7 @@ const AdminInstructorApplications = () => {
       toast({ title: "Approval failed", description: (data as any)?.error || error?.message, variant: "destructive" });
       return;
     }
+    logAudit("instructor_application.approved", { targetType: "instructor_application", targetId: approving.id, targetLabel: approving.full_name, metadata: { email: approving.email } });
     toast({ title: "Approved", description: `${approving.full_name} now has an instructor account. Credentials emailed.` });
     setApproving(null);
     setPassword("");
@@ -101,6 +103,7 @@ const AdminInstructorApplications = () => {
       toast({ title: "Failed", description: (data as any)?.error || error?.message, variant: "destructive" });
       return;
     }
+    logAudit("instructor_application.rejected", { targetType: "instructor_application", targetId: rejecting.id, targetLabel: rejecting.full_name, metadata: { email: rejecting.email, note: rejectNote.trim() || null } });
     toast({ title: "Application rejected" });
     setRejecting(null);
     setRejectNote("");

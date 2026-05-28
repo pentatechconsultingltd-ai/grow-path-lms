@@ -19,6 +19,7 @@ import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Paus
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 import { logTenantActivity } from "@/lib/activityLog";
+import { logAudit } from "@/lib/auditLog";
 import type { Tenant } from "@/contexts/TenantContext";
 
 const ROOT_DOMAIN = "cloudproject.click";
@@ -120,7 +121,15 @@ const AdminTenantDetail = () => {
     navigate("/admin/tenants");
   };
 
-  const suspend = () => update({ status: tenant?.status === "active" ? "suspended" : "active" });
+  const suspend = async () => {
+    const next = tenant?.status === "active" ? "suspended" : "active";
+    await update({ status: next });
+    if (tenant) {
+      logAudit(next === "suspended" ? "tenant.suspended" : "tenant.unsuspended", {
+        targetType: "tenant", targetId: tenant.id, targetLabel: tenant.name, tenantId: tenant.id,
+      });
+    }
+  };
 
   const copyText = (val: string, label = "Copied") => {
     navigator.clipboard.writeText(val);
