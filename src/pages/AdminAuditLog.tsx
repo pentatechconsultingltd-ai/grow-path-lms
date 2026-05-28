@@ -170,10 +170,6 @@ const PageInner = () => {
   );
 };
 
-const AdminAuditLog = () => (
-  <DashboardLayout role="admin">
-    <PageInner />
-  </DashboardLayout>
-);
+const AdminAuditLog = () => <PageInner />;
 
 export default AdminAuditLog;
