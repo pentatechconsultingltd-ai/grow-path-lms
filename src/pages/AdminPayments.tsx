@@ -135,6 +135,7 @@ const AdminPayments = () => {
           user_id: actionTarget.user_id,
           course_id: actionTarget.course_id,
         }, { onConflict: "user_id,course_id", ignoreDuplicates: true });
+        logAudit("payment.recorded", { targetType: "purchase", targetId: actionTarget.id, targetLabel: `$${actionTarget.amount}`, metadata: { action: "verified", user_id: actionTarget.user_id, course_id: actionTarget.course_id } });
         toast({ title: "Payment verified and course access granted" });
       } else {
         toast({ title: "Error", description: error.message, variant: "destructive" });
