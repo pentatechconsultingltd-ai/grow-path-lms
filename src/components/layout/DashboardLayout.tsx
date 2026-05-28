@@ -44,15 +44,14 @@ const adminNav: NavItem[] = [
   { label: "Instructors", icon: GraduationCap, href: "/admin/instructors" },
   { label: "Applications", icon: GraduationCap, href: "/admin/instructor-applications" },
   { label: "Institutions", icon: Building2, href: "/admin/institutions" },
-  { label: "Invitations", icon: Mail, href: "/admin/invitations" },
   { label: "Demo Requests", icon: Send, href: "/admin/demo-requests" },
-  { label: "Assignments", icon: ClipboardList, href: "/admin/assignments" },
   { label: "Payments", icon: DollarSign, href: "/admin/payments" },
   { label: "Plans", icon: Tag, href: "/admin/plans" },
   { label: "Homepage", icon: Video, href: "/admin/homepage" },
   { label: "News", icon: FileText, href: "/admin/news" },
   { label: "Resources", icon: Layers, href: "/admin/resources" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
+  { label: "Audit Log", icon: ShieldCheck, href: "/admin/audit-log" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ];
 
