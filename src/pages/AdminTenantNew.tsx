@@ -130,6 +130,7 @@ const AdminTenantNew = () => {
     await logTenantActivity(data.id, "tenant.created", {
       targetType: "tenant", targetId: data.id, metadata: { name, plan, slug },
     });
+    logAudit("tenant.created", { targetType: "tenant", targetId: data.id, targetLabel: name, tenantId: data.id, metadata: { plan, slug, type } });
 
     // Persist org-type-specific onboarding config
     await supabase.from("tenant_onboarding_config").insert({
