@@ -19,6 +19,7 @@ import { ArrowLeft, ExternalLink, Loader2, Trash2, AlertTriangle, KeyRound, Paus
 import { PageLoading } from "@/components/ui/skeletons";
 import { TENANT_PLAN_LABEL, TENANT_TYPE_LABEL } from "@/lib/tenant";
 import { logTenantActivity } from "@/lib/activityLog";
+import { logAudit } from "@/lib/auditLog";
 import type { Tenant } from "@/contexts/TenantContext";
 
 const ROOT_DOMAIN = "cloudproject.click";
