@@ -86,6 +86,7 @@ const AdminUsers = () => {
     if (editForm.role !== editUser.role) {
       const { error: roleErr } = await supabase.from("user_roles").update({ role: editForm.role as any }).eq("user_id", editUser.user_id);
       if (roleErr) { toast({ title: "Role update failed", description: mapSupabaseError(roleErr, "update role"), variant: "destructive" }); return; }
+      logAudit("user.role_changed", { targetType: "user", targetId: editUser.user_id, targetLabel: editUser.full_name || editUser.user_id, metadata: { from: editUser.role, to: editForm.role } });
     }
 
     toast({ title: "User updated" });
@@ -99,6 +100,7 @@ const AdminUsers = () => {
     if (e1) { toast({ title: "Delete failed", description: mapSupabaseError(e1, "remove user"), variant: "destructive" }); return; }
     const { error: e2 } = await supabase.from("profiles").delete().eq("user_id", deleteUser.user_id);
     if (e2) { toast({ title: "Delete failed", description: mapSupabaseError(e2, "remove user"), variant: "destructive" }); return; }
+    logAudit("user.deleted", { targetType: "user", targetId: deleteUser.user_id, targetLabel: deleteUser.full_name || deleteUser.user_id });
     toast({ title: "User removed" });
     setDeleteUser(null);
     fetchUsers();
@@ -127,6 +129,7 @@ const AdminUsers = () => {
       if (res.error || res.data?.error) {
         toast({ title: "Failed to create user", description: res.data?.error || res.error?.message, variant: "destructive" });
       } else {
+        logAudit("user.created", { targetType: "user", targetLabel: createForm.email, metadata: { role: createForm.role, full_name: createForm.full_name } });
         toast({ title: "User created successfully" });
         setShowCreate(false);
         setCreateForm({ email: "", password: "", full_name: "", role: "student" });
@@ -177,6 +180,7 @@ const AdminUsers = () => {
     if (e1) { toast({ title: "Merge failed", description: mapSupabaseError(e1, "remove duplicate role"), variant: "destructive" }); setMerging(false); return; }
     const { error: e2 } = await supabase.from("profiles").delete().eq("user_id", dupId);
     if (e2) { toast({ title: "Merge failed", description: mapSupabaseError(e2, "remove duplicate profile"), variant: "destructive" }); setMerging(false); return; }
+    logAudit("user.merged", { targetType: "user", targetId: mergeFor.user_id, targetLabel: mergeFor.full_name || mergeFor.user_id, metadata: { kept: mergeFor.user_id, removed: dupId } });
     toast({ title: "Accounts merged", description: `Kept older account, removed duplicate.` });
     setMergeFor(null); setMergeWith(null); setMerging(false);
     fetchUsers();
