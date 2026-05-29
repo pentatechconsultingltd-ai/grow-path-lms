@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          audience_type: string
+          created_at: string
+          created_by: string | null
+          id: string
+          message: string
+          recipient_count: number
+          target_role: Database["public"]["Enums"]["app_role"] | null
+          target_tenant_id: string | null
+          title: string
+        }
+        Insert: {
+          audience_type: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          message: string
+          recipient_count?: number
+          target_role?: Database["public"]["Enums"]["app_role"] | null
+          target_tenant_id?: string | null
+          title: string
+        }
+        Update: {
+          audience_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          message?: string
+          recipient_count?: number
+          target_role?: Database["public"]["Enums"]["app_role"] | null
+          target_tenant_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_target_tenant_id_fkey"
+            columns: ["target_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -2295,6 +2339,16 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      send_announcement: {
+        Args: {
+          _audience_type: string
+          _message: string
+          _target_role?: Database["public"]["Enums"]["app_role"]
+          _target_tenant_id?: string
+          _title: string
+        }
+        Returns: string
       }
       tenant_seat_usage: { Args: { _tenant_id: string }; Returns: number }
       user_tenant_id: { Args: { _user_id: string }; Returns: string }
