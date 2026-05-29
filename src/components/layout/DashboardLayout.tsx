@@ -4,10 +4,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, BookOpen, Users, DollarSign, BarChart3, Settings, LogOut,
   Bell, Search, Menu, X, ChevronDown, GraduationCap, FileText,
-  Home, BookOpen, Users, DollarSign, BarChart3, Settings, LogOut,
-  Bell, Search, Menu, X, ChevronDown, GraduationCap, FileText,
   ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag, Video, Megaphone
 } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
