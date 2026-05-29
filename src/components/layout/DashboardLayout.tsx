@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   Home, BookOpen, Users, DollarSign, BarChart3, Settings, LogOut,
   Bell, Search, Menu, X, ChevronDown, GraduationCap, FileText,
-  ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag, Video
+  ShieldCheck, MessageSquare, HelpCircle, Layers, Building2, ClipboardList, Mail, Send, Tag, Video, Megaphone
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,7 @@ const adminNav: NavItem[] = [
   { label: "Plans", icon: Tag, href: "/admin/plans" },
   { label: "Homepage", icon: Video, href: "/admin/homepage" },
   { label: "News", icon: FileText, href: "/admin/news" },
+  { label: "Announcements", icon: Megaphone, href: "/admin/announcements" },
   { label: "Resources", icon: Layers, href: "/admin/resources" },
   { label: "Reports", icon: BarChart3, href: "/admin/reports" },
   { label: "Audit Log", icon: ShieldCheck, href: "/admin/audit-log" },

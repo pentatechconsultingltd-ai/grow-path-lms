@@ -179,3 +179,4 @@ export const ArrowDownRight = L("ArrowDownRight");
 export const MailX = L("MailX");
 export const ArrowDownToLine = L("ArrowDownToLine");
 export const Camera = L("Camera");
+export const Megaphone = P("Megaphone");
