@@ -135,6 +135,7 @@ const NGOs = lazy(() => import("./pages/business/NGOs"));
 const Corporates = lazy(() => import("./pages/business/Corporates"));
 const Individuals = lazy(() => import("./pages/business/Individuals"));
 const PublicReport = lazy(() => import("./pages/PublicReport"));
+const TestCatalog = lazy(() => import("./pages/TestCatalog"));
 
 /**
  * Prefetch lightweight, audience-agnostic routes during idle time.
@@ -239,6 +240,9 @@ const App = () => {
         <Routes>
           {/* Lightweight status page, no layout, no providers needed. */}
           <Route path="/status" element={<Status />} />
+
+          {/* In-app QA test catalogue, standalone (no layout/auth). */}
+          <Route path="/qa" element={<TestCatalog />} />
 
           {/* Public + student routes with navbar/footer */}
           <Route element={<AppLayout />}>
