@@ -166,7 +166,7 @@ const ROLE_PREFETCH: Record<string, () => Promise<unknown>[]> = {
   // tenant_admin shares the admin dashboard for now; kept as a separate key
   // so the mapping stays explicit and easy to split later.
   tenant_admin: () => [import("./pages/AdminDashboard")],
-  super_admin: () => [import("./pages/AdminDashboard")],
+  super_admin: () => [import("./pages/TestCatalog")],
   instructor: () => [
     import("./pages/InstructorDashboard"),
     import("./pages/InstructorCourses"),
