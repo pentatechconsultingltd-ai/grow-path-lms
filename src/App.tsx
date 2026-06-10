@@ -241,8 +241,15 @@ const App = () => {
           {/* Lightweight status page, no layout, no providers needed. */}
           <Route path="/status" element={<Status />} />
 
-          {/* In-app QA test catalogue, standalone (no layout/auth). */}
-          <Route path="/qa" element={<TestCatalog />} />
+          {/* In-app QA test catalogue, standalone (super_admin only). */}
+          <Route
+            path="/qa"
+            element={
+              <ProtectedRoute requiredRole="super_admin">
+                <TestCatalog />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Public + student routes with navbar/footer */}
           <Route element={<AppLayout />}>
