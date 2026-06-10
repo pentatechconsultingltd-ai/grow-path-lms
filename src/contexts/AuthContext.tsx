@@ -42,7 +42,7 @@ const normaliseRole = (raw: string | null | undefined): UserRole | null => {
 };
 
 export const dashboardPathFor = (role: UserRole | null): string => {
-  if (role === "super_admin") return "/admin/dashboard";
+  if (role === "super_admin") return "/qa";
   if (role === "tenant_admin") return "/tenant/dashboard";
   if (role === "instructor") return "/instructor/dashboard";
   return "/dashboard";

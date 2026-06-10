@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth, dashboardPathFor, UserRole } from "@/contexts/AuthContext";
 
 interface ProtectedRouteProps {
@@ -23,6 +23,7 @@ const matches = (required: ProtectedRouteProps["requiredRole"], actual: UserRole
 
 const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: ProtectedRouteProps) => {
   const { user, initialising, roleLoading, userRole } = useAuth();
+  const location = useLocation();
 
   if (initialising) return <TopBar />;
   if (!user) return <Navigate to="/login" replace />;
@@ -32,8 +33,13 @@ const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: Protecte
   }
 
   if (redirectInstructor && userRole === "instructor") return <Navigate to="/instructor/dashboard" replace />;
-  if (redirectInstructor && userRole === "super_admin") return <Navigate to="/admin/dashboard" replace />;
+  if (redirectInstructor && userRole === "super_admin") return <Navigate to="/qa" replace />;
   if (redirectInstructor && userRole === "tenant_admin") return <Navigate to="/tenant/dashboard" replace />;
+
+  // Superadmins are restricted to /qa only
+  if (userRole === "super_admin" && requiredRole !== "super_admin") {
+    return <Navigate to="/qa" replace />;
+  }
 
   if (requiredRole && userRole && !matches(requiredRole, userRole)) {
     return <Navigate to={dashboardPathFor(userRole)} replace />;

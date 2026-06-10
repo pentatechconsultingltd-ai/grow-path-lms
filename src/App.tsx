@@ -166,7 +166,7 @@ const ROLE_PREFETCH: Record<string, () => Promise<unknown>[]> = {
   // tenant_admin shares the admin dashboard for now; kept as a separate key
   // so the mapping stays explicit and easy to split later.
   tenant_admin: () => [import("./pages/AdminDashboard")],
-  super_admin: () => [import("./pages/AdminDashboard")],
+  super_admin: () => [import("./pages/TestCatalog")],
   instructor: () => [
     import("./pages/InstructorDashboard"),
     import("./pages/InstructorCourses"),
@@ -241,8 +241,15 @@ const App = () => {
           {/* Lightweight status page, no layout, no providers needed. */}
           <Route path="/status" element={<Status />} />
 
-          {/* In-app QA test catalogue, standalone (no layout/auth). */}
-          <Route path="/qa" element={<TestCatalog />} />
+          {/* In-app QA test catalogue, standalone (super_admin only). */}
+          <Route
+            path="/qa"
+            element={
+              <ProtectedRoute requiredRole="super_admin">
+                <TestCatalog />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Public + student routes with navbar/footer */}
           <Route element={<AppLayout />}>
