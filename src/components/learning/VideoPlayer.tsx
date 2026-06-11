@@ -206,7 +206,7 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
       <video
         key={retryKey}
         ref={videoRef}
-        src={src}
+        src={resolvedSrc ?? undefined}
         controls
         controlsList="nodownload"
         disablePictureInPicture={false}

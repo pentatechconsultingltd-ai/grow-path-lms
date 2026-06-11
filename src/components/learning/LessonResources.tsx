@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FileText, Download, File, ExternalLink, Link2 } from "@/components/icons";
+import { resolveContentUrl } from "@/lib/contentUrl";
 
 interface Resource {
   id: string;
