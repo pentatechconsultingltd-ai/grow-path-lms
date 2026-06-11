@@ -74,6 +74,19 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
   const [error, setError] = useState(false);
   const firedRef = useRef(false);
   const [retryKey, setRetryKey] = useState(0);
+  const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
+
+  // Resolve signed URLs for private course-content files
+  useEffect(() => {
+    let active = true;
+    if (isEmbedUrl(src) || !isPrivateContentUrl(src)) {
+      setResolvedSrc(src);
+      return;
+    }
+    setResolvedSrc(null);
+    resolveContentUrl(src).then((u) => { if (active) setResolvedSrc(u); });
+    return () => { active = false; };
+  }, [src, retryKey]);
 
   // Embed (YouTube/Vimeo etc.), render iframe, skip native controls
   if (isEmbedUrl(src)) {
