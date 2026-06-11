@@ -72,9 +72,9 @@ const InstructorCourses = () => {
     try {
       const ext = file.name.split(".").pop();
       const path = `thumbnails/${user.id}/${courseId}-${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("course-content").upload(path, file, { upsert: true });
+      const { error: uploadError } = await supabase.storage.from("course-thumbnails").upload(path, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from("course-content").getPublicUrl(path);
+      const { data: urlData } = supabase.storage.from("course-thumbnails").getPublicUrl(path);
       const newUrl = urlData.publicUrl;
       const { error: updateError } = await supabase.from("courses").update({ thumbnail_url: newUrl }).eq("id", courseId);
       if (updateError) throw updateError;

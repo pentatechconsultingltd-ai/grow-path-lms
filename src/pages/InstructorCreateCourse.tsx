@@ -139,10 +139,10 @@ const InstructorCreateCourse = () => {
         const ext = thumbnailFile.name.split(".").pop();
         const path = `thumbnails/${ctx.userId}/${Date.now()}.${ext}`;
         const { error: uploadError } = await supabase.storage
-          .from("course-content")
+          .from("course-thumbnails")
           .upload(path, thumbnailFile);
         if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from("course-content").getPublicUrl(path);
+        const { data: urlData } = supabase.storage.from("course-thumbnails").getPublicUrl(path);
         thumbnailUrl = urlData.publicUrl;
       }
 

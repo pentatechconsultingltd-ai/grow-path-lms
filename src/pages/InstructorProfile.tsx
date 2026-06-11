@@ -62,9 +62,9 @@ const InstructorProfile = () => {
       let avatarUrl = form.avatar_url;
       if (avatarFile) {
         const ext = avatarFile.name.split(".").pop();
-        const path = `avatars/${user.id}/${Date.now()}.${ext}`;
-        await supabase.storage.from("course-content").upload(path, avatarFile);
-        const { data } = supabase.storage.from("course-content").getPublicUrl(path);
+        const path = `${user.id}/${Date.now()}.${ext}`;
+        await supabase.storage.from("avatars").upload(path, avatarFile, { upsert: true });
+        const { data } = supabase.storage.from("avatars").getPublicUrl(path);
         avatarUrl = data.publicUrl;
       }
 
