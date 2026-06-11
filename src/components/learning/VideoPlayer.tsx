@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Gauge, AlertCircle, RotateCw } from "@/components/icons";
+import { resolveContentUrl, isPrivateContentUrl } from "@/lib/contentUrl";
 
 interface VideoPlayerProps {
   src: string;
@@ -73,6 +74,19 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
   const [error, setError] = useState(false);
   const firedRef = useRef(false);
   const [retryKey, setRetryKey] = useState(0);
+  const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
+
+  // Resolve signed URLs for private course-content files
+  useEffect(() => {
+    let active = true;
+    if (isEmbedUrl(src) || !isPrivateContentUrl(src)) {
+      setResolvedSrc(src);
+      return;
+    }
+    setResolvedSrc(null);
+    resolveContentUrl(src).then((u) => { if (active) setResolvedSrc(u); });
+    return () => { active = false; };
+  }, [src, retryKey]);
 
   // Embed (YouTube/Vimeo etc.), render iframe, skip native controls
   if (isEmbedUrl(src)) {
@@ -192,7 +206,7 @@ const VideoPlayer = ({ src, lessonId, title, onProgress, onCompleteThreshold }: 
       <video
         key={retryKey}
         ref={videoRef}
-        src={src}
+        src={resolvedSrc ?? undefined}
         controls
         controlsList="nodownload"
         disablePictureInPicture={false}

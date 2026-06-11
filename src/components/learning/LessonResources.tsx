@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FileText, Download, File, ExternalLink, Link2 } from "@/components/icons";
+import { resolveContentUrl } from "@/lib/contentUrl";
 
 interface Resource {
   id: string;
@@ -97,7 +98,17 @@ const LessonResources = ({ lessonId, courseId }: Props) => {
             </div>
             {url && (
               <Button size="sm" variant="ghost" asChild>
-                <a href={url} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={async (e) => {
+                    if (isLink || !r.file_url) return;
+                    e.preventDefault();
+                    const signed = await resolveContentUrl(r.file_url);
+                    if (signed) window.open(signed, "_blank", "noopener,noreferrer");
+                  }}
+                >
                   {isLink ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
                 </a>
               </Button>

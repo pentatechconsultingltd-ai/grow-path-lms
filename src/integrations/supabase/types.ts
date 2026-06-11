@@ -2351,6 +2351,10 @@ export type Database = {
         Returns: string
       }
       tenant_seat_usage: { Args: { _tenant_id: string }; Returns: number }
+      user_can_access_lesson_file: {
+        Args: { _file_url: string; _user_id: string }
+        Returns: boolean
+      }
       user_tenant_id: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
