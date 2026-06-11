@@ -13,16 +13,22 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // Require an authenticated super_admin caller
+  // Allow either a super_admin user OR a caller presenting the service role key directly.
   const authHeader = req.headers.get("Authorization") ?? "";
-  const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: u } = await userClient.auth.getUser();
-  if (!u?.user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
+  const bearer = authHeader.replace(/^Bearer\s+/i, "");
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-  const { data: isAdmin } = await admin.rpc("is_super_admin", { _user_id: u.user.id });
-  if (!isAdmin) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
+  let allowed = bearer === SERVICE_ROLE;
+  if (!allowed) {
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: u } = await userClient.auth.getUser();
+    if (u?.user) {
+      const { data: isAdmin } = await admin.rpc("is_super_admin", { _user_id: u.user.id });
+      allowed = !!isAdmin;
+    }
+  }
+  if (!allowed) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
 
   const results: { copied: string[]; skipped: string[]; rewritten: number; errors: string[] } = {
     copied: [], skipped: [], rewritten: 0, errors: [],
