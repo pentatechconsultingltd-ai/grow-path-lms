@@ -13,8 +13,16 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // One-shot migration: no auth gate. Idempotent and only copies non-sensitive thumbnails.
+  // Require an authenticated super_admin caller
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: u } = await userClient.auth.getUser();
+  if (!u?.user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+  const { data: isAdmin } = await admin.rpc("is_super_admin", { _user_id: u.user.id });
+  if (!isAdmin) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
 
   const results: { copied: string[]; skipped: string[]; rewritten: number; errors: string[] } = {
     copied: [], skipped: [], rewritten: 0, errors: [],
