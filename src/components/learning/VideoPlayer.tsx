@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Gauge, AlertCircle, RotateCw } from "@/components/icons";
+import { resolveContentUrl, isPrivateContentUrl } from "@/lib/contentUrl";
 
 interface VideoPlayerProps {
   src: string;
