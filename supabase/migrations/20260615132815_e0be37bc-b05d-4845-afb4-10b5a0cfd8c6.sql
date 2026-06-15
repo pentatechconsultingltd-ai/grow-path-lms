@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Course content accessible by path" ON storage.objects;
