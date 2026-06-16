@@ -97,7 +97,7 @@ const CourseDetail = () => {
             .select("full_name, avatar_url, bio")
             .eq("user_id", courseData.instructor_id)
             .maybeSingle();
-          instructorProfile = prof;
+          instructorProfile = prof as any;
         }
         setCourse({ ...(courseData as any), profiles: instructorProfile } as Course);
       }
