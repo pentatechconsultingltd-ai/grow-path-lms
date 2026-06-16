@@ -60,7 +60,7 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     const { data } = await supabase
-      .from("tenants")
+      .from("tenant_branding" as any)
       .select("*")
       .eq("slug", s)
       .maybeSingle();
