@@ -53,6 +53,13 @@ export type Database = {
             foreignKeyName: "announcements_target_tenant_id_fkey"
             columns: ["target_tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_target_tenant_id_fkey"
+            columns: ["target_tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -258,6 +265,13 @@ export type Database = {
             foreignKeyName: "cohort_join_links_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohort_join_links_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -337,6 +351,13 @@ export type Database = {
             foreignKeyName: "cohorts_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohorts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -394,6 +415,13 @@ export type Database = {
             columns: ["cohort_id"]
             isOneToOne: false
             referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corporate_invitations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
             referencedColumns: ["id"]
           },
           {
@@ -544,6 +572,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "courses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "courses_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -1274,18 +1309,21 @@ export type Database = {
       platform_settings: {
         Row: {
           id: string
+          is_public: boolean
           key: string
           updated_at: string
           value: Json
         }
         Insert: {
           id?: string
+          is_public?: boolean
           key: string
           updated_at?: string
           value?: Json
         }
         Update: {
           id?: string
+          is_public?: boolean
           key?: string
           updated_at?: string
           value?: Json
@@ -1336,6 +1374,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "profiles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "profiles_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -1858,6 +1903,13 @@ export type Database = {
             foreignKeyName: "tenant_admins_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_admins_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -1886,6 +1938,13 @@ export type Database = {
           tenant_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tenant_departments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tenant_departments_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -1943,6 +2002,13 @@ export type Database = {
             foreignKeyName: "tenant_invoices_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_invoices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -1971,6 +2037,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tenant_onboarding_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tenant_onboarding_config_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -2033,6 +2106,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tenant_signup_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tenant_signup_requests_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -2147,6 +2227,13 @@ export type Database = {
             foreignKeyName: "trainee_mentors_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainee_mentors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -2185,6 +2272,13 @@ export type Database = {
             foreignKeyName: "trainee_notes_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trainee_notes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -2210,6 +2304,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "user_roles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_branding"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_roles_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -2260,7 +2361,66 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          full_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          full_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          full_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      tenant_branding: {
+        Row: {
+          beneficiary_label: string | null
+          brand_color: string | null
+          custom_domain: string | null
+          id: string | null
+          logo_url: string | null
+          name: string | null
+          secondary_color: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["tenant_status"] | null
+          type: Database["public"]["Enums"]["tenant_type"] | null
+        }
+        Insert: {
+          beneficiary_label?: string | null
+          brand_color?: string | null
+          custom_domain?: string | null
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+          secondary_color?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["tenant_status"] | null
+          type?: Database["public"]["Enums"]["tenant_type"] | null
+        }
+        Update: {
+          beneficiary_label?: string | null
+          brand_color?: string | null
+          custom_domain?: string | null
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+          secondary_color?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["tenant_status"] | null
+          type?: Database["public"]["Enums"]["tenant_type"] | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       cohort_tenant_id: { Args: { _cohort_id: string }; Returns: string }
