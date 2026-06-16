@@ -1,0 +1,1 @@
+UPDATE public.platform_settings SET is_public = true WHERE key IN ('platform_name','default_currency','enable_free_courses','enable_institution_access','payment_methods');
