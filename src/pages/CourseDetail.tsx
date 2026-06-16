@@ -93,11 +93,11 @@ const CourseDetail = () => {
         let instructorProfile = null;
         if (courseData.instructor_id) {
           const { data: prof } = await supabase
-            .from("profiles")
+            .from("public_profiles" as any)
             .select("full_name, avatar_url, bio")
             .eq("user_id", courseData.instructor_id)
             .maybeSingle();
-          instructorProfile = prof;
+          instructorProfile = prof as any;
         }
         setCourse({ ...(courseData as any), profiles: instructorProfile } as Course);
       }

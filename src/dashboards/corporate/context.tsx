@@ -49,7 +49,7 @@ export const CorporateProvider = ({ children }: { children: ReactNode }) => {
     const s = resolveTenantSlug();
     setSlug(s);
     if (!s) { setTenant(null); setNotFound(false); clearBrandColor(); setLoading(false); return; }
-    const { data } = await supabase.from("tenants").select("*").eq("slug", s).maybeSingle();
+    const { data } = await (supabase.from("tenant_branding" as any).select("*").eq("slug", s).maybeSingle() as any);
     if (data && data.type === "corporate") {
       setTenant(data as unknown as CorporateTenant);
       setNotFound(false);

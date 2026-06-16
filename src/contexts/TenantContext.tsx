@@ -60,14 +60,15 @@ export const TenantProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     const { data } = await supabase
-      .from("tenants")
+      .from("tenant_branding" as any)
       .select("*")
       .eq("slug", s)
       .maybeSingle();
     if (data) {
-      setTenant(data as unknown as Tenant);
+      const t = data as any;
+      setTenant(t as unknown as Tenant);
       setNotFound(false);
-      applyBrandColor(data.brand_color);
+      applyBrandColor(t.brand_color);
     } else {
       setTenant(null);
       setNotFound(true);
