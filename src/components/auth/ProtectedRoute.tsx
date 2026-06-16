@@ -33,11 +33,12 @@ const ProtectedRoute = ({ children, requiredRole, redirectInstructor }: Protecte
   }
 
   if (redirectInstructor && userRole === "instructor") return <Navigate to="/instructor/dashboard" replace />;
-  if (redirectInstructor && userRole === "super_admin") return <Navigate to="/qa" replace />;
+  if (redirectInstructor && userRole === "super_admin") return <Navigate to="/admin/dashboard" replace />;
   if (redirectInstructor && userRole === "tenant_admin") return <Navigate to="/tenant/dashboard" replace />;
 
-  // Superadmins are restricted to /qa only
-  if (userRole === "super_admin" && requiredRole !== "super_admin") {
+  // Superadmins may access the admin area (requiredRole "admin"/"super_admin");
+  // any other gated area bounces them to /qa.
+  if (userRole === "super_admin" && requiredRole !== "super_admin" && requiredRole !== "admin") {
     return <Navigate to="/qa" replace />;
   }
 
