@@ -34,6 +34,14 @@ interface ReportRun {
   csv_path: string | null;
 }
 
+interface ReportSchedule {
+  id: string;
+  type: ReportType;
+  frequency: string;
+  recipients: string[];
+  next_run_at: string;
+}
+
 const TYPE_LABELS: Record<ReportType, string> = {
   completion: "Completion",
   compliance: "Compliance",
@@ -64,7 +72,7 @@ const ReportGenerator = ({ tenantId }: ReportGeneratorProps) => {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduleFreq, setScheduleFreq] = useState<"weekly" | "monthly">("weekly");
   const [scheduleEmails, setScheduleEmails] = useState("");
-  const [schedules, setSchedules] = useState<any[]>([]);
+  const [schedules, setSchedules] = useState<ReportSchedule[]>([]);
 
   useEffect(() => {
     if (!tenantId) return;
@@ -117,22 +125,24 @@ const ReportGenerator = ({ tenantId }: ReportGeneratorProps) => {
       body: { type: activeType, tenant_id: tenantId, filters: payloadFilters },
     });
     setGenerating(false);
-    if (error || (data as any)?.error) {
-      toast({ title: "Failed to generate", description: error?.message || (data as any)?.error, variant: "destructive" });
+    const res = data as (RunResult & { error?: string }) | null;
+    if (error || res?.error) {
+      toast({ title: "Failed to generate", description: error?.message || res?.error, variant: "destructive" });
       return;
     }
-    setLatest(data as RunResult);
+    setLatest(res);
     toast({ title: "Report ready" });
     loadRuns();
   };
 
   const share = async (run_id: string) => {
     const { data, error } = await supabase.functions.invoke("share-report", { body: { report_run_id: run_id } });
-    if (error || (data as any)?.error) {
+    const res = data as { token?: string; error?: string } | null;
+    if (error || res?.error || !res?.token) {
       toast({ title: "Share failed", variant: "destructive" });
       return;
     }
-    const url = `${window.location.origin}/r/${(data as any).token}`;
+    const url = `${window.location.origin}/r/${res.token}`;
     setShareUrl(url);
     setShareOpen(true);
   };

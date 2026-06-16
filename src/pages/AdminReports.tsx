@@ -71,14 +71,13 @@ const AdminReports = () => {
     return { start, end };
   }, [from, to]);
 
-  const inRange = (iso: string | null | undefined) => {
-    if (!iso) return false;
-    const d = new Date(iso);
-    return d >= range.start && d <= range.end;
-  };
-
   // --- Derived, date-scoped analytics ---
   const scoped = useMemo(() => {
+    const inRange = (iso: string | null | undefined) => {
+      if (!iso) return false;
+      const d = new Date(iso);
+      return d >= range.start && d <= range.end;
+    };
     const enrollScoped = enrollments.filter((e) => inRange(e.enrolled_at));
     const purchasesScoped = purchases.filter(
       (p) => p.status === "completed" && inRange(p.completed_at || p.created_at)
