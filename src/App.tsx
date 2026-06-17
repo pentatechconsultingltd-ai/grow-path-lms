@@ -313,6 +313,14 @@ const App = () => {
             }
           />
           <Route
+            path="/student/attachment"
+            element={
+              <ProtectedRoute redirectInstructor>
+                <StudentAttachment />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/help"
             element={
               <ProtectedRoute redirectInstructor>
