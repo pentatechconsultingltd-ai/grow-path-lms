@@ -68,6 +68,12 @@ const AuthDialog = () => {
     }
     setLoginLoading(false);
     closeAuthDialog();
+    const pending = typeof window !== "undefined" ? sessionStorage.getItem("postAuthRedirect") : null;
+    if (pending) {
+      sessionStorage.removeItem("postAuthRedirect");
+      navigate(pending);
+      return;
+    }
     navigate(destination);
   };
 
