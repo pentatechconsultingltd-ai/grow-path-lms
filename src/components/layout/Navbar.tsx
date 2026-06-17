@@ -17,10 +17,13 @@ const businessCategories = [
   { to: "/business/individuals", label: "Individual Learners", description: "Personal subscriptions", icon: User },
 ];
 
+const ATTACHMENT_PATH = "/student/attachment";
+
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/courses", label: "Courses" },
   { to: "/categories", label: "Categories" },
+  { to: ATTACHMENT_PATH, label: "Attachment" },
   { to: "/#contact", label: "Contact Us" },
 ];
 
@@ -29,6 +32,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user, userRole } = useAuth();
   const { openAuthDialog } = useAuthDialog();
+  
 
   const isActive = (path: string) => path === location.pathname;
 
@@ -36,6 +40,12 @@ const Navbar = () => {
     if (to === "/#contact" && location.pathname === "/") {
       e.preventDefault();
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (to === ATTACHMENT_PATH && !user) {
+      e.preventDefault();
+      sessionStorage.setItem("postAuthRedirect", ATTACHMENT_PATH);
+      openAuthDialog("signup");
     }
   };
 
