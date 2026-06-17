@@ -65,6 +65,78 @@ export type Database = {
           },
         ]
       }
+      attachment_applications: {
+        Row: {
+          attachment_letter_path: string | null
+          created_at: string
+          current_year: string | null
+          cv_path: string | null
+          degree_course: string | null
+          duration: string | null
+          email: string | null
+          emergency_contact_name: string | null
+          emergency_contact_relation: string | null
+          faculty: string | null
+          field_of_interest: string | null
+          full_name: string | null
+          gpa: string | null
+          id: string
+          phone: string | null
+          preferred_start_date: string | null
+          status: string
+          submitted_at: string | null
+          university_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attachment_letter_path?: string | null
+          created_at?: string
+          current_year?: string | null
+          cv_path?: string | null
+          degree_course?: string | null
+          duration?: string | null
+          email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_relation?: string | null
+          faculty?: string | null
+          field_of_interest?: string | null
+          full_name?: string | null
+          gpa?: string | null
+          id?: string
+          phone?: string | null
+          preferred_start_date?: string | null
+          status?: string
+          submitted_at?: string | null
+          university_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attachment_letter_path?: string | null
+          created_at?: string
+          current_year?: string | null
+          cv_path?: string | null
+          degree_course?: string | null
+          duration?: string | null
+          email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_relation?: string | null
+          faculty?: string | null
+          field_of_interest?: string | null
+          full_name?: string | null
+          gpa?: string | null
+          id?: string
+          phone?: string | null
+          preferred_start_date?: string | null
+          status?: string
+          submitted_at?: string | null
+          university_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
