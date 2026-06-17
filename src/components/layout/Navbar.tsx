@@ -32,7 +32,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user, userRole } = useAuth();
   const { openAuthDialog } = useAuthDialog();
-  const navigate = useNavigate();
+  
 
   const isActive = (path: string) => path === location.pathname;
 
