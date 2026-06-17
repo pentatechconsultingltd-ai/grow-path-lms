@@ -33,6 +33,7 @@ const Categories = lazy(() => import("./pages/Categories"));
 const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const StudentProfile = lazy(() => import("./pages/StudentProfile"));
+const StudentAttachment = lazy(() => import("./pages/StudentAttachment"));
 const HelpSupport = lazy(() => import("./pages/HelpSupport"));
 const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
 const InstructorCourses = lazy(() => import("./pages/InstructorCourses"));
