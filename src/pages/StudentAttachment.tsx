@@ -13,7 +13,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import {
-  User as UserIcon, GraduationCap, Briefcase, FileText, UploadCloud, CheckCircle2, AlertCircle,
+  User as UserIcon, GraduationCap, Briefcase, FileText, Upload as UploadCloud, CheckCircle2, AlertCircle,
 } from "@/components/icons";
 import { PageLoading } from "@/components/ui/skeletons";
 
