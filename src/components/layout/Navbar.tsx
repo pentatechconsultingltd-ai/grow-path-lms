@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { List, X, GraduationCap, CaretDown, Buildings, HandHeart, Briefcase, User } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthDialog } from "@/contexts/AuthDialogContext";
@@ -17,10 +17,13 @@ const businessCategories = [
   { to: "/business/individuals", label: "Individual Learners", description: "Personal subscriptions", icon: User },
 ];
 
+const ATTACHMENT_PATH = "/student/attachment";
+
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/courses", label: "Courses" },
   { to: "/categories", label: "Categories" },
+  { to: ATTACHMENT_PATH, label: "Attachment" },
   { to: "/#contact", label: "Contact Us" },
 ];
 
