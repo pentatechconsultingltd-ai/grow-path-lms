@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  Home, BookOpen, Heart, Award, HelpCircle, LogOut, Menu, X, Layers, Compass
+  Home, BookOpen, Heart, Award, HelpCircle, LogOut, Menu, X, Layers, Compass, Briefcase,
 } from "@/components/icons";
 import { useState } from "react";
 
@@ -9,6 +9,7 @@ const navItems = [
   { label: "Dashboard", icon: Home, href: "/dashboard" },
   { label: "My Courses", icon: BookOpen, href: "/student/courses" },
   { label: "Explore Catalog", icon: Compass, href: "/courses" },
+  { label: "Attachment", icon: Briefcase, href: "/student/attachment" },
   { label: "Wishlist", icon: Heart, href: "/profile?tab=wishlist" },
   { label: "Certificates", icon: Award, href: "/dashboard?tab=certificates" },
   { label: "Help & Support", icon: HelpCircle, href: "/help" },
