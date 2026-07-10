@@ -145,7 +145,7 @@ export const searchCourses = async (p: SearchParams): Promise<SearchResult> => {
     let instructorNames: Record<string, string> = {};
     if (instructorIds.length > 0) {
       const { data: profiles } = await supabase
-        .from("profiles")
+        .from("public_profiles" as any)
         .select("user_id, full_name")
         .in("user_id", instructorIds);
       (profiles || []).forEach((pr) => {
