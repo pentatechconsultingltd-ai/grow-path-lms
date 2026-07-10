@@ -12,10 +12,10 @@ export const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
  * Resolves the tenant slug from the current hostname.
  * - `strathmore.cloudproject.click` → "strathmore"
  * - `cloudproject.click` / `www.cloudproject.click` → null (root site)
- * - `id-preview-*.lovable.app` / `localhost` → null (preview)
+ * - `id-preview-*.lovable.app` / `*.vercel.app` / `localhost` → null (preview)
  *
- * Falls back to `?tenant=slug` query param so previews can be tested
- * without wildcard DNS.
+ * Falls back to `?tenant=slug` query param so previews/hosting domains can be
+ * tested without wildcard DNS.
  */
 export function resolveTenantSlug(): string | null {
   if (typeof window === "undefined") return null;
@@ -26,10 +26,13 @@ export function resolveTenantSlug(): string | null {
 
   const host = window.location.hostname;
 
-  // Lovable preview / localhost, never resolve subdomain
+  // Platform/preview hosts (Lovable, Vercel), localhost, and raw IPs never
+  // resolve a subdomain — their first label is a project/deploy name, not a
+  // tenant slug.
   if (
     host === "localhost" ||
     host.endsWith(".lovable.app") ||
+    host.endsWith(".vercel.app") ||
     /^\d+\.\d+\.\d+\.\d+$/.test(host)
   ) {
     return null;

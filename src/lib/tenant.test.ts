@@ -48,9 +48,41 @@ describe("hexToHslChannels", () => {
 });
 
 describe("resolveTenantSlug", () => {
+  const setLocation = (hostname: string, search = "") => {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { hostname, search },
+    });
+  };
+
   it("returns null on localhost (jsdom default host)", () => {
     // jsdom serves pages from http://localhost, which is treated as preview
     expect(resolveTenantSlug()).toBeNull();
+  });
+
+  it("returns null on Vercel deployment hosts", () => {
+    setLocation("grow-path-lms-abc123.vercel.app");
+    expect(resolveTenantSlug()).toBeNull();
+  });
+
+  it("returns null on Lovable preview hosts", () => {
+    setLocation("id-preview-xyz.lovable.app");
+    expect(resolveTenantSlug()).toBeNull();
+  });
+
+  it("returns null on the root marketing domain", () => {
+    setLocation("cloudproject.click");
+    expect(resolveTenantSlug()).toBeNull();
+  });
+
+  it("resolves a tenant slug from a real subdomain", () => {
+    setLocation("strathmore.cloudproject.click");
+    expect(resolveTenantSlug()).toBe("strathmore");
+  });
+
+  it("honours the ?tenant= override even on a Vercel host", () => {
+    setLocation("grow-path-lms-abc123.vercel.app", "?tenant=strathmore");
+    expect(resolveTenantSlug()).toBe("strathmore");
   });
 });
 

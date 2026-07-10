@@ -10,7 +10,7 @@ export function buildIcs(session: LiveSession): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Lovable Cloud//Live Classes//EN",
+    "PRODID:-//Pentatech//Live Classes//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
