@@ -120,22 +120,25 @@ const Index = () => {
   const [demoDialogType, setDemoDialogType] = useState<DemoUserType | null>(null);
 
   useEffect(() => {
-    (async () => {
-      const [{ count: courseCount }, { count: instructorCount }, { count: tenantCount }, { data: allCourses }] =
-        await Promise.all([
-          supabase.from("courses").select("id", { count: "exact", head: true }).eq("is_published", true),
-          supabase.from("profiles").select("user_id", { count: "exact", head: true }),
-          supabase.from("tenants").select("id", { count: "exact", head: true }),
-          supabase.from("courses").select("students_count").eq("is_published", true),
-        ]);
+    // Defer non-critical stat queries until after first paint so the hero renders instantly.
+    // Only queries that anon can actually read (RLS-wise) are fired here — profiles/tenants
+    // counts are blocked by RLS for anonymous visitors and were adding latency for no data.
+    const idle: (cb: () => void) => void =
+      (window as any).requestIdleCallback?.bind(window) ??
+      ((cb: () => void) => window.setTimeout(cb, 150));
+    idle(async () => {
+      const [{ count: courseCount }, { data: allCourses }] = await Promise.all([
+        supabase.from("courses").select("id", { count: "exact", head: true }).eq("is_published", true),
+        supabase.from("courses").select("students_count").eq("is_published", true),
+      ]);
       const totalLearners = (allCourses || []).reduce((acc, c: any) => acc + (c.students_count || 0), 0);
       setStats({
         courses: courseCount || 0,
         learners: totalLearners,
-        instructors: instructorCount || 0,
-        tenants: tenantCount || 0,
+        instructors: 0,
+        tenants: 0,
       });
-    })();
+    });
   }, []);
 
   return (
