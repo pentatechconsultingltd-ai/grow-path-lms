@@ -50,7 +50,7 @@ const CourseReviews = ({ courseId }: { courseId: string }) => {
     if (data) {
       const userIds = [...new Set(data.map((r: any) => r.user_id))];
       const { data: profiles } = await supabase
-        .from("profiles")
+        .from("public_profiles" as any)
         .select("user_id, full_name")
         .in("user_id", userIds);
 

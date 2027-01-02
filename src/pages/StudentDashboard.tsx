@@ -69,8 +69,8 @@ const StudentDashboard = () => {
       // Fetch instructor names
       const instructorIds = [...new Set(enrollments.map((e) => e.courses.instructor_id).filter(Boolean))];
       if (instructorIds.length > 0) {
-        const { data: instructorData } = await supabase
-          .from("profiles")
+        const { data: instructorData } = await (supabase as any)
+          .from("public_profiles")
           .select("user_id, full_name")
           .in("user_id", instructorIds as string[]);
         const instMap: Record<string, string> = {};

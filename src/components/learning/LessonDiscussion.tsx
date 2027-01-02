@@ -35,7 +35,7 @@ const LessonDiscussion = ({ lessonId }: { lessonId: string }) => {
       // Fetch profiles for all user_ids
       const userIds = [...new Set(data.map((d: any) => d.user_id))];
       const { data: profiles } = await supabase
-        .from("profiles")
+        .from("public_profiles" as any)
         .select("user_id, full_name")
         .in("user_id", userIds);
 
