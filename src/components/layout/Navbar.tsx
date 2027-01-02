@@ -65,7 +65,7 @@ const Navbar = () => {
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896]">
             <GraduationCap weight="bold" className="h-4 w-4 text-white" />
           </div>
-          <span className="text-base font-semibold tracking-tight">LearnHub</span>
+          <span className="text-base font-semibold tracking-tight">GrowPath</span>
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">

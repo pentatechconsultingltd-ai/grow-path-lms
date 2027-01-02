@@ -156,7 +156,7 @@ const Index = () => {
               Setting a new standard for efficient workforce training.
             </h1>
             <p className="mt-4 max-w-[520px] text-[17px] leading-[1.7] text-[#6B7280]">
-              From onboarding and compliance training to employee development, LearnHub uses AI and automation to cut time
+              From onboarding and compliance training to employee development, GrowPath uses AI and automation to cut time
               and costs by up to 90%, while boosting completion rates and engagement across your organisation.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -187,7 +187,7 @@ const Index = () => {
                 <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
               </div>
               <div className="flex items-center gap-2 rounded-md bg-[#080D0B] px-3 py-1.5 text-xs text-[#9CA3AF]">
-                <MagnifyingGlass weight="regular" className="h-3 w-3" /> learnhub.app/courses
+                <MagnifyingGlass weight="regular" className="h-3 w-3" /> growpath.app/courses
               </div>
               <div className="h-6 w-6 rounded-full bg-[#00C896]/20" />
             </div>
@@ -308,12 +308,12 @@ const Index = () => {
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">See LearnHub in action</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00C896]">See GrowPath in action</p>
             <h2 className="mt-4 text-[26px] font-bold text-[#111827] md:text-[36px]">
               Experience a full workforce learning platform
             </h2>
             <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-[#6B7280]">
-              From AI-assisted content authoring to live cohort delivery, see how teams use LearnHub to drive measurable
+              From AI-assisted content authoring to live cohort delivery, see how teams use GrowPath to drive measurable
               outcomes every week.
             </p>
           </div>
@@ -597,7 +597,7 @@ const Index = () => {
               Solutions for all learning purposes
             </h2>
             <p className="mx-auto mt-4 max-w-[560px] text-base leading-[1.7] text-[#9CA3AF]">
-              LearnHub has solutions for all your training needs, whether it's compliance training, onboarding or
+              GrowPath has solutions for all your training needs, whether it's compliance training, onboarding or
               competency development.
             </p>
           </div>

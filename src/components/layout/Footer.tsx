@@ -14,7 +14,7 @@ const Footer = () => {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#00C896]">
               <GraduationCap weight="bold" className="h-4 w-4 text-[#080D0B]" />
             </div>
-            <span className="text-base font-semibold">LearnHub</span>
+            <span className="text-base font-semibold">GrowPath</span>
           </Link>
           <p className="mb-5 text-sm leading-7 text-[#9CA3AF]">
             Quality education accessible to everyone, everywhere across Africa.
@@ -71,7 +71,7 @@ const Footer = () => {
       </div>
 
       <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#1E2E28] pt-6 text-xs text-[#9CA3AF] md:flex-row">
-        <span>© 2026 LearnHub. All rights reserved.</span>
+        <span>© 2026 GrowPath. All rights reserved.</span>
         <div className="flex gap-6">
           <Link to="#" className="hover:text-[#F9FAFB]">Terms</Link>
           <Link to="#" className="hover:text-[#F9FAFB]">Privacy</Link>
